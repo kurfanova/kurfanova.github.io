@@ -2043,9 +2043,216 @@ window.kurfaRunFirstVisitOnboarding = kurfaRunFirstVisitOnboarding;
 window.kurfaHandleInitialVisit = kurfaHandleInitialVisit;
 
 // =============================================================================
-// 0.5b INTERACTIVE PLATFORM-AWARE ONBOARDING TOUR (DESKTOP & MOBILE / APK)
+// 0.5b INTERACTIVE PLATFORM-AWARE ONBOARDING TOUR (VISIONOS + 14 VECTOR SCENES)
 // =============================================================================
 const TOUR_DONE_KEY = 'kurfa_tour_done_v1';
+
+const KURFA_TOUR_SCENES = {
+  searchYt: `
+    <div class="sc-yt-search">
+      <div class="sc-yt-bar sc-card">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <div class="sc-yt-input">youtu.be/track<span class="sc-caret"></span></div>
+        <span class="sc-yt-badge">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          ÇAL
+        </span>
+      </div>
+      <div class="sc-row">
+        <span class="sc-chip accent">Akıllı Arama</span>
+        <span class="sc-chip">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>
+          M4A İndir
+        </span>
+      </div>
+    </div>`,
+
+  sidebarClick: `
+    <div class="sc-sidebar-scene sc-card">
+      <div class="sc-sb-nav">
+        <div class="sc-sb-line"><i></i></div>
+        <div class="sc-sb-line active">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Kütüphane</span>
+        </div>
+        <div class="sc-sb-line"><i></i></div>
+      </div>
+      <div class="sc-sb-grip"></div>
+      <div class="sc-sb-canvas"></div>
+    </div>`,
+
+  heroTrend: `
+    <div class="sc-hero-card sc-card">
+      <div class="sc-disc">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:11px; font-weight:700; color:var(--kt-ink); margin-bottom:5px;">Trend Vitrini</div>
+        <div class="sc-row">
+          <span class="sc-chip accent">Başlat</span>
+          <span class="sc-chip">Sıra</span>
+          <span class="sc-chip">İndir</span>
+        </div>
+      </div>
+    </div>`,
+
+  libraryStats: `
+    <div class="sc-lib-scene">
+      <div class="sc-lib-stack">
+        <span class="sc-chip accent">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/></svg>
+          M4A Sesler
+        </span>
+        <span class="sc-chip">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Cihaz & Liste
+        </span>
+      </div>
+      <div class="sc-stat-box sc-card">
+        <div style="font-size:9px; font-weight:700; color:var(--kt-ink-3); letter-spacing:0.06em;">İSTATİSTİK</div>
+        <div class="sc-stat-bars"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>`,
+
+  searchFilters: `
+    <div class="sc-discover">
+      <div class="sc-row">
+        <span class="sc-chip accent">Şarkılar</span>
+        <span class="sc-chip">Albümler</span>
+        <span class="sc-chip">Sanatçılar</span>
+        <span class="sc-chip">Klipler</span>
+      </div>
+      <div class="sc-moods">
+        <div class="sc-mood-tile sc-card"><span>Gece</span></div>
+        <div class="sc-mood-tile sc-card"><span>Chill</span></div>
+      </div>
+    </div>`,
+
+  lyricsOpen: `
+    <div class="sc-drawer-frame sc-card">
+      <div class="sc-df-left">
+        <div class="sc-skel" style="width:45%;"></div>
+        <div class="sc-skel" style="width:88%;"></div>
+        <div class="sc-skel" style="width:66%;"></div>
+      </div>
+      <div class="sc-df-panel">
+        <i></i><i class="now"></i><i></i><i></i>
+      </div>
+    </div>`,
+
+  lyricsSync: `
+    <div class="sc-lyrics-pro">
+      <div class="sc-lp-lines">
+        <span class="sc-lp-dim">uzaklarda bir melodi çalar</span>
+        <span class="sc-lp-now">gece şehrin ışıkları yanarken</span>
+      </div>
+      <div class="sc-row">
+        <span class="sc-sync-pill">- &nbsp;0.0s&nbsp; +</span>
+        <span class="sc-chip">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          Kart Paylaş
+        </span>
+      </div>
+    </div>`,
+
+  queueSleep: `
+    <div class="sc-queue-pro">
+      <div class="sc-qp-list">
+        <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:74px;"></span></div>
+        <div class="sc-qp-row float">
+          <span class="sc-qp-sq"></span>
+          <span class="sc-skel" style="width:82px; background:var(--kt-ink); opacity:0.8;"></span>
+          <svg style="margin-left:auto;" width="10" height="10" viewBox="0 0 24 24" stroke="var(--kt-ink)" stroke-width="2.4"><path d="M4 9h16M4 15h16"/></svg>
+        </div>
+        <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:62px;"></span></div>
+      </div>
+      <div class="sc-sleep-dial sc-card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span>30 dk</span>
+      </div>
+    </div>`,
+
+  playerEdge: `
+    <div class="sc-edge-wrap">
+      <div class="sc-edge-spin"></div>
+      <div class="sc-edge-inner">
+        <div class="sc-disc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px; width:88px;">
+          <span style="height:5px; border-radius:99px; background:var(--kt-ink); opacity:0.9;"></span>
+          <span style="height:3.5px; width:64%; border-radius:99px; background:var(--kt-ink-3); opacity:0.5;"></span>
+        </div>
+        <div class="sc-wave"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>`,
+
+  mobileEq: `
+    <div class="sc-eq5-pro">
+      <div class="sc-eq5-rack">
+        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+      </div>
+      <div class="sc-row">
+        <span class="sc-chip">Sahne</span>
+        <span class="sc-chip">Sıra</span>
+        <span class="sc-chip accent">5 Bant EQ</span>
+      </div>
+    </div>`,
+
+  settingsClick: `
+    <div class="sc-gear-stage">
+      <div class="sc-gear-orbit"></div>
+      <div class="sc-gear-tile sc-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+    </div>`,
+
+  themeTour: `
+    <div class="sc-dual-theme">
+      <div class="sc-dt-card">
+        <div class="sc-dt-half dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </div>
+        <div class="sc-dt-half light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </div>
+        <div class="sc-dt-switch"><i></i></div>
+      </div>
+      <span class="sc-chip accent">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Tur Tekrarı
+      </span>
+    </div>`,
+
+  appUpdate: `
+    <div class="sc-upd-pro">
+      <div class="sc-upd-pill sc-card">
+        <span style="opacity:0.55;">OTA</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span class="sc-upd-new"><i class="sc-upd-dot"></i>v${typeof KURFA_WEB_VERSION !== 'undefined' ? KURFA_WEB_VERSION : '4.5.0'} Güncel</span>
+      </div>
+      <div class="sc-row">
+        <span class="sc-chip accent">EXE</span>
+        <span class="sc-chip accent">APK</span>
+        <span class="sc-chip">WEB</span>
+      </div>
+    </div>`,
+
+  navTap: `
+    <div class="sc-dock-tap sc-card">
+      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+      <div class="sc-dtap-item on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
+    </div>`
+};
 
 const KurfaTour = {
   active: false,
@@ -2053,10 +2260,11 @@ const KurfaTour = {
   mode: 'desktop',
   steps: [],
   _repositionTimer: null,
+  _swapTimer: null,
   _boundResize: null,
   _boundKey: null,
   _activeClickCleanup: null,
-  _masksBound: false,
+  _uiBound: false,
 
   isDone() {
     try {
@@ -2102,7 +2310,12 @@ const KurfaTour = {
           selector: '#top-search-input',
           fallback: '#mobile-top-header',
           radius: 9999,
+          fallbackRadius: 16,
           pad: 6,
+          accent: '#ff2e63',
+          accent2: '#ff7a59',
+          rgb: '255, 46, 99',
+          scene: 'searchYt',
           beforeEnter: () => {
             if (typeof closeProfileModal === 'function') closeProfileModal();
             if (typeof toggleQueueDrawer === 'function') toggleQueueDrawer(false);
@@ -2118,7 +2331,12 @@ const KurfaTour = {
           selector: '#kesfet-hero-section',
           fallback: '#tab-kesfet',
           radius: 22,
+          fallbackRadius: 20,
           pad: 6,
+          accent: '#f97316',
+          accent2: '#fb7185',
+          rgb: '249, 115, 22',
+          scene: 'heroTrend',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('kesfet', false);
           },
@@ -2132,8 +2350,13 @@ const KurfaTour = {
           selector: '#mobile-bottom-nav button[data-tab="kutuphanem"]',
           fallback: '#mobile-bottom-nav',
           radius: 16,
+          fallbackRadius: 18,
           pad: 5,
           clickAdvance: true,
+          accent: '#6366f1',
+          accent2: '#8b5cf6',
+          rgb: '99, 102, 241',
+          scene: 'navTap',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('kesfet', false);
           },
@@ -2147,7 +2370,12 @@ const KurfaTour = {
           selector: '#tab-kutuphanem #kutuphane-subtabs',
           fallback: '#tab-kutuphanem',
           radius: 18,
+          fallbackRadius: 18,
           pad: 6,
+          accent: '#ec4899',
+          accent2: '#f43f5e',
+          rgb: '236, 72, 153',
+          scene: 'libraryStats',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('kutuphanem', false);
           },
@@ -2164,6 +2392,10 @@ const KurfaTour = {
           fallbackRadius: 18,
           pad: 5,
           clickAdvance: true,
+          accent: '#f97316',
+          accent2: '#fb923c',
+          rgb: '249, 115, 22',
+          scene: 'navTap',
           title: isEn ? 'Tap Search Hub' : 'Arama Sayfasına Geç',
           desc: isEn
             ? 'Tap Search below to explore mood filters, artists, albums and instant YouTube links.'
@@ -2176,6 +2408,10 @@ const KurfaTour = {
           radius: 18,
           fallbackRadius: 16,
           pad: 6,
+          accent: '#fb923c',
+          accent2: '#f97316',
+          rgb: '251, 146, 60',
+          scene: 'searchFilters',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('arama', false);
           },
@@ -2192,6 +2428,10 @@ const KurfaTour = {
           fallbackRadius: 18,
           pad: 5,
           clickAdvance: true,
+          accent: '#a855f7',
+          accent2: '#ec4899',
+          rgb: '168, 85, 247',
+          scene: 'navTap',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('arama', false);
           },
@@ -2207,6 +2447,10 @@ const KurfaTour = {
           radius: 16,
           fallbackRadius: 14,
           pad: 6,
+          accent: '#06b6d4',
+          accent2: '#3b82f6',
+          rgb: '6, 182, 212',
+          scene: 'mobileEq',
           beforeEnter: () => {
             if (typeof switchTab === 'function') switchTab('calma-listeleri', false);
             if (typeof switchNowPlayingMobilePane === 'function') switchNowPlayingMobilePane('stage');
@@ -2221,8 +2465,13 @@ const KurfaTour = {
           selector: '#mobile-nav-settings-btn',
           fallback: '#mobile-bottom-nav',
           radius: 16,
+          fallbackRadius: 18,
           pad: 5,
           clickAdvance: true,
+          accent: '#f59e0b',
+          accent2: '#f97316',
+          rgb: '245, 158, 11',
+          scene: 'settingsClick',
           title: isEn ? 'Tap Settings' : 'Ayarlar Menüsünü Aç',
           desc: isEn
             ? 'Tap Settings below to customize theme, backups and see how to update your app.'
@@ -2233,13 +2482,18 @@ const KurfaTour = {
           selector: '#settings-tour-row',
           fallback: '#settings-pane-general',
           radius: 14,
+          fallbackRadius: 16,
           pad: 6,
+          accent: '#3b82f6',
+          accent2: '#6366f1',
+          rgb: '59, 130, 246',
+          scene: 'themeTour',
           beforeEnter: () => {
             if (typeof openProfileModal === 'function') openProfileModal('general');
           },
           title: isEn ? 'Appearance & Tour Replay' : 'Görünüm, Tema & Tur Tekrarı',
           desc: isEn
-            ? 'Switch obsidian dark or light mode, adjust language, or replay this tour anytime here.'
+            ? 'Switch dark or light glass mode, adjust language, or replay this tour anytime here.'
             : 'Karanlık/Açık cam tema, dil ve bu tanıtım turunu dilediğiniz zaman yeniden başlatma butonu burada.',
           kbd: ''
         },
@@ -2247,7 +2501,12 @@ const KurfaTour = {
           selector: '.kurfa-settings-app-hero',
           fallback: '#settings-pane-app',
           radius: 16,
+          fallbackRadius: 16,
           pad: 6,
+          accent: '#ff2e63',
+          accent2: '#ff8a4c',
+          rgb: '255, 46, 99',
+          scene: 'appUpdate',
           beforeEnter: () => {
             if (typeof openProfileModal === 'function') openProfileModal('app');
           },
@@ -2265,8 +2524,13 @@ const KurfaTour = {
         selector: '#desktop-top-header .kurfa-topbar-search',
         fallback: '#top-search-input',
         radius: 9999,
+        fallbackRadius: 16,
         pad: 6,
         side: 'bottom',
+        accent: '#ff2e63',
+        accent2: '#ff7a59',
+        rgb: '255, 46, 99',
+        scene: 'searchYt',
         beforeEnter: () => {
           if (typeof closeProfileModal === 'function') closeProfileModal();
           if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(false);
@@ -2277,15 +2541,21 @@ const KurfaTour = {
         desc: isEn
           ? 'Search songs, albums, artists or paste any YouTube link directly to stream or download.'
           : 'Şarkı, albüm, sanatçı arayın veya doğrudan YouTube linki yapıştırıp anında çalın ve indirin.',
-        kbd: 'Ctrl + K'
+        kbd: 'Ctrl + K',
+        kbdKeys: ['Ctrl', 'K']
       },
       {
         selector: '#desktop-sidebar button[data-tab="kutuphanem"]',
         fallback: '#desktop-sidebar',
         radius: 14,
+        fallbackRadius: 16,
         pad: 6,
         side: 'right',
         clickAdvance: true,
+        accent: '#6366f1',
+        accent2: '#8b5cf6',
+        rgb: '99, 102, 241',
+        scene: 'sidebarClick',
         beforeEnter: () => {
           if (typeof switchTab === 'function') switchTab('kesfet', false);
         },
@@ -2299,8 +2569,13 @@ const KurfaTour = {
         selector: '#tab-kutuphanem #kutuphane-subtabs',
         fallback: '#tab-kutuphanem',
         radius: 16,
+        fallbackRadius: 18,
         pad: 8,
         side: 'bottom',
+        accent: '#ec4899',
+        accent2: '#f43f5e',
+        rgb: '236, 72, 153',
+        scene: 'libraryStats',
         beforeEnter: () => {
           if (typeof switchTab === 'function') switchTab('kutuphanem', false);
         },
@@ -2317,6 +2592,10 @@ const KurfaTour = {
         fallbackRadius: 16,
         pad: 6,
         side: 'bottom',
+        accent: '#f97316',
+        accent2: '#fb7185',
+        rgb: '249, 115, 22',
+        scene: 'searchFilters',
         beforeEnter: () => {
           if (typeof switchTab === 'function') switchTab('arama', false);
         },
@@ -2330,9 +2609,14 @@ const KurfaTour = {
         selector: '#btn-desktop-lyrics-panel',
         fallback: '#desktop-player-bar',
         radius: 14,
+        fallbackRadius: 16,
         pad: 8,
         side: 'top',
         clickAdvance: true,
+        accent: '#a855f7',
+        accent2: '#ec4899',
+        rgb: '168, 85, 247',
+        scene: 'lyricsOpen',
         beforeEnter: () => {
           if (typeof switchTab === 'function') switchTab('kesfet', false);
           if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(false);
@@ -2348,14 +2632,20 @@ const KurfaTour = {
         selector: '#desktop-lyrics-drawer',
         fallback: '#btn-desktop-lyrics-panel',
         radius: 22,
+        fallbackRadius: 16,
         pad: 4,
         side: 'left',
+        accent: '#c084fc',
+        accent2: '#818cf8',
+        rgb: '192, 132, 252',
+        scene: 'lyricsSync',
         beforeEnter: () => {
+          if (typeof toggleQueueDrawer === 'function') toggleQueueDrawer(false);
           if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(true);
         },
         title: isEn ? 'Live Sync, Cards & Edge Resize' : 'Söz Senkronu, Kart Paylaşımı & Boyutlandırma',
         desc: isEn
-          ? 'Fine-tune timing (0.0s), pick 1–4 lines to export a Share Card PNG, or drag its left edge.'
+          ? 'Fine-tune timing (0.0s), pick 1-4 lines to export a Share Card PNG, or drag its left edge.'
           : 'Üstteki ayardan senkronu eşitleyin (0.0s), paylaş ikonuyla kart oluşturun veya sol kenardan boyutlandırın.',
         kbd: ''
       },
@@ -2363,8 +2653,13 @@ const KurfaTour = {
         selector: '#queue-drawer',
         fallback: '#btn-desktop-queue-panel',
         radius: 22,
+        fallbackRadius: 16,
         pad: 4,
         side: 'left',
+        accent: '#10b981',
+        accent2: '#14b8a6',
+        rgb: '16, 185, 129',
+        scene: 'queueSleep',
         beforeEnter: () => {
           if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(false);
           if (typeof toggleQueueDrawer === 'function') toggleQueueDrawer(true);
@@ -2377,9 +2672,15 @@ const KurfaTour = {
       },
       {
         selector: '#desktop-player-bar',
+        fallback: '#desktop-player-bar',
         radius: 16,
+        fallbackRadius: 16,
         pad: 4,
         side: 'top',
+        accent: '#06b6d4',
+        accent2: '#6366f1',
+        rgb: '6, 182, 212',
+        scene: 'playerEdge',
         beforeEnter: () => {
           if (typeof toggleQueueDrawer === 'function') toggleQueueDrawer(false);
           if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(false);
@@ -2394,9 +2695,14 @@ const KurfaTour = {
         selector: '#btn-open-profile',
         fallback: '#desktop-top-header',
         radius: 9999,
+        fallbackRadius: 16,
         pad: 6,
         side: 'bottom',
         clickAdvance: true,
+        accent: '#f59e0b',
+        accent2: '#f97316',
+        rgb: '245, 158, 11',
+        scene: 'settingsClick',
         title: isEn ? 'Click to Open Settings' : 'Ayarlar Menüsünü Tıkla ve Aç',
         desc: isEn
           ? 'Click your profile pill above to explore theme options, 5-band Equalizer and App Updates.'
@@ -2407,8 +2713,13 @@ const KurfaTour = {
         selector: '#settings-tour-row',
         fallback: '#settings-pane-general',
         radius: 14,
+        fallbackRadius: 16,
         pad: 6,
         side: 'top',
+        accent: '#3b82f6',
+        accent2: '#6366f1',
+        rgb: '59, 130, 246',
+        scene: 'themeTour',
         beforeEnter: () => {
           if (typeof openProfileModal === 'function') openProfileModal('general');
         },
@@ -2422,8 +2733,13 @@ const KurfaTour = {
         selector: '.kurfa-settings-app-hero',
         fallback: '#settings-pane-app',
         radius: 16,
+        fallbackRadius: 16,
         pad: 6,
         side: 'top',
+        accent: '#ff2e63',
+        accent2: '#ff8a4c',
+        rgb: '255, 46, 99',
+        scene: 'appUpdate',
         beforeEnter: () => {
           if (typeof openProfileModal === 'function') openProfileModal('app');
         },
@@ -2443,6 +2759,87 @@ const KurfaTour = {
     return this.start({ force: false });
   },
 
+  _bindUIEvents() {
+    if (this._uiBound) return;
+    this._uiBound = true;
+
+    ['kurfa-tour-mask-t', 'kurfa-tour-mask-b', 'kurfa-tour-mask-l', 'kurfa-tour-mask-r'].forEach((mid) => {
+      const mEl = document.getElementById(mid);
+      if (mEl) mEl.addEventListener('click', () => this.skip());
+    });
+
+    const closeBtn = document.getElementById('kurfa-tour-close');
+    const skipBtn = document.getElementById('kurfa-tour-skip-btn');
+    const prevBtn = document.getElementById('kurfa-tour-prev-btn');
+    const nextBtn = document.getElementById('kurfa-tour-next-btn');
+    if (closeBtn) closeBtn.addEventListener('click', () => this.skip());
+    if (skipBtn) skipBtn.addEventListener('click', () => this.skip());
+    if (prevBtn) prevBtn.addEventListener('click', () => this.prev());
+    if (nextBtn) nextBtn.addEventListener('click', () => this.next());
+
+    const progressHit = document.getElementById('kurfa-tour-progress-hit');
+    const scrubTip = document.getElementById('kurfa-tour-scrub-tip');
+    if (progressHit) {
+      progressHit.addEventListener('pointermove', (e) => {
+        if (!this.steps.length) return;
+        const rect = progressHit.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const idx = Math.floor(ratio * this.steps.length);
+        if (scrubTip) {
+          scrubTip.textContent = `${idx + 1} / ${this.steps.length}`;
+          scrubTip.style.left = `${Math.max(22, Math.min(rect.width - 22, e.clientX - rect.left))}px`;
+        }
+      });
+      progressHit.addEventListener('click', (e) => {
+        if (!this.active || !this.steps.length) return;
+        const rect = progressHit.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        const idx = Math.floor(ratio * this.steps.length);
+        this.showStep(idx);
+      });
+    }
+
+    const card = document.getElementById('kurfa-tour-card');
+    if (card) {
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || this.mode === 'mobile') return;
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.setProperty('--hover-glow', '1');
+        const rx = ((y / Math.max(1, r.height)) - 0.5) * -3.4;
+        const ry = ((x / Math.max(1, r.width)) - 0.5) * 4.0;
+        card.classList.add('is-tilting');
+        card.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.setProperty('--hover-glow', '0');
+        card.style.transform = '';
+      });
+
+      let swX = 0;
+      let swY = 0;
+      card.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button') || e.target.closest('#kurfa-tour-progress-hit')) return;
+        swX = e.changedTouches[0].clientX;
+        swY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      card.addEventListener('touchend', (e) => {
+        if (!swX || !this.active) return;
+        const dx = e.changedTouches[0].clientX - swX;
+        const dy = e.changedTouches[0].clientY - swY;
+        swX = 0;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) this.next();
+          else if (dx > 0) this.prev();
+        }
+      }, { passive: true });
+    }
+  },
+
   start(opts = {}) {
     if (typeof document === 'undefined') return false;
     const force = Boolean(opts && opts.force);
@@ -2455,8 +2852,9 @@ const KurfaTour = {
     const overlay = document.getElementById('kurfa-tour-overlay');
     if (!overlay) return false;
 
+    this._bindUIEvents();
     this.active = true;
-    this.index = 0;
+    this.index = Math.max(0, Math.min(this.steps.length - 1, Number(opts.startStep) || 0));
 
     const platEl = document.getElementById('kurfa-tour-platform-label');
     if (platEl) {
@@ -2470,15 +2868,10 @@ const KurfaTour = {
     }
 
     overlay.hidden = false;
-    requestAnimationFrame(() => overlay.classList.add('is-active'));
-
-    if (!this._masksBound) {
-      this._masksBound = true;
-      ['kurfa-tour-mask-t', 'kurfa-tour-mask-b', 'kurfa-tour-mask-l', 'kurfa-tour-mask-r'].forEach((mid) => {
-        const mEl = document.getElementById(mid);
-        if (mEl) mEl.addEventListener('click', () => this.skip());
-      });
-    }
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-active');
+      overlay.classList.add('is-open');
+    });
 
     if (!this._boundResize) {
       this._boundResize = () => {
@@ -2514,7 +2907,7 @@ const KurfaTour = {
       window.addEventListener('keydown', this._boundKey);
     }
 
-    this.showStep(0);
+    this.showStep(this.index, { instant: true });
     return true;
   },
 
@@ -2540,53 +2933,101 @@ const KurfaTour = {
     return isUsable(fb) ? { el: fb, isFallback: true } : null;
   },
 
-  showStep(idx) {
-    if (!this.active || !this.steps.length) return;
-    this._clearStepClickListener();
-    const safeIdx = Math.max(0, Math.min(this.steps.length - 1, idx));
-    this.index = safeIdx;
-    const step = this.steps[safeIdx];
+  _renderKbd(step) {
+    const kbdEl = document.getElementById('kurfa-tour-kbd');
+    if (!kbdEl) return;
+    kbdEl.className = '';
+    if (!step.kbd && !(Array.isArray(step.kbdKeys) && step.kbdKeys.length)) {
+      kbdEl.innerHTML = '';
+      kbdEl.classList.add('is-hidden');
+      return;
+    }
+    if (step.clickAdvance) {
+      kbdEl.classList.add('is-interactive');
+      kbdEl.textContent = step.kbd || '';
+    } else if (Array.isArray(step.kbdKeys) && step.kbdKeys.length) {
+      kbdEl.innerHTML = step.kbdKeys
+        .map((k) => `<kbd>${escapeHtml(String(k))}</kbd>`)
+        .join('<span class="kt-plus">+</span>');
+    } else {
+      kbdEl.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg><span>${escapeHtml(step.kbd)}</span>`;
+    }
+  },
 
-    if (typeof step.beforeEnter === 'function') {
-      try { step.beforeEnter(); } catch (_) {}
+  _paintStep(safeIdx, step) {
+    const overlay = document.getElementById('kurfa-tour-overlay');
+    if (overlay) {
+      overlay.style.setProperty('--kt-accent', step.accent || '#ff2e63');
+      overlay.style.setProperty('--kt-accent-2', step.accent2 || step.accent || '#ff7a59');
+      overlay.style.setProperty('--kt-accent-rgb', step.rgb || '255, 46, 99');
     }
 
+    const sceneEl = document.getElementById('kurfa-tour-scene');
     const titleEl = document.getElementById('kurfa-tour-title');
     const descEl = document.getElementById('kurfa-tour-desc');
     const badgeEl = document.getElementById('kurfa-tour-step-badge');
     const progFill = document.getElementById('kurfa-tour-progress-fill');
-    const kbdEl = document.getElementById('kurfa-tour-kbd');
     const prevBtn = document.getElementById('kurfa-tour-prev-btn');
     const nextBtn = document.getElementById('kurfa-tour-next-btn');
-    const dotsEl = document.getElementById('kurfa-tour-dots');
+    const nextLabel = document.getElementById('kurfa-tour-next-label');
+    const nextIcon = document.getElementById('kurfa-tour-next-icon');
     const spotlight = document.getElementById('kurfa-tour-spotlight');
 
+    const isFirst = safeIdx === 0;
+    const isLast = safeIdx === this.steps.length - 1;
+
+    if (sceneEl) sceneEl.innerHTML = KURFA_TOUR_SCENES[step.scene] || KURFA_TOUR_SCENES.searchYt;
     if (titleEl) titleEl.textContent = step.title || '';
     if (descEl) descEl.textContent = step.desc || '';
+    this._renderKbd(step);
+
     if (badgeEl) badgeEl.textContent = `${safeIdx + 1} / ${this.steps.length}`;
-    if (progFill) {
-      progFill.style.width = `${Math.round(((safeIdx + 1) / this.steps.length) * 100)}%`;
-    }
-    if (kbdEl) {
-      if (step.kbd) {
-        kbdEl.textContent = step.kbd;
-        kbdEl.classList.remove('hidden');
-        kbdEl.classList.toggle('is-interactive', Boolean(step.clickAdvance));
-      } else {
-        kbdEl.textContent = '';
-        kbdEl.classList.add('hidden');
-        kbdEl.classList.remove('is-interactive');
-      }
-    }
+    if (progFill) progFill.style.width = `${((safeIdx + 1) / this.steps.length) * 100}%`;
+
     if (spotlight) {
       spotlight.classList.toggle('is-interactive', Boolean(step.clickAdvance));
+      spotlight.dataset.tapLabel = (typeof getAppLanguage === 'function' && getAppLanguage() === 'en')
+        ? (this.mode === 'mobile' ? 'Tap' : 'Click')
+        : (this.mode === 'mobile' ? 'Dokun' : 'Tıkla');
     }
-    if (prevBtn) prevBtn.classList.toggle('hidden', safeIdx === 0);
-    if (nextBtn) {
-      nextBtn.textContent = (safeIdx === this.steps.length - 1) ? t('tour.done') : t('tour.next');
+
+    if (prevBtn) prevBtn.classList.toggle('is-hidden', isFirst);
+    if (nextLabel) nextLabel.textContent = isLast ? t('tour.done') : t('tour.next');
+    if (nextBtn) nextBtn.classList.toggle('is-finish', isLast);
+    if (nextIcon) {
+      nextIcon.innerHTML = isLast
+        ? '<path d="M20 6 9 17l-5-5"/>'
+        : '<path d="M5 12h14M13 6l6 6-6 6"/>';
     }
-    if (dotsEl) {
-      dotsEl.innerHTML = this.steps.map((_, i) => `<span class="${i === safeIdx ? 'is-active' : ''}"></span>`).join('');
+  },
+
+  _triggerSheen() {
+    const sheen = document.getElementById('kurfa-tour-sheen');
+    if (!sheen) return;
+    sheen.classList.remove('run');
+    void sheen.offsetWidth;
+    sheen.classList.add('run');
+  },
+
+  showStep(idx, opts = {}) {
+    if (!this.active || !this.steps.length) return;
+    this._clearStepClickListener();
+    if (this._swapTimer) {
+      clearTimeout(this._swapTimer);
+      this._swapTimer = null;
+    }
+
+    const safeIdx = Math.max(0, Math.min(this.steps.length - 1, idx));
+    const dir = safeIdx >= this.index ? 1 : -1;
+    this.index = safeIdx;
+    const step = this.steps[safeIdx];
+
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(6); } catch (_) {}
+    }
+
+    if (typeof step.beforeEnter === 'function') {
+      try { step.beforeEnter(); } catch (_) {}
     }
 
     const bindClickAdvanceIfReady = () => {
@@ -2615,12 +3056,45 @@ const KurfaTour = {
       }
     };
 
-    requestAnimationFrame(() => {
-      bindClickAdvanceIfReady();
-      this._positionCurrentStep();
-    });
+    const sceneEl = document.getElementById('kurfa-tour-scene');
+    const stepBadge = document.getElementById('kurfa-tour-step-badge');
+    const bodyEl = document.getElementById('kurfa-tour-body');
+
+    if (opts && opts.instant) {
+      this._paintStep(safeIdx, step);
+      this._triggerSheen();
+      requestAnimationFrame(() => {
+        bindClickAdvanceIfReady();
+        this._positionCurrentStep();
+      });
+    } else {
+      if (sceneEl) sceneEl.classList.add('is-swapping');
+      if (stepBadge) stepBadge.classList.add('is-flipping');
+      if (bodyEl) bodyEl.classList.add(dir > 0 ? 'out-left' : 'out-right');
+
+      this._swapTimer = setTimeout(() => {
+        if (!this.active) return;
+        this._paintStep(safeIdx, step);
+        this._triggerSheen();
+
+        if (bodyEl) {
+          bodyEl.style.transition = 'none';
+          bodyEl.classList.remove('out-left', 'out-right');
+          bodyEl.classList.add(dir > 0 ? 'out-right' : 'out-left');
+          void bodyEl.offsetWidth;
+          bodyEl.style.transition = '';
+          bodyEl.classList.remove('out-left', 'out-right');
+        }
+        if (sceneEl) sceneEl.classList.remove('is-swapping');
+        if (stepBadge) stepBadge.classList.remove('is-flipping');
+
+        bindClickAdvanceIfReady();
+        this._positionCurrentStep();
+      }, 135);
+    }
+
     if (this._repositionTimer) clearTimeout(this._repositionTimer);
-    this._repositionTimer = setTimeout(() => this._positionCurrentStep(), 280);
+    this._repositionTimer = setTimeout(() => this._positionCurrentStep(), 310);
   },
 
   _positionMasks(sx, sy, sw, sh, vw, vh) {
@@ -2652,14 +3126,17 @@ const KurfaTour = {
     const el = resolved ? resolved.el : null;
 
     if (!el) {
+      spotlight.classList.add('is-hidden-spotlight');
       spotlight.style.opacity = '0';
       this._positionMasks(vw / 2, vh / 2, 0, 0, vw, vh);
       const cRect = card.getBoundingClientRect();
-      card.style.left = `${Math.max(12, Math.round((vw - (cRect.width || 320)) / 2))}px`;
-      card.style.top = `${Math.max(16, Math.round((vh - (cRect.height || 200)) / 2))}px`;
+      card.dataset.side = '';
+      card.style.left = `${Math.max(12, Math.round((vw - (cRect.width || 350)) / 2))}px`;
+      card.style.top = `${Math.max(16, Math.round((vh - (cRect.height || 300)) / 2))}px`;
       return;
     }
 
+    spotlight.classList.remove('is-hidden-spotlight');
     const r = el.getBoundingClientRect();
     const pad = Number(step.pad) || 6;
     const sx = Math.max(4, r.left - pad);
@@ -2680,67 +3157,57 @@ const KurfaTour = {
     spotlight.style.borderRadius = `${radius}px`;
 
     const cRect = card.getBoundingClientRect();
-    const cw = cRect.width || Math.min(348, vw - 24);
-    const ch = cRect.height || 200;
+    const cw = cRect.width || Math.min(372, vw - 24);
+    const ch = cRect.height || 300;
     const gap = 14;
+    const margin = 12;
+    const tcx = sx + sw / 2;
+    const tcy = sy + sh / 2;
 
+    let side = '';
     let cx = Math.round((vw - cw) / 2);
     let cy = Math.round((vh - ch) / 2);
 
     if (vw < 768) {
-      const targetMidY = sy + sh / 2;
-      if (targetMidY < vh * 0.52 && (sy + sh + gap + ch + 14) <= vh) {
+      if (tcy < vh * 0.50 && (sy + sh + gap + ch + margin) <= vh) {
+        side = 'bottom';
         cy = sy + sh + gap;
-      } else if (sy - ch - gap >= 12) {
+      } else if (tcy >= vh * 0.50 && (sy - ch - gap) >= margin) {
+        side = 'top';
         cy = sy - ch - gap;
       } else {
-        cy = vh - ch - 14;
+        side = '';
+        cy = vh - ch - margin;
       }
       cx = Math.round((vw - cw) / 2);
     } else {
-      const spaceRight = vw - (sx + sw + gap);
-      const spaceLeft = sx - gap;
-      const spaceBottom = vh - (sy + sh + gap);
-      const spaceTop = sy - gap;
       const pref = step.side || 'bottom';
-
-      const trySlot = (side) => {
-        if (side === 'right' && spaceRight >= cw + 14) {
-          cx = sx + sw + gap;
-          cy = Math.max(16, Math.min(vh - ch - 16, sy + 12));
-          return true;
-        }
-        if (side === 'left' && spaceLeft >= cw + 14) {
-          cx = sx - cw - gap;
-          cy = Math.max(16, Math.min(vh - ch - 16, sy + 12));
-          return true;
-        }
-        if (side === 'bottom' && spaceBottom >= ch + 14) {
-          cx = Math.max(16, Math.min(vw - cw - 16, sx + sw / 2 - cw / 2));
-          cy = sy + sh + gap;
-          return true;
-        }
-        if (side === 'top' && spaceTop >= ch + 14) {
-          cx = Math.max(16, Math.min(vw - cw - 16, sx + sw / 2 - cw / 2));
-          cy = sy - ch - gap;
-          return true;
-        }
-        return false;
+      const order = [pref, ...['right', 'left', 'bottom', 'top'].filter((s) => s !== pref)];
+      const fits = {
+        right: (vw - (sx + sw) - gap - margin) >= cw,
+        left: (sx - gap - margin) >= cw,
+        bottom: (vh - (sy + sh) - gap - margin) >= ch,
+        top: (sy - gap - margin) >= ch
       };
-
-      const order = [pref, 'bottom', 'top', 'right', 'left'];
-      let placed = false;
-      for (const s of order) {
-        if (trySlot(s)) { placed = true; break; }
-      }
-      if (!placed) {
-        cx = Math.max(16, Math.min(vw - cw - 16, sx + sw / 2 - cw / 2));
-        cy = sy + sh / 2 < vh / 2 ? Math.min(vh - ch - 16, sy + sh + gap) : Math.max(16, sy - ch - gap);
+      side = order.find((s) => fits[s]) || '';
+      if (side === 'right') { cx = sx + sw + gap; cy = tcy - ch / 2; }
+      else if (side === 'left') { cx = sx - gap - cw; cy = tcy - ch / 2; }
+      else if (side === 'bottom') { cx = tcx - cw / 2; cy = sy + sh + gap; }
+      else if (side === 'top') { cx = tcx - cw / 2; cy = sy - gap - ch; }
+      else {
+        cx = tcx - cw / 2;
+        cy = tcy < vh / 2 ? Math.min(vh - ch - margin, sy + sh + gap) : Math.max(margin, sy - ch - gap);
       }
     }
 
-    card.style.left = `${Math.round(Math.max(12, Math.min(vw - cw - 12, cx)))}px`;
-    card.style.top = `${Math.round(Math.max(12, Math.min(vh - ch - 12, cy)))}px`;
+    cx = Math.round(Math.max(margin, Math.min(vw - cw - margin, cx)));
+    cy = Math.round(Math.max(margin, Math.min(vh - ch - margin, cy)));
+
+    card.style.left = `${cx}px`;
+    card.style.top = `${cy}px`;
+    card.dataset.side = side;
+    card.style.setProperty('--arrow-x', `${Math.round(Math.max(26, Math.min(cw - 26, tcx - cx)))}px`);
+    card.style.setProperty('--arrow-y', `${Math.round(Math.max(26, Math.min(ch - 26, tcy - cy)))}px`);
   },
 
   next() {
@@ -2765,6 +3232,10 @@ const KurfaTour = {
     this.active = false;
     this.markDone();
     this._clearStepClickListener();
+    if (this._swapTimer) {
+      clearTimeout(this._swapTimer);
+      this._swapTimer = null;
+    }
     if (this._repositionTimer) {
       clearTimeout(this._repositionTimer);
       this._repositionTimer = null;
@@ -2778,12 +3249,19 @@ const KurfaTour = {
       window.removeEventListener('keydown', this._boundKey);
       this._boundKey = null;
     }
+    const card = document.getElementById('kurfa-tour-card');
+    if (card) {
+      card.classList.remove('is-tilting');
+      card.style.setProperty('--hover-glow', '0');
+      card.style.transform = '';
+    }
     const overlay = document.getElementById('kurfa-tour-overlay');
     if (overlay) {
       overlay.classList.remove('is-active');
+      overlay.classList.remove('is-open');
       setTimeout(() => {
         if (!this.active) overlay.hidden = true;
-      }, 220);
+      }, 280);
     }
     if (typeof closeProfileModal === 'function') closeProfileModal();
     if (typeof toggleLyricsDrawer === 'function') toggleLyricsDrawer(false);

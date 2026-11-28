@@ -145,7 +145,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=2a0b418d">
+  <link rel="stylesheet" href="./style.min.css?v=02c09205">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -3374,47 +3374,82 @@
     </div>
   </div>
 
-  <!-- Interactive Platform-Aware Onboarding Tour (Desktop & Mobile/APK) -->
+  <!-- Interactive Platform-Aware Onboarding Tour (VisionOS Glass + 14 Vector Scenes) -->
   <div id="kurfa-tour-overlay" class="kurfa-tour-overlay" role="dialog" aria-modal="true" aria-labelledby="kurfa-tour-title" hidden>
     <div id="kurfa-tour-mask-t" class="kurfa-tour-mask" aria-hidden="true"></div>
     <div id="kurfa-tour-mask-b" class="kurfa-tour-mask" aria-hidden="true"></div>
     <div id="kurfa-tour-mask-l" class="kurfa-tour-mask" aria-hidden="true"></div>
     <div id="kurfa-tour-mask-r" class="kurfa-tour-mask" aria-hidden="true"></div>
-    <div id="kurfa-tour-spotlight" class="kurfa-tour-spotlight" aria-hidden="true"></div>
+    <div id="kurfa-tour-spotlight" class="kurfa-tour-spotlight" data-tap-label="Tıkla" aria-hidden="true"></div>
+
     <div id="kurfa-tour-card" class="kurfa-tour-card">
-      <div class="kurfa-tour-head">
-        <div class="kurfa-tour-meta">
-          <span class="kurfa-tour-platform-dot" aria-hidden="true"></span>
-          <span id="kurfa-tour-platform-label" class="kurfa-tour-platform-label">MASAÜSTÜ REHBERİ</span>
-          <span id="kurfa-tour-step-badge" class="kurfa-tour-step-badge">1 / 11</span>
+      <div class="kurfa-tour-rim" aria-hidden="true"></div>
+      <div class="kurfa-tour-noise" aria-hidden="true"></div>
+      <div class="kurfa-tour-arrow" aria-hidden="true"></div>
+
+      <!-- 1. Recessed Glass Stage + Floating Header + Interactive 11-Segment Scrubber -->
+      <div class="kurfa-tour-stage">
+        <div class="kurfa-tour-stage-grid" aria-hidden="true"></div>
+        <div class="kurfa-tour-aurora-a" aria-hidden="true"></div>
+        <div class="kurfa-tour-aurora-b" aria-hidden="true"></div>
+        <div class="kurfa-tour-sheen" id="kurfa-tour-sheen" aria-hidden="true"></div>
+
+        <div class="kurfa-tour-head">
+          <div class="kurfa-tour-meta">
+            <span class="kurfa-tour-platform-dot" aria-hidden="true"></span>
+            <span id="kurfa-tour-platform-label" class="kurfa-tour-platform-label">MASAÜSTÜ REHBERİ</span>
+            <span class="kurfa-tour-meta-sep" aria-hidden="true"></span>
+            <span id="kurfa-tour-step-badge" class="kurfa-tour-step-badge">1 / 11</span>
+          </div>
+
+          <button id="kurfa-tour-close" class="kurfa-tour-close" type="button" aria-label="Turu Kapat" data-i18n-aria="tour.skip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
-        <button type="button" id="kurfa-tour-close" class="kurfa-tour-close" onclick="KurfaTour.skip()" aria-label="Turu Kapat" data-i18n-aria="tour.skip">
-          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
-        </button>
+
+        <div id="kurfa-tour-scene" aria-hidden="true"></div>
+
+        <div class="kurfa-tour-progress-hit" id="kurfa-tour-progress-hit" title="Adıma atlamak için tıkla">
+          <div class="kurfa-tour-scrub-tip" id="kurfa-tour-scrub-tip">1 / 11</div>
+          <div class="kurfa-tour-progress-track">
+            <div id="kurfa-tour-progress-fill" class="kurfa-tour-progress-fill"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="kurfa-tour-progress-track" aria-hidden="true">
-        <div id="kurfa-tour-progress-fill" class="kurfa-tour-progress-fill"></div>
-      </div>
-
-      <div class="kurfa-tour-body">
+      <!-- 2. Editorial Copy & Dual-Mode Shortcut/Interactive Pill -->
+      <div class="kurfa-tour-body" id="kurfa-tour-body">
         <h4 id="kurfa-tour-title" class="kurfa-tour-title"></h4>
         <p id="kurfa-tour-desc" class="kurfa-tour-desc"></p>
-        <div id="kurfa-tour-kbd" class="kurfa-tour-kbd hidden"></div>
+        <div id="kurfa-tour-kbd" class="is-hidden"></div>
       </div>
 
+      <!-- 3. Footer Action Bar -->
       <div class="kurfa-tour-foot">
-        <button type="button" id="kurfa-tour-skip-btn" class="kurfa-tour-skip-btn" onclick="KurfaTour.skip()" data-i18n="tour.skip">Geç</button>
-        <div id="kurfa-tour-dots" class="kurfa-tour-dots hidden" aria-hidden="true"></div>
+        <button id="kurfa-tour-skip-btn" class="kurfa-tour-skip-btn" type="button" data-i18n="tour.skip">Geç</button>
+
         <div class="kurfa-tour-actions">
-          <button type="button" id="kurfa-tour-prev-btn" class="kurfa-tour-nav-btn kurfa-tour-prev-btn hidden" onclick="KurfaTour.prev()" data-i18n="tour.prev">Geri</button>
-          <button type="button" id="kurfa-tour-next-btn" class="kurfa-tour-nav-btn kurfa-tour-next-btn" onclick="KurfaTour.next()" data-i18n="tour.next">İleri</button>
+          <button id="kurfa-tour-prev-btn" class="kurfa-tour-nav-btn kurfa-tour-prev-btn is-hidden" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            <span id="kurfa-tour-prev-label" data-i18n="tour.prev">Geri</span>
+          </button>
+
+          <button id="kurfa-tour-next-btn" class="kurfa-tour-nav-btn kurfa-tour-next-btn" type="button">
+            <span id="kurfa-tour-next-label" data-i18n="tour.next">İleri</span>
+            <svg id="kurfa-tour-next-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=db501401"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=6f7c86b1"></script>
 </body>
 </html>
