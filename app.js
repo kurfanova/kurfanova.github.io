@@ -2348,16 +2348,29 @@ const KurfaTour = {
 
   isDone() {
     try {
-      return localStorage.getItem(TOUR_DONE_KEY) === '1';
-    } catch (_) {
-      return false;
-    }
+      if (localStorage.getItem(TOUR_DONE_KEY) === '1') return true;
+    } catch (_) {}
+    try {
+      if (typeof document !== 'undefined' && document.cookie && /(?:^|;\s*)kurfa_tour_done_v1=1(?:;|$)/.test(document.cookie)) {
+        try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch (_) {}
+        return true;
+      }
+    } catch (_) {}
+    return false;
   },
 
-  markDone() {
+  markDone(fromSync = false) {
     try {
       localStorage.setItem(TOUR_DONE_KEY, '1');
     } catch (_) {}
+    try {
+      if (typeof document !== 'undefined') {
+        document.cookie = `${TOUR_DONE_KEY}=1; max-age=315360000; path=/; SameSite=Lax`;
+      }
+    } catch (_) {}
+    if (!fromSync && typeof scheduleSaveUserDataToDesktop === 'function') {
+      scheduleSaveUserDataToDesktop(true);
+    }
   },
 
   hasOpenBlockingModal() {
@@ -2924,6 +2937,10 @@ const KurfaTour = {
     if (typeof document === 'undefined') return false;
     const force = Boolean(opts && opts.force);
     if (!force && this.isDone()) return false;
+    this._forceStarted = force;
+    if (!force) {
+      this.markDone();
+    }
 
     this.mode = this.getPlatformMode();
     this.steps = this.buildSteps(this.mode);
@@ -3560,7 +3577,10 @@ if (typeof window !== 'undefined') {
               const detected = await kurfaDetectAdBlocker({ force: true });
               await kurfaHandleInitialVisit(detected);
             } catch (_) {}
-            setTimeout(() => {
+            setTimeout(async () => {
+              if (typeof loadUserDataFromDesktop === 'function' && typeof getBrowserExtensionMode === 'function' && getBrowserExtensionMode().startsWith('desktop')) {
+                try { await loadUserDataFromDesktop(); } catch (_) {}
+              }
               if (typeof KurfaTour !== 'undefined' && typeof KurfaTour.autoStartIfFirstVisit === 'function') {
                 KurfaTour.autoStartIfFirstVisit();
               }
@@ -4803,16 +4823,20 @@ function recordRecentlyPlayed(track) {
 let __saveUserDataTimer = null;
 let __desktopUserDataLoaded = false;
 
-function scheduleSaveUserDataToDesktop() {
+function scheduleSaveUserDataToDesktop(immediate = false) {
   if (typeof getBrowserExtensionMode !== 'function' || !getBrowserExtensionMode().startsWith('desktop')) return;
   if (__saveUserDataTimer) clearTimeout(__saveUserDataTimer);
-  __saveUserDataTimer = setTimeout(() => {
+  const flush = () => {
     __saveUserDataTimer = null;
     try {
+      const tourDoneFlag = (typeof KurfaTour !== 'undefined' && typeof KurfaTour.isDone === 'function')
+        ? KurfaTour.isDone()
+        : (localStorage.getItem('kurfa_tour_done_v1') === '1');
       const payload = {
         version: 1,
         updatedAt: Date.now(),
         lang: getAppLanguage(),
+        tourDone: Boolean(tourDoneFlag),
         searchHistory: Array.isArray(state.searchHistory) ? state.searchHistory.slice(0, 12) : [],
         recentlyPlayed: Array.isArray(state.recentlyPlayed) ? state.recentlyPlayed.slice(0, 30) : [],
         favorites: Array.isArray(state.favorites) ? state.favorites : [],
@@ -4821,7 +4845,12 @@ function scheduleSaveUserDataToDesktop() {
       };
       callExtensionBridge('SAVE_USER_DATA', { dataJson: JSON.stringify(payload) }, 4000).catch(() => {});
     } catch (_) {}
-  }, 400);
+  };
+  if (immediate) {
+    flush();
+  } else {
+    __saveUserDataTimer = setTimeout(flush, 400);
+  }
 }
 
 async function loadUserDataFromDesktop() {
@@ -4914,6 +4943,17 @@ async function loadUserDataFromDesktop() {
       state.spotifyPlaylists = Array.from(spMap.values());
       safeSetStorage('kurfa_spotify_playlists', JSON.stringify(state.spotifyPlaylists));
       changed = true;
+    }
+
+    if (data.tourDone === true) {
+      if (typeof KurfaTour !== 'undefined' && typeof KurfaTour.markDone === 'function') {
+        KurfaTour.markDone(true);
+        if (KurfaTour.active && !KurfaTour._forceStarted && typeof KurfaTour.skip === 'function') {
+          KurfaTour.skip();
+        }
+      } else {
+        safeSetStorage('kurfa_tour_done_v1', '1');
+      }
     }
 
     if ((data.lang === 'en' || data.lang === 'tr') && !localStorage.getItem('kurfa_lang')) {
