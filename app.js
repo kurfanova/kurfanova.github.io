@@ -550,9 +550,34 @@ const KURFA_I18N = {
     'sleep.30m': '30 dk',
     'sleep.45m': '45 dk',
     'sleep.60m': '60 dk',
+    'sleep.15m_short': '15d',
+    'sleep.30m_short': '30d',
+    'sleep.45m_short': '45d',
+    'sleep.60m_short': '60d',
     'sleep.end_of_track': 'Şarkı Bitince Durdur',
     'sleep.end_track_short': 'Sonu',
     'sleep.off': 'Kapat',
+    'webw.badge': 'Web Sürümü',
+    'webw.full_tag': 'Tam Özellikli',
+    'webw.title': "Kurfamüzik Web'e Hoş Geldin",
+    'webw.body': "Bu web sürümü, Kurfamüzik'in tüm özellikleriyle tam çalışan versiyonudur; ancak tarayıcı altyapısı nedeniyle oynatmada reklam çıkabilir. Reklamsız (%0 Reklam), daha hızlı ve çevrimdışı deneyim için en güncel Masaüstü (.exe) veya Android (.apk) uygulamamızı indirebilirsiniz.",
+    'webw.win_title': 'Windows Kurulumu (.exe)',
+    'webw.apk_title': 'Android Uygulaması (.apk)',
+    'webw.adfree_sub': '%0 Reklam • En Son Sürüm',
+    'webw.continue': 'Web Sürümünde Devam Et',
+    'settings.win_title': 'Windows (.exe)',
+    'settings.apk_title': 'Android (.apk)',
+    'settings.win_desc': 'Reklamsız, offline indirme, sistem tepsisi ve 10-bant DSP ses motoru.',
+    'settings.apk_desc': 'Ekran kapalı arka planda çalma, yerel müzik tarama ve reklamsız akış.',
+    'settings.download_exe': 'Kurulumu İndir (.exe)',
+    'settings.download_apk': 'APK İndir (.apk)',
+    'settings.adfree_badge': '%0 Reklam',
+    'settings.all_platforms_hint': 'Mac, Linux, tarayıcı eklentisi ve tüm platformlar',
+    'settings.categories_aria': 'Ayarlar Kategorileri',
+    'hero.top_chart': 'Türkiye Top Listesi',
+    'nav.resize_sidebar': 'Sürükleyerek menü genişliğini ayarla',
+    'stats.details_btn': 'Detaylar',
+    'common.close': 'Kapat',
     'sleep.toast_set': 'Uyku zamanlayıcısı: {min} dk',
     'sleep.toast_track': 'Şarkı bitiminde oynatma durdurulacak',
     'sleep.toast_off': 'Uyku zamanlayıcısı kapatıldı',
@@ -1201,9 +1226,34 @@ const KURFA_I18N = {
     'sleep.30m': '30 min',
     'sleep.45m': '45 min',
     'sleep.60m': '60 min',
+    'sleep.15m_short': '15m',
+    'sleep.30m_short': '30m',
+    'sleep.45m_short': '45m',
+    'sleep.60m_short': '60m',
     'sleep.end_of_track': 'Stop After Track',
     'sleep.end_track_short': 'Track End',
     'sleep.off': 'Off',
+    'webw.badge': 'Web Edition',
+    'webw.full_tag': 'Full-Featured',
+    'webw.title': 'Welcome to Kurfamüzik Web',
+    'webw.body': 'This web edition runs with all Kurfamüzik features enabled, though browser playback may show ads. For a 100% ad-free, faster offline experience, download our latest Desktop (.exe) or Android (.apk) app.',
+    'webw.win_title': 'Windows Installer (.exe)',
+    'webw.apk_title': 'Android App (.apk)',
+    'webw.adfree_sub': 'Ad-Free • Latest Release',
+    'webw.continue': 'Continue on Web',
+    'settings.win_title': 'Windows (.exe)',
+    'settings.apk_title': 'Android (.apk)',
+    'settings.win_desc': 'Ad-free playback, offline downloads, system tray and 10-band DSP audio.',
+    'settings.apk_desc': 'Background playback with screen off, local music scan and zero ads.',
+    'settings.download_exe': 'Download (.exe)',
+    'settings.download_apk': 'Download (.apk)',
+    'settings.adfree_badge': 'Ad-Free',
+    'settings.all_platforms_hint': 'Mac, Linux, browser extension and all platforms',
+    'settings.categories_aria': 'Settings Categories',
+    'hero.top_chart': 'Turkey Top Chart',
+    'nav.resize_sidebar': 'Drag to resize sidebar width',
+    'stats.details_btn': 'Details',
+    'common.close': 'Close',
     'sleep.toast_set': 'Sleep timer: {min} min',
     'sleep.toast_track': 'Playback will stop after this track',
     'sleep.toast_off': 'Sleep timer turned off',
@@ -18338,7 +18388,7 @@ const KurfaSettingsFX = {
 
     dial.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      try { dial.setPointerCapture(e.pointerId); } catch (_) {}
+      dial.classList.add('is-dragging');
       const updateFromPtr = (evt) => {
         const m = pointToMinutes(evt.clientX, evt.clientY);
         this._dialPreviewMin = m;
@@ -18347,15 +18397,16 @@ const KurfaSettingsFX = {
       updateFromPtr(e);
       const onMove = (evt) => updateFromPtr(evt);
       const onUp = (evt) => {
-        dial.removeEventListener('pointermove', onMove);
-        dial.removeEventListener('pointerup', onUp);
-        dial.removeEventListener('pointercancel', onUp);
+        dial.classList.remove('is-dragging');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
         const finalM = this._dialPreviewMin !== null ? this._dialPreviewMin : pointToMinutes(evt.clientX, evt.clientY);
         commitDial(finalM);
       };
-      dial.addEventListener('pointermove', onMove);
-      dial.addEventListener('pointerup', onUp);
-      dial.addEventListener('pointercancel', onUp);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
 
     dial.addEventListener('keydown', (e) => {
@@ -23098,6 +23149,9 @@ function initApp() {
   if (typeof KurfaSettingsFX !== 'undefined') {
     KurfaSettingsFX.restoreSavedAccent();
   }
+  if (typeof maybeShowWebWelcomeOnEntry === 'function') {
+    maybeShowWebWelcomeOnEntry();
+  }
   if (state.proSettings) {
     if (state.proSettings.normalization) KurfaDSP.applyNormalization(true, false);
     if (typeof syncAudioFxUI === 'function') syncAudioFxUI();
@@ -24779,6 +24833,18 @@ async function refreshAppVersionAndUpdateStatus() {
   lineEl.className = 'text-xs text-on-surface-variant mt-0.5';
 
   const latest = await fetchLatestPublishedAppVersions();
+  const sidebarEng = document.getElementById('settings-sidebar-engine-label');
+  if (sidebarEng && engineEl) sidebarEng.textContent = engineEl.textContent;
+  if (latest) {
+    const winVerEl = document.getElementById('settings-app-win-ver');
+    const apkVerEl = document.getElementById('settings-app-apk-ver');
+    const winBtnEl = document.getElementById('settings-app-win-btn');
+    const apkBtnEl = document.getElementById('settings-app-apk-btn');
+    if (winVerEl && latest.desktop?.version) winVerEl.textContent = `v${String(latest.desktop.version).replace(/^v/i, '')}`;
+    if (apkVerEl && latest.android?.versionName) apkVerEl.textContent = `v${String(latest.android.versionName).replace(/^v/i, '')}`;
+    if (winBtnEl && latest.desktop?.downloadUrl) winBtnEl.href = safeUrl(latest.desktop.downloadUrl, winBtnEl.href);
+    if (apkBtnEl && latest.android?.downloadUrl) apkBtnEl.href = safeUrl(latest.android.downloadUrl, apkBtnEl.href);
+  }
   if (!latest) {
     lineEl.textContent = installedVer
       ? t('settings.installed_ver', { ver: installedVer })
@@ -25437,4 +25503,61 @@ function continueFromAdWarningModal() {
   }
 }
 window.continueFromAdWarningModal = continueFromAdWarningModal;
+
+function openWebWelcomeModal() {
+  const modal = document.getElementById('web-welcome-modal');
+  const card = document.getElementById('web-welcome-modal-card');
+  if (!modal || !card) return;
+  modal.classList.remove('opacity-0', 'pointer-events-none');
+  modal.classList.add('opacity-100', 'pointer-events-auto');
+  card.classList.remove('scale-95');
+  card.classList.add('scale-100');
+
+  if (typeof fetchLatestPublishedAppVersions === 'function') {
+    fetchLatestPublishedAppVersions().then((latest) => {
+      if (!latest) return;
+      const winVer = document.getElementById('web-welcome-win-ver');
+      const apkVer = document.getElementById('web-welcome-apk-ver');
+      const winBtn = document.getElementById('web-welcome-win-btn');
+      const apkBtn = document.getElementById('web-welcome-apk-btn');
+      if (winVer && latest.desktop?.version) winVer.textContent = `v${String(latest.desktop.version).replace(/^v/i, '')}`;
+      if (apkVer && latest.android?.versionName) apkVer.textContent = `v${String(latest.android.versionName).replace(/^v/i, '')}`;
+      if (winBtn && latest.desktop?.downloadUrl) winBtn.href = safeUrl(latest.desktop.downloadUrl, winBtn.href);
+      if (apkBtn && latest.android?.downloadUrl) apkBtn.href = safeUrl(latest.android.downloadUrl, apkBtn.href);
+    }).catch(() => {});
+  }
+}
+window.openWebWelcomeModal = openWebWelcomeModal;
+
+function closeWebWelcomeModal() {
+  const modal = document.getElementById('web-welcome-modal');
+  const card = document.getElementById('web-welcome-modal-card');
+  if (!modal || !card) return;
+  modal.classList.add('opacity-0', 'pointer-events-none');
+  modal.classList.remove('opacity-100', 'pointer-events-auto');
+  card.classList.add('scale-95');
+  card.classList.remove('scale-100');
+}
+window.closeWebWelcomeModal = closeWebWelcomeModal;
+
+function maybeShowWebWelcomeOnEntry() {
+  if (window.__kurfaWebWelcomeShown) return;
+  const extMode = typeof getBrowserExtensionMode === 'function' ? getBrowserExtensionMode() : 'browser';
+  const isNative = Boolean((extMode && (extMode.startsWith('desktop') || extMode.startsWith('android'))) || (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()));
+  if (isNative) return;
+  window.__kurfaWebWelcomeShown = true;
+  setTimeout(() => {
+    if (typeof KurfaTour !== 'undefined' && KurfaTour.active) {
+      const waitTour = setInterval(() => {
+        if (!KurfaTour.active) {
+          clearInterval(waitTour);
+          openWebWelcomeModal();
+        }
+      }, 600);
+      return;
+    }
+    openWebWelcomeModal();
+  }, 750);
+}
+window.maybeShowWebWelcomeOnEntry = maybeShowWebWelcomeOnEntry;
 

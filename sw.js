@@ -1,13 +1,13 @@
 // Kurfanova PWA Service Worker
-const CACHE_NAME = 'kurfanova-shell-dc43e28a_182ec292';
+const CACHE_NAME = 'kurfanova-shell-c1ad8d95_5196b14c';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=dc43e28a',
-  './app.min.js?v=182ec292',
+  './style.min.css?v=c1ad8d95',
+  './app.min.js?v=5196b14c',
   './kurfamuzik_logo_96.webp',
   './manifest.json'
 ];
