@@ -557,14 +557,6 @@ const KURFA_I18N = {
     'sleep.end_of_track': 'Şarkı Bitince Durdur',
     'sleep.end_track_short': 'Sonu',
     'sleep.off': 'Kapat',
-    'webw.badge': 'Web Sürümü',
-    'webw.full_tag': 'Tam Özellikli',
-    'webw.title': "Kurfamüzik Web'e Hoş Geldin",
-    'webw.body': "Bu web sürümü, Kurfamüzik'in tüm özellikleriyle tam çalışan versiyonudur; ancak tarayıcı altyapısı nedeniyle oynatmada reklam çıkabilir. Reklamsız (%0 Reklam), daha hızlı ve çevrimdışı deneyim için en güncel Masaüstü (.exe) veya Android (.apk) uygulamamızı indirebilirsiniz.",
-    'webw.win_title': 'Windows Kurulumu (.exe)',
-    'webw.apk_title': 'Android Uygulaması (.apk)',
-    'webw.adfree_sub': '%0 Reklam • En Son Sürüm',
-    'webw.continue': 'Web Sürümünde Devam Et',
     'settings.win_title': 'Windows (.exe)',
     'settings.apk_title': 'Android (.apk)',
     'settings.win_desc': 'Reklamsız, offline indirme, sistem tepsisi ve 10-bant DSP ses motoru.',
@@ -1233,14 +1225,6 @@ const KURFA_I18N = {
     'sleep.end_of_track': 'Stop After Track',
     'sleep.end_track_short': 'Track End',
     'sleep.off': 'Off',
-    'webw.badge': 'Web Edition',
-    'webw.full_tag': 'Full-Featured',
-    'webw.title': 'Welcome to Kurfamüzik Web',
-    'webw.body': 'This web edition runs with all Kurfamüzik features enabled, though browser playback may show ads. For a 100% ad-free, faster offline experience, download our latest Desktop (.exe) or Android (.apk) app.',
-    'webw.win_title': 'Windows Installer (.exe)',
-    'webw.apk_title': 'Android App (.apk)',
-    'webw.adfree_sub': 'Ad-Free • Latest Release',
-    'webw.continue': 'Continue on Web',
     'settings.win_title': 'Windows (.exe)',
     'settings.apk_title': 'Android (.apk)',
     'settings.win_desc': 'Ad-free playback, offline downloads, system tray and 10-band DSP audio.',
@@ -23149,9 +23133,6 @@ function initApp() {
   if (typeof KurfaSettingsFX !== 'undefined') {
     KurfaSettingsFX.restoreSavedAccent();
   }
-  if (typeof maybeShowWebWelcomeOnEntry === 'function') {
-    maybeShowWebWelcomeOnEntry();
-  }
   if (state.proSettings) {
     if (state.proSettings.normalization) KurfaDSP.applyNormalization(true, false);
     if (typeof syncAudioFxUI === 'function') syncAudioFxUI();
@@ -24833,8 +24814,6 @@ async function refreshAppVersionAndUpdateStatus() {
   lineEl.className = 'text-xs text-on-surface-variant mt-0.5';
 
   const latest = await fetchLatestPublishedAppVersions();
-  const sidebarEng = document.getElementById('settings-sidebar-engine-label');
-  if (sidebarEng && engineEl) sidebarEng.textContent = engineEl.textContent;
   if (latest) {
     const winVerEl = document.getElementById('settings-app-win-ver');
     const apkVerEl = document.getElementById('settings-app-apk-ver');
@@ -25503,61 +25482,4 @@ function continueFromAdWarningModal() {
   }
 }
 window.continueFromAdWarningModal = continueFromAdWarningModal;
-
-function openWebWelcomeModal() {
-  const modal = document.getElementById('web-welcome-modal');
-  const card = document.getElementById('web-welcome-modal-card');
-  if (!modal || !card) return;
-  modal.classList.remove('opacity-0', 'pointer-events-none');
-  modal.classList.add('opacity-100', 'pointer-events-auto');
-  card.classList.remove('scale-95');
-  card.classList.add('scale-100');
-
-  if (typeof fetchLatestPublishedAppVersions === 'function') {
-    fetchLatestPublishedAppVersions().then((latest) => {
-      if (!latest) return;
-      const winVer = document.getElementById('web-welcome-win-ver');
-      const apkVer = document.getElementById('web-welcome-apk-ver');
-      const winBtn = document.getElementById('web-welcome-win-btn');
-      const apkBtn = document.getElementById('web-welcome-apk-btn');
-      if (winVer && latest.desktop?.version) winVer.textContent = `v${String(latest.desktop.version).replace(/^v/i, '')}`;
-      if (apkVer && latest.android?.versionName) apkVer.textContent = `v${String(latest.android.versionName).replace(/^v/i, '')}`;
-      if (winBtn && latest.desktop?.downloadUrl) winBtn.href = safeUrl(latest.desktop.downloadUrl, winBtn.href);
-      if (apkBtn && latest.android?.downloadUrl) apkBtn.href = safeUrl(latest.android.downloadUrl, apkBtn.href);
-    }).catch(() => {});
-  }
-}
-window.openWebWelcomeModal = openWebWelcomeModal;
-
-function closeWebWelcomeModal() {
-  const modal = document.getElementById('web-welcome-modal');
-  const card = document.getElementById('web-welcome-modal-card');
-  if (!modal || !card) return;
-  modal.classList.add('opacity-0', 'pointer-events-none');
-  modal.classList.remove('opacity-100', 'pointer-events-auto');
-  card.classList.add('scale-95');
-  card.classList.remove('scale-100');
-}
-window.closeWebWelcomeModal = closeWebWelcomeModal;
-
-function maybeShowWebWelcomeOnEntry() {
-  if (window.__kurfaWebWelcomeShown) return;
-  const extMode = typeof getBrowserExtensionMode === 'function' ? getBrowserExtensionMode() : 'browser';
-  const isNative = Boolean((extMode && (extMode.startsWith('desktop') || extMode.startsWith('android'))) || (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()));
-  if (isNative) return;
-  window.__kurfaWebWelcomeShown = true;
-  setTimeout(() => {
-    if (typeof KurfaTour !== 'undefined' && KurfaTour.active) {
-      const waitTour = setInterval(() => {
-        if (!KurfaTour.active) {
-          clearInterval(waitTour);
-          openWebWelcomeModal();
-        }
-      }, 600);
-      return;
-    }
-    openWebWelcomeModal();
-  }, 750);
-}
-window.maybeShowWebWelcomeOnEntry = maybeShowWebWelcomeOnEntry;
 
