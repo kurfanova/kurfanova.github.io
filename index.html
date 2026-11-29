@@ -145,7 +145,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=02c09205">
+  <link rel="stylesheet" href="./style.min.css?v=dc43e28a">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -280,13 +280,13 @@
 
       <!-- Compact Icon-Rail Tools (Visible only when left sidebar is collapsed to 72px) -->
       <div class="kurfa-collapsed-rail-extras hidden flex-col items-center gap-1.5 mt-3 pt-3 border-t border-white/10">
-        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleQueueDrawer()" title="Çalma Sırası" aria-label="Çalma Sırası">
+        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleQueueDrawer()" title="Çalma Sırası" data-i18n-title="player.queue" aria-label="Çalma Sırası" data-i18n-aria="player.queue">
           <span class="material-symbols-outlined text-[19px]" aria-hidden="true">queue_music</span>
         </button>
-        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleLyricsDrawer()" title="Canlı Sözler" aria-label="Canlı Sözler">
+        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleLyricsDrawer()" title="Canlı Sözler" data-i18n-title="player.lyrics_title" aria-label="Canlı Sözler" data-i18n-aria="player.lyrics_title">
           <span class="material-symbols-outlined text-[19px]" aria-hidden="true">subtitles</span>
         </button>
-        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleDarkMode()" title="Tema Değiştir" aria-label="Tema Değiştir">
+        <button type="button" class="kurfa-collapsed-icon-btn" onclick="toggleDarkMode()" title="Tema Değiştir" data-i18n-title="topbar.theme_to_light" aria-label="Tema Değiştir" data-i18n-aria="topbar.theme_to_light">
           <span class="material-symbols-outlined text-[19px]" aria-hidden="true">contrast</span>
         </button>
       </div>
@@ -924,7 +924,7 @@
           </div>
           <div id="search-top-songs-card" class="hidden rounded-2xl p-3.5 sm:p-4 kurfa-search-surface flex-col gap-2">
             <div class="flex items-center justify-between px-1">
-              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-on-surface-variant">Öne Çıkan Parçalar</h2>
+              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-on-surface-variant" data-i18n="search.featured_tracks">Öne Çıkan Parçalar</h2>
             </div>
             <div id="search-top-songs-list" class="flex flex-col gap-1"></div>
           </div>
@@ -1335,17 +1335,17 @@
         <div id="nowplaying-mobile-tabs" class="kurfa-np-mobile-tabs xl:hidden" role="tablist" aria-label="Oynatıcı Görünümleri">
           <button type="button" role="tab" aria-selected="true" data-np-tab="stage" onclick="switchNowPlayingMobilePane('stage')" class="kurfa-np-tab-btn active">
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lyrics</span>
-            <span class="sm:hidden">Sözler</span>
+            <span class="sm:hidden" data-i18n="player.mob_tab_stage_short">Sözler</span>
             <span class="hidden sm:inline" data-i18n="player.mob_tab_stage">Çalan &amp; Sözler</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-np-tab="queue" onclick="switchNowPlayingMobilePane('queue')" class="kurfa-np-tab-btn">
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">queue_music</span>
-            <span class="sm:hidden">Sıra</span>
+            <span class="sm:hidden" data-i18n="player.mob_tab_queue_short">Sıra</span>
             <span class="hidden sm:inline" data-i18n="player.mob_tab_queue">Sıradaki Liste</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-np-tab="fx" onclick="switchNowPlayingMobilePane('fx')" class="kurfa-np-tab-btn">
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">graphic_eq</span>
-            <span class="sm:hidden">Ekolayzır</span>
+            <span class="sm:hidden" data-i18n="player.mob_tab_fx_short">Ekolayzır</span>
             <span class="hidden sm:inline" data-i18n="player.mob_tab_fx">Ekolayzır &amp; Ses</span>
           </button>
         </div>
@@ -2056,7 +2056,7 @@
         <button type="button" id="btn-side-lyrics-share" onclick="toggleLyricsShareSelectMode('side')" class="kurfa-side-close-btn hidden" title="Söz Kartı Paylaş" data-i18n-title="lyrics.share_btn">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ios_share</span>
         </button>
-        <button type="button" onclick="openFullStageFromLyricsDrawer()" class="kurfa-side-close-btn" title="Tam Stüdyo Görünümü">
+        <button type="button" onclick="openFullStageFromLyricsDrawer()" class="kurfa-side-close-btn" title="Tam Stüdyo Görünümü" data-i18n-title="lyrics.full_studio">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_full</span>
         </button>
         <button type="button" aria-label="Sözleri Kapat" class="kurfa-side-close-btn" onclick="toggleLyricsDrawer(false)">
@@ -2232,8 +2232,17 @@
 
   <!-- ===================================================================== -->
   <!-- 9. SETTINGS & PROFILE MODAL (APPLE / RAYCAST / SPOTIFY PRO)           -->
+  <!-- PROFILE & SYSTEM SETTINGS MODAL (INTERACTIVE 5-TAB BENTO ARCHITECTURE) -->
   <!-- ===================================================================== -->
-  <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" class="fixed inset-0 bg-black/55 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-200 overscroll-contain">
+  <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" class="fixed inset-0 bg-black/55 backdrop-blur-md z-50 flex items-center justify-center p-2.5 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-200 overscroll-contain">
+    <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+      <defs>
+        <linearGradient id="kurfaSetGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="var(--kurfa-primary, #ff2e63)" />
+          <stop offset="100%" stop-color="rgb(var(--kurfa-track-rgb-2, 139, 92, 246))" />
+        </linearGradient>
+      </defs>
+    </svg>
     <div class="shadow-2xl transform scale-95 transition-transform duration-200 overscroll-contain" id="profile-modal-card">
       <!-- Header -->
       <div class="kurfa-settings-header">
@@ -2245,14 +2254,14 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <span id="settings-header-ver-badge" class="kurfa-settings-ver-badge">v1.3.1</span>
-          <button type="button" aria-label="Kapat" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant transition-colors flex-shrink-0" onclick="closeProfileModal()">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          <span id="settings-header-ver-badge" class="kurfa-settings-ver-badge">v4.5.0</span>
+          <button type="button" aria-label="Kapat" class="kurfa-settings-close-btn" onclick="closeProfileModal()">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">close</span>
           </button>
         </div>
       </div>
 
-      <!-- 2-Column Body (Desktop Left Sidebar 224px + Right Content; Mobile Smooth Scrollable Pill Rail) -->
+      <!-- 2-Column Body (Desktop Left Sidebar 220px + Right Pane; Mobile Compact Top Tab Strip) -->
       <div class="kurfa-settings-body">
         <div class="kurfa-scroll-rail-wrap kurfa-settings-sidebar-wrap" data-scroll-rail>
           <nav id="settings-tab-nav" class="kurfa-settings-sidebar scrollbar-none" aria-label="Ayarlar Kategorileri">
@@ -2287,18 +2296,24 @@
           </button>
         </div>
 
-        <!-- Right Content Panel -->
+        <!-- Strictly Switched Tab Content Panel (No Combined Multi-Page Scroll!) -->
         <div id="settings-content-panel" class="kurfa-settings-content scrollbar-none">
           <!-- TAB 1: GENEL & GÖRÜNÜM -->
           <div id="settings-pane-general" class="kurfa-settings-pane">
-            <div class="kurfa-settings-group-title" data-i18n="settings.sec_profile">Dinleyici Profili</div>
-            <div class="kurfa-settings-card kurfa-profile-hero-card">
+            <!-- Profile Hero with Progress Ring -->
+            <div class="kurfa-settings-card kurfa-bento-card kurfa-profile-hero-card">
               <div class="flex items-center gap-3.5">
-                <div id="profile-avatar-monogram" class="kurfa-avatar-monogram w-12 h-12 rounded-2xl text-white font-black text-lg flex items-center justify-center flex-shrink-0">D</div>
+                <div class="kurfa-prof-ring-wrap">
+                  <svg viewBox="0 0 100 100" class="kurfa-prof-ring-svg" aria-hidden="true">
+                    <circle class="kurfa-ring-bg" cx="50" cy="50" r="42" />
+                    <circle id="profile-stat-ring" class="kurfa-ring-pg" cx="50" cy="50" r="42" />
+                  </svg>
+                  <div id="profile-avatar-monogram" class="kurfa-avatar-monogram">D</div>
+                </div>
                 <div class="flex flex-col gap-1 min-w-0 flex-1">
                   <label for="profile-nickname-input" class="text-[11px] font-bold text-on-surface-variant" data-i18n="settings.nickname">Dinleyici Adı</label>
                   <div class="relative">
-                    <input type="text" id="profile-nickname-input" placeholder="Adınız..." data-i18n-placeholder="settings.nickname_placeholder" class="kurfa-settings-nick-input w-full h-9 pl-3 pr-8 rounded-xl text-xs sm:text-sm font-semibold text-on-surface focus:outline-none">
+                    <input type="text" id="profile-nickname-input" maxlength="28" autocomplete="off" placeholder="Adınız..." data-i18n-placeholder="settings.nickname_placeholder" class="kurfa-settings-nick-input w-full h-9 pl-3 pr-8 rounded-xl text-xs sm:text-sm font-bold text-on-surface focus:outline-none">
                     <span class="material-symbols-outlined text-[15px] text-on-surface-variant/65 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">edit</span>
                   </div>
                 </div>
@@ -2319,98 +2334,95 @@
               </div>
             </div>
 
+            <!-- Appearance Bento: Animated Sky Theme Switch + Dynamic BG + Accent Palette + Sliding Language -->
             <div class="kurfa-settings-group-title" data-i18n="settings.sec_appearance">Görünüm &amp; Dil</div>
-            <div class="kurfa-settings-card">
-              <!-- Visual Theme Mode Selector Cards -->
-              <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" id="btn-theme-card-dark" onclick="if(!state.profile.darkMode) toggleDarkMode();" class="kurfa-theme-preview-card active flex items-center gap-2.5 text-left">
-                  <span class="kurfa-theme-swatch-dark" aria-hidden="true">
-                    <span class="kurfa-swatch-nav"></span>
-                    <span class="kurfa-swatch-body">
-                      <span class="kurfa-swatch-bar"></span>
-                      <span class="kurfa-swatch-line"></span>
+            <div class="kurfa-bento-grid">
+              <!-- Animated Sky Theme Banner -->
+              <button type="button" id="btn-sky-theme-card" onclick="toggleDarkMode()" class="kurfa-sky-card kurfa-bento-span-2 text-left">
+                <span class="kurfa-sky-night" aria-hidden="true"></span>
+                <span class="kurfa-sky-day" aria-hidden="true"></span>
+                <span id="kurfa-sky-stars" class="kurfa-sky-stars" aria-hidden="true"></span>
+                <span class="kurfa-sky-orb" aria-hidden="true"></span>
+                <span class="kurfa-sky-copy">
+                  <span id="kurfa-sky-label" class="text-sm font-extrabold tracking-tight block" data-i18n="settings.theme_dark_full">Karanlık • Obsidyen &amp; Cam</span>
+                  <span class="text-[11px] opacity-80 block mt-0.5" data-i18n="settings.tap_switch_theme">Temayı değiştirmek için dokunun</span>
+                </span>
+                <span class="kurfa-sky-pill" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[16px]" id="kurfa-sky-icon">dark_mode</span>
+                </span>
+              </button>
+
+              <!-- Kept Hidden Compatibility Refs for Dark/Light Cards & Switch -->
+              <div class="hidden" aria-hidden="true">
+                <button type="button" id="btn-theme-card-dark"></button>
+                <button type="button" id="btn-theme-card-light"></button>
+                <button type="button" id="btn-theme-toggle" class="kurfa-ios-switch"><span class="kurfa-ios-switch-thumb"></span></button>
+              </div>
+
+              <!-- Dynamic Ambient Color Tile -->
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="kurfa-settings-row">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-rose">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">gradient</span>
                     </span>
-                  </span>
-                  <span class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.theme_dark">Karanlık</span>
-                    <span class="text-[10px] text-on-surface-variant truncate" data-i18n="settings.theme_dark_sub">Obsidyen &amp; Cam</span>
-                  </span>
-                  <span class="kurfa-theme-check material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
-                </button>
-                <button type="button" id="btn-theme-card-light" onclick="if(state.profile.darkMode) toggleDarkMode();" class="kurfa-theme-preview-card flex items-center gap-2.5 text-left">
-                  <span class="kurfa-theme-swatch-light" aria-hidden="true">
-                    <span class="kurfa-swatch-nav"></span>
-                    <span class="kurfa-swatch-body">
-                      <span class="kurfa-swatch-bar"></span>
-                      <span class="kurfa-swatch-line"></span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.dynamic_bg">Dinamik Arka Plan</span>
+                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.dynamic_bg_desc">Çalan şarkı kapağına göre hafif arka plan ışıltısı</span>
+                    </div>
+                  </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="Dinamik Ortam Rengi" id="btn-dynamic-bg-toggle" class="kurfa-ios-switch is-on" onclick="toggleDynamicBackground()">
+                    <span class="kurfa-ios-switch-thumb"></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Accent Color Palette Bento Tile -->
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-col min-w-0">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.accent_title">Vurgu Rengi</span>
+                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.accent_desc">Arayüz vurgu tonunu kişiselleştir</span>
+                  </div>
+                  <div id="settings-accent-dots" class="kurfa-accent-dots" role="radiogroup" aria-label="Vurgu Rengi"></div>
+                </div>
+              </div>
+
+              <!-- Sliding Segmented Language Card -->
+              <div class="kurfa-settings-card kurfa-bento-card kurfa-bento-span-2" id="settings-lang-row">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-sky">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">translate</span>
                     </span>
-                  </span>
-                  <span class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.theme_light">Açık</span>
-                    <span class="text-[10px] text-on-surface-variant truncate" data-i18n="settings.theme_light_sub">Net &amp; Ferah</span>
-                  </span>
-                  <span class="kurfa-theme-check material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
-                </button>
-              </div>
-
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-indigo">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dark_mode</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.dark_theme">Karanlık Tema</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.dark_theme_desc">Göz yormayan derin gece arayüzü</span>
+                    <span class="text-xs font-bold text-on-surface" data-i18n="settings.language">Dil</span>
+                  </div>
+                  <div id="settings-lang-seg" class="kurfa-lang-seg-slider" style="--lang-idx: 0;">
+                    <span class="kurfa-lang-seg-thumb" aria-hidden="true"></span>
+                    <button type="button" id="btn-lang-system" onclick="setLanguageSystem()" class="kurfa-lang-seg-btn" data-i18n="settings.lang_system">Sistem</button>
+                    <button type="button" id="btn-lang-tr" onclick="applyAppLanguage('tr', true)" class="kurfa-lang-seg-btn">Türkçe</button>
+                    <button type="button" id="btn-lang-en" onclick="applyAppLanguage('en', true)" class="kurfa-lang-seg-btn">English</button>
                   </div>
                 </div>
-                <button type="button" role="switch" aria-checked="false" aria-label="Temayı Değiştir" id="btn-theme-toggle" class="kurfa-ios-switch" onclick="toggleDarkMode()">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
               </div>
 
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-rose">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">gradient</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.dynamic_bg">Dinamik Ortam Rengi</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.dynamic_bg_desc">Çalan şarkı kapağına göre hafif arka plan ışıltısı</span>
+              <!-- Onboarding Tour Replay Card (Exact ID preserved for Tour Step 10) -->
+              <div class="kurfa-settings-card kurfa-bento-card kurfa-bento-span-2" id="settings-tour-row">
+                <div class="kurfa-settings-row">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-amber">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">route</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.tour_title">Uygulama Tanıtım Turu</span>
+                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.tour_desc">Cihazına özel hızlı rehberi baştan başlat</span>
+                    </div>
                   </div>
+                  <button type="button" id="btn-restart-onboarding-tour" onclick="restartInteractiveTourFromSettings()" class="kurfa-settings-pill-btn">
+                    <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">replay</span>
+                    <span data-i18n="settings.tour_btn">Turu Başlat</span>
+                  </button>
                 </div>
-                <button type="button" role="switch" aria-checked="true" aria-label="Dinamik Ortam Rengi" id="btn-dynamic-bg-toggle" class="kurfa-ios-switch is-on" onclick="toggleDynamicBackground()">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
-              </div>
-
-              <div class="kurfa-settings-row kurfa-settings-row-divider flex-wrap" id="settings-lang-row">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-sky">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">translate</span>
-                  </span>
-                  <span class="text-xs font-semibold text-on-surface" data-i18n="settings.language">Dil</span>
-                </div>
-                <div class="kurfa-lang-seg inline-flex p-0.5 rounded-full gap-0.5">
-                  <button type="button" id="btn-lang-system" onclick="setLanguageSystem()" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors text-on-surface-variant hover:text-on-surface" data-i18n="settings.lang_system">Sistem</button>
-                  <button type="button" id="btn-lang-tr" onclick="applyAppLanguage('tr', true)" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors bg-primary text-on-primary">Türkçe</button>
-                  <button type="button" id="btn-lang-en" onclick="applyAppLanguage('en', true)" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors text-on-surface-variant hover:text-on-surface">English</button>
-                </div>
-              </div>
-
-              <div class="kurfa-settings-row kurfa-settings-row-divider" id="settings-tour-row">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-amber">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">route</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.tour_title">Uygulama Tanıtım Turu</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.tour_desc">Cihazına özel hızlı rehberi baştan başlat</span>
-                  </div>
-                </div>
-                <button type="button" id="btn-restart-onboarding-tour" onclick="restartInteractiveTourFromSettings()" class="px-3.5 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-[11px] font-bold text-on-surface flex items-center gap-1.5 flex-shrink-0 transition-colors active:scale-95">
-                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">replay</span>
-                  <span data-i18n="settings.tour_btn">Turu Başlat</span>
-                </button>
               </div>
             </div>
           </div>
@@ -2418,79 +2430,104 @@
           <!-- TAB 2: OYNATMA & SES -->
           <div id="settings-pane-playback" class="kurfa-settings-pane hidden">
             <div class="kurfa-settings-group-title" data-i18n="settings.sec_playback">Oynatma Tercihleri</div>
-            <div class="kurfa-settings-card">
-              <div class="kurfa-settings-row">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-emerald">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">fast_forward</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.sponsorblock">SponsorBlock (Klip Konuşmalarını Atla)</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.sponsorblock_desc">Video intro ve sponsorlu konuşmaları otomatik geç</span>
+            <div class="kurfa-bento-grid">
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="kurfa-settings-row">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-emerald">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">fast_forward</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.sponsorblock">SponsorBlock</span>
+                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.sponsorblock_desc">Video intro ve sponsorlu konuşmaları otomatik geç</span>
+                    </div>
                   </div>
+                  <button type="button" role="switch" aria-checked="false" aria-label="SponsorBlock" id="btn-sponsorblock-toggle" class="kurfa-ios-switch" onclick="toggleSponsorBlock()">
+                    <span class="kurfa-ios-switch-thumb"></span>
+                  </button>
                 </div>
-                <button type="button" role="switch" aria-checked="false" aria-label="SponsorBlock" id="btn-sponsorblock-toggle" class="kurfa-ios-switch" onclick="toggleSponsorBlock()">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
               </div>
 
-              <div id="settings-adwarn-row" class="kurfa-settings-row kurfa-settings-row-divider">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-amber">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">gpp_maybe</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.ad_warning">Reklam Uyarısı</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.ad_warning_desc">Tarayıcı modunda YouTube reklam koruması önerisi</span>
+              <div id="settings-adwarn-row" class="kurfa-settings-card kurfa-bento-card">
+                <div class="kurfa-settings-row">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-amber">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">gpp_maybe</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.ad_warning">Reklam Uyarısı</span>
+                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.ad_warning_desc">Tarayıcı modunda YouTube reklam koruması önerisi</span>
+                    </div>
                   </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="Reklam Uyarısı" id="btn-ad-warn-toggle" class="kurfa-ios-switch is-on" onclick="toggleAdWarningPreference()">
+                    <span class="kurfa-ios-switch-thumb"></span>
+                  </button>
                 </div>
-                <button type="button" role="switch" aria-checked="true" aria-label="Reklam Uyarısı" id="btn-ad-warn-toggle" class="kurfa-ios-switch is-on" onclick="toggleAdWarningPreference()">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
               </div>
             </div>
 
-            <div class="kurfa-settings-group-title" data-i18n="sleep.title">Uyku Zamanlayıcı</div>
-            <div class="kurfa-settings-card">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="kurfa-set-icon kurfa-set-icon-indigo">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">bedtime</span>
-                  </span>
-                  <span class="text-xs font-semibold text-on-surface" data-i18n="sleep.title">Uyku Zamanlayıcı</span>
+            <!-- Interactive Sleep Dial + Quick 5-Band EQ -->
+            <div class="kurfa-bento-grid">
+              <!-- Sleep Timer Rotary Dial Card -->
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-indigo">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bedtime</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="sleep.title">Uyku Zamanlayıcı</span>
+                      <span class="text-[10.5px] text-on-surface-variant truncate" data-i18n="settings.dial_hint">Kadranı çevirin veya seçin</span>
+                    </div>
+                  </div>
+                  <span id="settings-sleep-status" class="px-2.5 py-0.5 rounded-full bg-primary/12 text-[11px] font-mono font-bold text-primary flex-shrink-0" data-i18n="settings.off">Kapalı</span>
                 </div>
-                <span id="settings-sleep-status" class="px-2.5 py-0.5 rounded-full bg-primary/10 text-[11px] font-mono font-bold text-primary" data-i18n="settings.off">Kapalı</span>
-              </div>
-              <div class="kurfa-sleep-grid">
-                <button type="button" data-sleep-opt="15" onclick="setSleepTimer(15)" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-on-surface transition-colors">15d</button>
-                <button type="button" data-sleep-opt="30" onclick="setSleepTimer(30)" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-on-surface transition-colors">30d</button>
-                <button type="button" data-sleep-opt="45" onclick="setSleepTimer(45)" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-on-surface transition-colors">45d</button>
-                <button type="button" data-sleep-opt="60" onclick="setSleepTimer(60)" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-on-surface transition-colors">60d</button>
-                <button type="button" data-sleep-opt="track" onclick="setSleepTimer('end_of_track')" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-on-surface truncate px-1 transition-colors" data-i18n="sleep.end_track_short">Sonu</button>
-                <button type="button" data-sleep-opt="off" onclick="setSleepTimer('off')" class="kurfa-sleep-chip h-8 rounded-xl text-[11px] font-bold text-error transition-colors" data-i18n="sleep.off">Kapat</button>
-              </div>
-            </div>
 
-            <div class="kurfa-settings-group-title" data-i18n="settings.sec_audio_fx">Ses Motoru &amp; Ekolayzır</div>
-            <div class="kurfa-settings-card kurfa-settings-eq-hero">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-rose">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">equalizer</span>
-                  </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.open_eq_fx">Hızlı EQ &amp; FX Stüdyosu</span>
-                    <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.open_eq_fx_desc">5-bant stüdyo ekolayzır, tempo ve ses dengeleme</span>
-                  </div>
+                <svg class="kurfa-sleep-dial" id="settings-sleep-dial" viewBox="0 0 220 220" role="slider" aria-label="Uyku Zamanlayıcı Kadranı" tabindex="0">
+                  <circle class="kurfa-dial-tr" cx="110" cy="110" r="82" />
+                  <circle class="kurfa-dial-arc" id="settings-sleep-arc" cx="110" cy="110" r="82" stroke-dasharray="515.22" stroke-dashoffset="515.22" transform="rotate(-90 110 110)" />
+                  <circle class="kurfa-dial-knob" id="settings-sleep-knob" cx="110" cy="28" r="11" />
+                  <text id="settings-sleep-dial-val" class="kurfa-dial-val" x="110" y="114">0</text>
+                  <text id="settings-sleep-dial-unit" class="kurfa-dial-unit" x="110" y="138" data-i18n="settings.off">Kapalı</text>
+                </svg>
+
+                <div class="kurfa-sleep-grid">
+                  <button type="button" data-sleep-opt="15" onclick="setSleepTimer(15)" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-on-surface transition-colors">15d</button>
+                  <button type="button" data-sleep-opt="30" onclick="setSleepTimer(30)" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-on-surface transition-colors">30d</button>
+                  <button type="button" data-sleep-opt="45" onclick="setSleepTimer(45)" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-on-surface transition-colors">45d</button>
+                  <button type="button" data-sleep-opt="60" onclick="setSleepTimer(60)" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-on-surface transition-colors">60d</button>
+                  <button type="button" data-sleep-opt="track" onclick="setSleepTimer('end_of_track')" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-on-surface truncate px-1 transition-colors" data-i18n="sleep.end_track_short">Sonu</button>
+                  <button type="button" data-sleep-opt="off" onclick="setSleepTimer('off')" class="kurfa-sleep-chip h-7 rounded-xl text-[11px] font-bold text-error transition-colors" data-i18n="sleep.off">Kapat</button>
                 </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                  <div class="kurfa-mini-eq-bars hidden sm:inline-flex" aria-hidden="true">
-                    <span style="height:45%"></span><span style="height:85%"></span><span style="height:60%"></span><span style="height:100%"></span><span style="height:50%"></span>
+              </div>
+
+              <!-- Interactive Quick 5-Band EQ & Studio Link Card -->
+              <div class="kurfa-settings-card kurfa-bento-card kurfa-settings-eq-hero">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-rose">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">equalizer</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.open_eq_fx">Hızlı EQ &amp; FX Stüdyosu</span>
+                      <span class="text-[10.5px] text-on-surface-variant truncate" data-i18n="settings.eq_inline_hint">Sürükleyin veya önayar seçin</span>
+                    </div>
                   </div>
-                  <button type="button" onclick="openAudioFxFromSettings()" class="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center gap-1.5 flex-shrink-0 shadow-sm hover:opacity-95 transition-all active:scale-95">
-                    <span class="material-symbols-outlined text-[15px]">tune</span>
+                  <button type="button" onclick="openAudioFxFromSettings()" class="px-3 py-1.5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center gap-1 flex-shrink-0 shadow-sm hover:opacity-95 transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[14px]">tune</span>
                     <span data-i18n="settings.open_eq_btn">EQ Aç</span>
                   </button>
+                </div>
+
+                <!-- 5 Draggable Faders Wired Directly to KurfaDSP -->
+                <div id="settings-eq-faders" class="kurfa-set-eq-faders"></div>
+
+                <!-- Quick Presets Wired to setEqualizerPreset -->
+                <div id="settings-eq-presets" class="kurfa-set-eq-presets">
+                  <button type="button" data-seq-preset="standart" onclick="setEqualizerPreset('standart', false)" class="kurfa-settings-pill-btn" data-i18n="settings.eq_flat">Düz</button>
+                  <button type="button" data-seq-preset="bass" onclick="setEqualizerPreset('bass', false)" class="kurfa-settings-pill-btn" data-i18n="settings.eq_bass">Bas</button>
+                  <button type="button" data-seq-preset="vokal" onclick="setEqualizerPreset('vokal', false)" class="kurfa-settings-pill-btn" data-i18n="settings.eq_vocal">Vokal</button>
+                  <button type="button" data-seq-preset="tiz" onclick="setEqualizerPreset('tiz', false)" class="kurfa-settings-pill-btn" data-i18n="settings.eq_treble">Parlak</button>
                 </div>
               </div>
             </div>
@@ -2499,11 +2536,11 @@
           <!-- TAB 3: UYGULAMA & İNDİRMELER -->
           <div id="settings-pane-app" class="kurfa-settings-pane hidden">
             <div class="kurfa-settings-group-title" data-i18n="settings.version">Sürüm &amp; Güncelleme</div>
-            <div class="kurfa-settings-card kurfa-settings-app-hero">
+            <div class="kurfa-settings-card kurfa-bento-card kurfa-settings-app-hero">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span class="kurfa-set-icon kurfa-set-icon-rose flex-shrink-0">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">verified</span>
+                  <span class="kurfa-set-icon kurfa-set-icon-emerald flex-shrink-0">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">verified_user</span>
                   </span>
                   <div class="flex flex-col min-w-0">
                     <span class="text-xs sm:text-sm font-bold text-on-surface leading-tight truncate" data-i18n="settings.version">Sürüm</span>
@@ -2516,11 +2553,10 @@
                 </span>
               </div>
 
-              <!-- Güncelleme Durumu & Denetim Çubuğu -->
+              <!-- Update Status & Action Bar -->
               <div class="kurfa-settings-row kurfa-settings-row-divider flex-wrap gap-2">
                 <p id="settings-update-check-line" class="text-[11.5px] font-medium text-on-surface-variant leading-snug flex-1 min-w-[160px]" data-i18n="settings.checking">Sürüm kontrol ediliyor...</p>
 
-                <!-- Masaüstü Güncelleme Denetle Butonu -->
                 <div id="desktop-update-check-wrap" class="hidden flex-shrink-0">
                   <button type="button" id="btn-desktop-check-update" onclick="triggerDesktopUpdateCheck()" class="kurfa-settings-pill-btn">
                     <span id="btn-desktop-check-update-icon" class="material-symbols-outlined text-[15px] text-primary">sync</span>
@@ -2528,7 +2564,6 @@
                   </button>
                 </div>
 
-                <!-- Android Güncelleme Denetimi -->
                 <div id="android-app-settings-card" class="hidden flex-shrink-0">
                   <button type="button" onclick="window.kurfaCheckAppUpdate && window.kurfaCheckAppUpdate()" class="kurfa-settings-pill-btn">
                     <span class="material-symbols-outlined text-[15px] text-primary">sync</span>
@@ -2537,7 +2572,7 @@
                 </div>
               </div>
 
-              <!-- Hızlı Güncelleme Eylem Bandı -->
+              <!-- Quick Update Action Banner -->
               <button type="button" id="btn-settings-quick-update" onclick="openDesktopUpdateModalFromSettings()" class="hidden w-full py-2 px-3 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-xs font-bold items-center justify-between transition-all active:scale-95">
                 <span class="flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-[16px]">system_update</span>
@@ -2546,7 +2581,7 @@
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
               </button>
 
-              <!-- Tarayıcı Kurulum Seçenekleri -->
+              <!-- Browser Install Row -->
               <div id="settings-browser-install-card" class="kurfa-settings-row kurfa-settings-row-divider">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="kurfa-set-icon kurfa-set-icon-indigo">
@@ -2560,89 +2595,123 @@
               </div>
             </div>
 
-            <!-- Masaüstü Entegrasyonu (Yalnızca Windows EXE modunda görünür) -->
-            <div id="desktop-app-settings-card" class="hidden kurfa-settings-card">
-              <div class="kurfa-settings-row flex-wrap gap-2">
-                <div class="flex flex-col min-w-0 flex-1">
-                  <span class="text-xs font-semibold text-on-surface" data-i18n="settings.dl_folder">İndirme Klasörü</span>
-                  <span id="desktop-download-dir" class="text-[11px] text-on-surface-variant truncate font-mono" data-i18n="dl.folder_default">İndirilenler</span>
-                  <span class="text-[10px] text-on-surface-variant/75 truncate font-mono mt-0.5"><span data-i18n="settings.location">Konum: </span><span id="desktop-install-path" data-i18n="settings.desktop_app">Masaüstü Uygulaması</span></span>
-                  <span id="desktop-app-version" class="hidden"></span>
-                </div>
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button type="button" onclick="pickDesktopDownloadFolder()" class="kurfa-settings-pill-btn text-primary" data-i18n="settings.pick_folder">Klasör Seç</button>
-                  <button type="button" onclick="openDesktopInstallFolder()" class="kurfa-settings-pill-btn" title="Klasörü Aç" data-i18n-title="settings.open_folder">
-                    <span class="material-symbols-outlined text-[14px]">folder_open</span>
-                    <span data-i18n="settings.open_folder">Aç</span>
-                  </button>
+            <!-- Desktop App Integration (Only visible in Windows EXE mode) -->
+            <div id="desktop-app-settings-card" class="hidden flex-col gap-2.5">
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="kurfa-settings-row flex-wrap gap-2">
+                  <div class="flex flex-col min-w-0 flex-1">
+                    <span class="text-xs font-bold text-on-surface" data-i18n="settings.dl_folder">İndirme Klasörü</span>
+                    <span id="desktop-download-dir" class="text-[11px] text-on-surface-variant truncate font-mono" data-i18n="dl.folder_default">İndirilenler</span>
+                    <span class="text-[10px] text-on-surface-variant/75 truncate font-mono mt-0.5"><span data-i18n="settings.location">Konum: </span><span id="desktop-install-path" data-i18n="settings.desktop_app">Masaüstü Uygulaması</span></span>
+                    <span id="desktop-app-version" class="hidden"></span>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="pickDesktopDownloadFolder()" class="kurfa-settings-pill-btn text-primary" data-i18n="settings.pick_folder">Klasör Seç</button>
+                    <button type="button" onclick="openDesktopInstallFolder()" class="kurfa-settings-pill-btn" title="Klasörü Aç" data-i18n-title="settings.open_folder">
+                      <span class="material-symbols-outlined text-[14px]">folder_open</span>
+                      <span data-i18n="settings.open_folder">Aç</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <span class="text-xs font-medium text-on-surface" data-i18n="settings.desktop_shortcut">Masaüstü Kısayolu</span>
-                <button type="button" role="switch" aria-checked="false" id="btn-desktop-shortcut-toggle" onclick="toggleDesktopSetting('createDesktopShortcut')" class="kurfa-ios-switch">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
-              </div>
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <span class="text-xs font-medium text-on-surface" data-i18n="settings.start_menu">Başlat Menüsü</span>
-                <button type="button" role="switch" aria-checked="false" id="btn-desktop-startmenu-toggle" onclick="toggleDesktopSetting('createStartMenuShortcut')" class="kurfa-ios-switch">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
-              </div>
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <span class="text-xs font-medium text-on-surface" data-i18n="settings.win_startup">Windows Açılışında Başlat</span>
-                <button type="button" role="switch" aria-checked="false" id="btn-desktop-startup-toggle" onclick="toggleDesktopSetting('launchOnStartup')" class="kurfa-ios-switch">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
-              </div>
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <span class="text-xs font-medium text-on-surface" data-i18n="settings.min_tray">Kapatınca Tepsiye Küçült</span>
-                <button type="button" role="switch" aria-checked="true" id="btn-desktop-tray-toggle" onclick="toggleDesktopSetting('minimizeToTray')" class="kurfa-ios-switch is-on">
-                  <span class="kurfa-ios-switch-thumb"></span>
-                </button>
+              <!-- 2x2 Tactile Desktop Toggle Tiles -->
+              <div class="kurfa-bento-grid">
+                <div class="kurfa-settings-card kurfa-bento-card kurfa-desk-tile">
+                  <div class="kurfa-settings-row">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.desktop_shortcut">Masaüstü Kısayolu</span>
+                    <button type="button" role="switch" aria-checked="false" id="btn-desktop-shortcut-toggle" onclick="toggleDesktopSetting('createDesktopShortcut')" class="kurfa-ios-switch">
+                      <span class="kurfa-ios-switch-thumb"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="kurfa-settings-card kurfa-bento-card kurfa-desk-tile">
+                  <div class="kurfa-settings-row">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.start_menu">Başlat Menüsü</span>
+                    <button type="button" role="switch" aria-checked="false" id="btn-desktop-startmenu-toggle" onclick="toggleDesktopSetting('createStartMenuShortcut')" class="kurfa-ios-switch">
+                      <span class="kurfa-ios-switch-thumb"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="kurfa-settings-card kurfa-bento-card kurfa-desk-tile">
+                  <div class="kurfa-settings-row">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.win_startup">Windows Açılışında Başlat</span>
+                    <button type="button" role="switch" aria-checked="false" id="btn-desktop-startup-toggle" onclick="toggleDesktopSetting('launchOnStartup')" class="kurfa-ios-switch">
+                      <span class="kurfa-ios-switch-thumb"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="kurfa-settings-card kurfa-bento-card kurfa-desk-tile">
+                  <div class="kurfa-settings-row">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.min_tray">Kapatınca Tepsiye Küçült</span>
+                    <button type="button" role="switch" aria-checked="true" id="btn-desktop-tray-toggle" onclick="toggleDesktopSetting('minimizeToTray')" class="kurfa-ios-switch is-on">
+                      <span class="kurfa-ios-switch-thumb"></span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- TAB 4: VERİ & YEDEKLEME -->
           <div id="settings-pane-data" class="kurfa-settings-pane hidden">
-            <div class="kurfa-settings-group-title" data-i18n="settings.sec_backup_summary">Özet</div>
-            <div class="kurfa-settings-card">
-              <div class="kurfa-settings-stat-strip grid grid-cols-2 sm:grid-cols-4 text-center">
-                <div class="kurfa-settings-stat-cell py-2.5 px-1">
-                  <span class="text-sm font-extrabold text-on-surface block tabular-nums" id="backup-stat-favs">0</span>
-                  <span class="text-[10px] text-on-surface-variant font-semibold" data-i18n="settings.bk_favs">Favori</span>
+            <div class="kurfa-settings-group-title" data-i18n="settings.sec_backup_summary">Özet &amp; İstatistik</div>
+            <div class="kurfa-bento-grid">
+              <!-- Donut Storage Overview Card -->
+              <div class="kurfa-settings-card kurfa-bento-card">
+                <div class="kurfa-data-donut-wrap">
+                  <div class="kurfa-donut-ring">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle class="kurfa-ring-bg" cx="60" cy="60" r="50" />
+                      <circle id="settings-data-donut" class="kurfa-ring-pg" cx="60" cy="60" r="50" />
+                    </svg>
+                    <div class="kurfa-donut-center">
+                      <strong id="backup-stat-size" class="text-sm font-extrabold text-on-surface tabular-nums">0 KB</strong>
+                      <span class="text-[10px] text-on-surface-variant font-semibold" data-i18n="settings.bk_storage">Depolama</span>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col gap-1.5 text-xs">
+                    <div class="flex items-center justify-between py-1 border-b border-on-surface/10">
+                      <span class="text-on-surface-variant font-medium" data-i18n="settings.bk_favs">Favori</span>
+                      <strong id="backup-stat-favs" class="font-extrabold text-on-surface tabular-nums">0</strong>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-on-surface/10">
+                      <span class="text-on-surface-variant font-medium" data-i18n="settings.bk_lists">Liste</span>
+                      <strong id="backup-stat-lists" class="font-extrabold text-on-surface tabular-nums">0</strong>
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                      <span class="text-on-surface-variant font-medium" data-i18n="settings.stat_downloads">İndirilen</span>
+                      <strong id="backup-stat-dl" class="font-extrabold text-on-surface tabular-nums">0</strong>
+                    </div>
+                  </div>
                 </div>
-                <div class="kurfa-settings-stat-cell py-2.5 px-1">
-                  <span class="text-sm font-extrabold text-on-surface block tabular-nums" id="backup-stat-lists">0</span>
-                  <span class="text-[10px] text-on-surface-variant font-semibold" data-i18n="settings.bk_lists">Liste</span>
-                </div>
-                <div class="kurfa-settings-stat-cell py-2.5 px-1">
-                  <span class="text-sm font-extrabold text-on-surface block tabular-nums" id="backup-stat-dl">0</span>
-                  <span class="text-[10px] text-on-surface-variant font-semibold" data-i18n="settings.stat_downloads">İndirilen</span>
-                </div>
-                <div class="kurfa-settings-stat-cell py-2.5 px-1">
-                  <span class="text-sm font-extrabold text-on-surface block tabular-nums" id="backup-stat-size">0 KB</span>
-                  <span class="text-[10px] text-on-surface-variant font-semibold" data-i18n="settings.bk_storage">Depolama</span>
+                <div class="kurfa-backup-progress-track">
+                  <div id="backup-storage-bar" class="kurfa-backup-progress-fill" style="width: 12%;"></div>
                 </div>
               </div>
-              <div class="kurfa-backup-progress-track">
-                <div id="backup-storage-bar" class="kurfa-backup-progress-fill" style="width: 12%;"></div>
-              </div>
-              <button type="button" onclick="closeProfileModal(); switchTab('kutuphanem'); switchKutuphaneSubTab('istatistik');" class="kurfa-settings-row kurfa-settings-row-divider w-full text-left group">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="kurfa-set-icon kurfa-set-icon-indigo">
-                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">bar_chart</span>
-                  </span>
-                  <span class="text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate" data-i18n="stats.view_detailed">Detaylı Dinleme İstatistikleri</span>
+
+              <!-- 7-Day Real Activity Chart + Detailed Stats Link -->
+              <div class="kurfa-settings-card kurfa-bento-card justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="kurfa-set-icon kurfa-set-icon-indigo">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bar_chart</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="stats.view_detailed">Detaylı Dinleme İstatistikleri</span>
+                      <span id="settings-weekly-sub" class="text-[10.5px] text-on-surface-variant truncate" data-i18n="settings.weekly_sub">Son 7 gün aktivitesi</span>
+                    </div>
+                  </div>
+                  <button type="button" onclick="closeProfileModal(); switchTab('kutuphanem'); switchKutuphaneSubTab('istatistik');" class="w-7 h-7 rounded-full flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors flex-shrink-0" title="Detaylar">
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                  </button>
                 </div>
-                <span class="material-symbols-outlined text-[18px] text-on-surface-variant flex-shrink-0">chevron_right</span>
-              </button>
+                <div id="settings-weekly-bars" class="kurfa-weekly-bars"></div>
+              </div>
             </div>
 
             <div class="kurfa-settings-group-title" data-i18n="settings.sec_backup">Yedekleme &amp; Geri Yükleme</div>
-            <div class="kurfa-settings-card">
+            <div class="kurfa-settings-card kurfa-bento-card">
               <p class="text-[11px] text-on-surface-variant leading-relaxed" data-i18n="settings.backup_info">
                 Favorileriniz, özel listeleriniz ve tercihleriniz tek bir JSON dosyasına kaydedilir.
               </p>
@@ -2667,88 +2736,87 @@
                   <input type="file" id="profile-backup-input" accept=".json" class="hidden" onchange="importLibraryBackup(event)">
                 </label>
               </div>
-              <div class="kurfa-settings-row kurfa-settings-row-divider">
-                <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" id="btn-settings-hold-clear" class="kurfa-hold-clear-btn kurfa-settings-row-divider">
+                <span class="kurfa-hold-fill" aria-hidden="true"></span>
+                <span class="kurfa-hold-inner">
                   <span class="kurfa-set-icon kurfa-set-icon-amber">
                     <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cleaning_services</span>
                   </span>
-                  <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-on-surface truncate" data-i18n="settings.clear_cache">Önbelleği Temizle</span>
-                    <span class="text-[10px] text-on-surface-variant truncate" data-i18n="settings.clear_cache_desc">Favori ve listelere dokunmadan önbelleği sıfırlar</span>
-                  </div>
-                </div>
-                <button type="button" onclick="clearKurfaAppCaches()" class="px-3.5 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-[11px] font-bold text-on-surface flex-shrink-0 transition-colors active:scale-95" data-i18n="settings.clear_cache_btn">Temizle</button>
-              </div>
+                  <span class="flex flex-col min-w-0 text-left flex-1">
+                    <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.clear_cache">Önbelleği Temizle</span>
+                    <span class="text-[10.5px] text-on-surface-variant truncate" data-i18n="settings.clear_cache_hold">Favorilere dokunmaz • Temizlemek için basılı tutun</span>
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-surface-container text-[11px] font-bold text-on-surface flex-shrink-0" data-i18n="settings.clear_cache_btn">Temizle</span>
+                </span>
+              </button>
             </div>
           </div>
 
           <!-- TAB 5: HAKKIMDA -->
           <div id="settings-pane-about" class="kurfa-settings-pane hidden">
-            <div class="kurfa-settings-card kurfa-about-hero-card">
-              <div class="flex items-center gap-3.5">
-                <div class="kurfa-about-icon-tile w-12 h-12 rounded-2xl flex items-center justify-center p-2.5 flex-shrink-0">
-                  <img src="./kurfamuzik_logo_96.webp" alt="Kurfamüzik" width="48" height="48" loading="lazy" fetchpriority="low" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+            <div class="kurfa-settings-card kurfa-bento-card kurfa-about-hero-card kurfa-about-tilt">
+              <div class="flex items-center gap-4">
+                <div class="kurfa-about-icon-tile w-14 h-14 rounded-2xl flex items-center justify-center p-2.5 flex-shrink-0">
+                  <img src="./kurfamuzik_logo_96.webp" alt="Kurfamüzik" width="56" height="56" loading="lazy" fetchpriority="low" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
                 </div>
                 <div class="flex flex-col min-w-0 flex-1">
-                  <h4 class="text-base font-black text-on-surface tracking-tight">Ozan Sarsılmaz</h4>
-                  <p class="text-[11px] font-semibold text-on-surface-variant mt-0.5 truncate" data-i18n="about.role_sub">Kurfamüzik Geliştiricisi • Tasarım &amp; Yazılım</p>
+                  <h4 class="text-lg font-black text-on-surface tracking-tight">Ozan Sarsılmaz</h4>
+                  <p class="text-xs font-semibold text-on-surface-variant mt-0.5 truncate" data-i18n="about.role_sub">Kurfamüzik Geliştiricisi • Tasarım &amp; Yazılım</p>
                 </div>
               </div>
             </div>
 
             <div class="kurfa-settings-group-title" data-i18n="about.links_title">İletişim &amp; Bağlantılar</div>
-            <div class="kurfa-settings-card">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <a href="https://github.com/KurfaCore" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-gh flex items-center gap-3 transition-all">
-                  <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                  </div>
-                  <div class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface">GitHub</span>
-                    <span class="text-[11px] text-on-surface-variant font-medium truncate">github.com/KurfaCore</span>
-                  </div>
-                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
-                </a>
+            <div class="kurfa-bento-grid">
+              <a href="https://github.com/KurfaCore" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-gh flex items-center gap-3 transition-all">
+                <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                </div>
+                <div class="flex flex-col min-w-0 flex-1">
+                  <span class="text-xs font-bold text-on-surface">GitHub</span>
+                  <span class="text-[11px] text-on-surface-variant font-medium truncate">github.com/KurfaCore</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
+              </a>
 
-                <a href="https://www.instagram.com/5o.z.a.n6/" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-ig flex items-center gap-3 transition-all">
-                  <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                  </div>
-                  <div class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface">Instagram</span>
-                    <span class="text-[11px] text-on-surface-variant font-medium truncate">@5o.z.a.n6</span>
-                  </div>
-                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
-                </a>
+              <a href="https://www.instagram.com/5o.z.a.n6/" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-ig flex items-center gap-3 transition-all">
+                <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                </div>
+                <div class="flex flex-col min-w-0 flex-1">
+                  <span class="text-xs font-bold text-on-surface">Instagram</span>
+                  <span class="text-[11px] text-on-surface-variant font-medium truncate">@5o.z.a.n6</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
+              </a>
 
-                <a href="mailto:kurfa.dev@outlook.com" class="kurfa-settings-choice-card kurfa-about-mail flex items-center gap-3 transition-all">
-                  <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">mail</span>
-                  </div>
-                  <div class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface" data-i18n="about.email_label">E-posta</span>
-                    <span class="text-[11px] text-on-surface-variant font-medium truncate">kurfa.dev@outlook.com</span>
-                  </div>
-                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_outward</span>
-                </a>
+              <a href="mailto:kurfa.dev@outlook.com" class="kurfa-settings-choice-card kurfa-about-mail flex items-center gap-3 transition-all">
+                <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">mail</span>
+                </div>
+                <div class="flex flex-col min-w-0 flex-1">
+                  <span class="text-xs font-bold text-on-surface" data-i18n="about.email_label">E-posta</span>
+                  <span class="text-[11px] text-on-surface-variant font-medium truncate">kurfa.dev@outlook.com</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_outward</span>
+              </a>
 
-                <a href="https://kurfanova.github.io/" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-web flex items-center gap-3 transition-all">
-                  <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">language</span>
-                  </div>
-                  <div class="flex flex-col min-w-0 flex-1">
-                    <span class="text-xs font-bold text-on-surface">Web</span>
-                    <span class="text-[11px] text-on-surface-variant font-medium truncate">kurfanova.github.io</span>
-                  </div>
-                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
-                </a>
-              </div>
+              <a href="https://kurfanova.github.io/" target="_blank" rel="noopener noreferrer" class="kurfa-settings-choice-card kurfa-about-web flex items-center gap-3 transition-all">
+                <div class="kurfa-about-icon-tile w-9 h-9 rounded-xl text-on-surface flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">language</span>
+                </div>
+                <div class="flex flex-col min-w-0 flex-1">
+                  <span class="text-xs font-bold text-on-surface">Web</span>
+                  <span class="text-[11px] text-on-surface-variant font-medium truncate">kurfanova.github.io</span>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">open_in_new</span>
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Footer & Kaydet -->
+      <!-- Footer & Save -->
       <div class="kurfa-settings-footer">
         <span class="text-[11px] font-medium text-on-surface-variant truncate">Kurfamüzik • Ozan Sarsılmaz</span>
         <button type="button" class="px-5 py-2 rounded-full bg-primary text-on-primary text-xs font-bold hover:bg-primary-container shadow-sm transition-all whitespace-nowrap flex-shrink-0 active:scale-95" onclick="saveProfileData()" data-i18n="settings.save_close">
@@ -3450,6 +3518,6 @@
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=6f7c86b1"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=182ec292"></script>
 </body>
 </html>

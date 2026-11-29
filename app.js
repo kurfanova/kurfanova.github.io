@@ -619,16 +619,35 @@ const KURFA_I18N = {
 
     'settings.theme_dark': 'Karanlık',
     'settings.theme_dark_sub': 'Obsidyen & Cam',
+    'settings.theme_dark_full': 'Karanlık • Obsidyen & Cam',
     'settings.theme_light': 'Açık',
     'settings.theme_light_sub': 'Net & Ferah',
+    'settings.theme_light_full': 'Açık • Net & Ferah',
+    'settings.tap_switch_theme': 'Temayı değiştirmek için dokunun',
+    'settings.accent_title': 'Vurgu Rengi',
+    'settings.accent_desc': 'Arayüz vurgu tonunu kişiselleştir',
+    'settings.dial_hint': 'Kadranı çevirin veya seçin',
+    'settings.eq_inline_hint': 'Sürükleyin veya önayar seçin',
+    'settings.eq_flat': 'Düz',
+    'settings.eq_bass': 'Bas',
+    'settings.eq_vocal': 'Vokal',
+    'settings.eq_treble': 'Parlak',
+    'settings.weekly_sub': 'Son 7 gün aktivitesi',
+    'settings.clear_cache_hold': 'Favorilere dokunmaz • Temizlemek için basılı tutun',
     'settings.backup_export_sub': 'Arşiv ve ayarları indir',
     'settings.backup_import_sub': 'JSON dosyasından yükle',
     'about.role_sub': 'Kurfamüzik Geliştiricisi • Tasarım & Yazılım',
     'modal.close': 'Kapat',
+    'search.featured_tracks': 'Öne Çıkan Parçalar',
+    'lyrics.full_studio': 'Tam Stüdyo Görünümü',
+    'tour.scrub_title': 'Adıma atlamak için tıkla',
 
     'player.mob_tab_stage': 'Çalan & Sözler',
+    'player.mob_tab_stage_short': 'Sözler',
     'player.mob_tab_queue': 'Sıradaki Liste',
+    'player.mob_tab_queue_short': 'Sıra',
     'player.mob_tab_fx': 'Ekolayzır & Ses',
+    'player.mob_tab_fx_short': 'Ekolayzır',
 
     'stats.tab': 'İstatistikler',
     'stats.title': 'Dinleme İstatistikleri',
@@ -1251,16 +1270,35 @@ const KURFA_I18N = {
 
     'settings.theme_dark': 'Dark',
     'settings.theme_dark_sub': 'Obsidian & Glass',
+    'settings.theme_dark_full': 'Dark • Obsidian & Glass',
     'settings.theme_light': 'Light',
     'settings.theme_light_sub': 'Crisp & Airy',
+    'settings.theme_light_full': 'Light • Crisp & Airy',
+    'settings.tap_switch_theme': 'Tap to switch theme',
+    'settings.accent_title': 'Accent Color',
+    'settings.accent_desc': 'Personalize interface accent tone',
+    'settings.dial_hint': 'Drag dial or pick preset',
+    'settings.eq_inline_hint': 'Drag sliders or select preset',
+    'settings.eq_flat': 'Flat',
+    'settings.eq_bass': 'Bass',
+    'settings.eq_vocal': 'Vocal',
+    'settings.eq_treble': 'Bright',
+    'settings.weekly_sub': 'Last 7 days activity',
+    'settings.clear_cache_hold': 'Keeps favorites • Press & hold to clear',
     'settings.backup_export_sub': 'Download archive & preferences',
     'settings.backup_import_sub': 'Restore from JSON file',
     'about.role_sub': 'Creator of Kurfamüzik • Design & Engineering',
     'modal.close': 'Close',
+    'search.featured_tracks': 'Featured Tracks',
+    'lyrics.full_studio': 'Full Studio View',
+    'tour.scrub_title': 'Click to jump to step',
 
     'player.mob_tab_stage': 'Playing & Lyrics',
+    'player.mob_tab_stage_short': 'Lyrics',
     'player.mob_tab_queue': 'Up Next',
+    'player.mob_tab_queue_short': 'Queue',
     'player.mob_tab_fx': 'EQ & Audio',
+    'player.mob_tab_fx_short': 'EQ',
 
     'stats.tab': 'Statistics',
     'stats.title': 'Listening Statistics',
@@ -1353,24 +1391,24 @@ function applyAppLanguage(lang, persist = false) {
     const btnSys = document.getElementById('btn-lang-system');
     const btnTr = document.getElementById('btn-lang-tr');
     const btnEn = document.getElementById('btn-lang-en');
+    const langSeg = document.getElementById('settings-lang-seg');
     let storedLang = null;
     try { storedLang = localStorage.getItem('kurfa_lang'); } catch (_) {}
     const isSystemMode = storedLang !== 'tr' && storedLang !== 'en';
-    const activeCls = ['bg-primary', 'text-on-primary'];
-    const inactiveCls = ['text-on-surface-variant', 'hover:text-on-surface'];
+    const langIdx = isSystemMode ? 0 : (cleanLang === 'tr' ? 1 : 2);
+    if (langSeg) {
+      langSeg.style.setProperty('--lang-idx', String(langIdx));
+    }
     const setLangPill = (el, on) => {
       if (!el) return;
-      if (on) {
-        el.classList.add(...activeCls);
-        el.classList.remove(...inactiveCls);
-      } else {
-        el.classList.remove(...activeCls);
-        el.classList.add(...inactiveCls);
-      }
+      el.classList.toggle('is-active', Boolean(on));
     };
     setLangPill(btnSys, isSystemMode);
     setLangPill(btnTr, !isSystemMode && cleanLang === 'tr');
     setLangPill(btnEn, !isSystemMode && cleanLang === 'en');
+    if (typeof KurfaSettingsFX !== 'undefined' && typeof KurfaSettingsFX.onLanguageChange === 'function') {
+      KurfaSettingsFX.onLanguageChange();
+    }
     if (typeof initKurfaScrollRails === 'function') {
       requestAnimationFrame(initKurfaScrollRails);
     }
@@ -1387,6 +1425,11 @@ function applyAppLanguage(lang, persist = false) {
       refreshAppVersionAndUpdateStatus();
       renderPopularArtistsGrid();
       renderTrendlerCardsGrid();
+      if (typeof getPersonalizedKesfetSeeds === 'function') {
+        const kesfetSeeds = getPersonalizedKesfetSeeds();
+        if (typeof renderQuickPicksGrid === 'function') renderQuickPicksGrid(kesfetSeeds);
+        if (typeof renderDynamicMixesGrid === 'function') renderDynamicMixesGrid(kesfetSeeds);
+      }
       renderHomeTracklistTable();
       renderPlaylistTracksTable();
       renderFavoritesTable();
@@ -2047,212 +2090,215 @@ window.kurfaHandleInitialVisit = kurfaHandleInitialVisit;
 // =============================================================================
 const TOUR_DONE_KEY = 'kurfa_tour_done_v1';
 
-const KURFA_TOUR_SCENES = {
-  searchYt: `
-    <div class="sc-yt-search">
-      <div class="sc-yt-bar sc-card">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <div class="sc-yt-input">youtu.be/track<span class="sc-caret"></span></div>
-        <span class="sc-yt-badge">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          ÇAL
-        </span>
-      </div>
-      <div class="sc-row">
-        <span class="sc-chip accent">Akıllı Arama</span>
-        <span class="sc-chip">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>
-          M4A İndir
-        </span>
-      </div>
-    </div>`,
-
-  sidebarClick: `
-    <div class="sc-sidebar-scene sc-card">
-      <div class="sc-sb-nav">
-        <div class="sc-sb-line"><i></i></div>
-        <div class="sc-sb-line active">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span>Kütüphane</span>
+function getKurfaTourScenes(isEn) {
+  const ver = typeof KURFA_WEB_VERSION !== 'undefined' ? KURFA_WEB_VERSION : '4.5.0';
+  return {
+    searchYt: `
+      <div class="sc-yt-search">
+        <div class="sc-yt-bar sc-card">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <div class="sc-yt-input">youtu.be/track<span class="sc-caret"></span></div>
+          <span class="sc-yt-badge">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            ${isEn ? 'PLAY' : 'ÇAL'}
+          </span>
         </div>
-        <div class="sc-sb-line"><i></i></div>
-      </div>
-      <div class="sc-sb-grip"></div>
-      <div class="sc-sb-canvas"></div>
-    </div>`,
-
-  heroTrend: `
-    <div class="sc-hero-card sc-card">
-      <div class="sc-disc">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-      </div>
-      <div style="flex:1; min-width:0;">
-        <div style="font-size:11px; font-weight:700; color:var(--kt-ink); margin-bottom:5px;">Trend Vitrini</div>
         <div class="sc-row">
-          <span class="sc-chip accent">Başlat</span>
-          <span class="sc-chip">Sıra</span>
-          <span class="sc-chip">İndir</span>
+          <span class="sc-chip accent">${isEn ? 'Smart Search' : 'Akıllı Arama'}</span>
+          <span class="sc-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>
+            ${isEn ? 'Save M4A' : 'M4A İndir'}
+          </span>
         </div>
-      </div>
-    </div>`,
+      </div>`,
 
-  libraryStats: `
-    <div class="sc-lib-scene">
-      <div class="sc-lib-stack">
-        <span class="sc-chip accent">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/></svg>
-          M4A Sesler
-        </span>
-        <span class="sc-chip">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          Cihaz & Liste
-        </span>
-      </div>
-      <div class="sc-stat-box sc-card">
-        <div style="font-size:9px; font-weight:700; color:var(--kt-ink-3); letter-spacing:0.06em;">İSTATİSTİK</div>
-        <div class="sc-stat-bars"><span></span><span></span><span></span><span></span><span></span></div>
-      </div>
-    </div>`,
-
-  searchFilters: `
-    <div class="sc-discover">
-      <div class="sc-row">
-        <span class="sc-chip accent">Şarkılar</span>
-        <span class="sc-chip">Albümler</span>
-        <span class="sc-chip">Sanatçılar</span>
-        <span class="sc-chip">Klipler</span>
-      </div>
-      <div class="sc-moods">
-        <div class="sc-mood-tile sc-card"><span>Gece</span></div>
-        <div class="sc-mood-tile sc-card"><span>Chill</span></div>
-      </div>
-    </div>`,
-
-  lyricsOpen: `
-    <div class="sc-drawer-frame sc-card">
-      <div class="sc-df-left">
-        <div class="sc-skel" style="width:45%;"></div>
-        <div class="sc-skel" style="width:88%;"></div>
-        <div class="sc-skel" style="width:66%;"></div>
-      </div>
-      <div class="sc-df-panel">
-        <i></i><i class="now"></i><i></i><i></i>
-      </div>
-    </div>`,
-
-  lyricsSync: `
-    <div class="sc-lyrics-pro">
-      <div class="sc-lp-lines">
-        <span class="sc-lp-dim">uzaklarda bir melodi çalar</span>
-        <span class="sc-lp-now">gece şehrin ışıkları yanarken</span>
-      </div>
-      <div class="sc-row">
-        <span class="sc-sync-pill">- &nbsp;0.0s&nbsp; +</span>
-        <span class="sc-chip">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-          Kart Paylaş
-        </span>
-      </div>
-    </div>`,
-
-  queueSleep: `
-    <div class="sc-queue-pro">
-      <div class="sc-qp-list">
-        <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:74px;"></span></div>
-        <div class="sc-qp-row float">
-          <span class="sc-qp-sq"></span>
-          <span class="sc-skel" style="width:82px; background:var(--kt-ink); opacity:0.8;"></span>
-          <svg style="margin-left:auto;" width="10" height="10" viewBox="0 0 24 24" stroke="var(--kt-ink)" stroke-width="2.4"><path d="M4 9h16M4 15h16"/></svg>
+    sidebarClick: `
+      <div class="sc-sidebar-scene sc-card">
+        <div class="sc-sb-nav">
+          <div class="sc-sb-line"><i></i></div>
+          <div class="sc-sb-line active">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>${isEn ? 'Library' : 'Kütüphane'}</span>
+          </div>
+          <div class="sc-sb-line"><i></i></div>
         </div>
-        <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:62px;"></span></div>
-      </div>
-      <div class="sc-sleep-dial sc-card">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <span>30 dk</span>
-      </div>
-    </div>`,
+        <div class="sc-sb-grip"></div>
+        <div class="sc-sb-canvas"></div>
+      </div>`,
 
-  playerEdge: `
-    <div class="sc-edge-wrap">
-      <div class="sc-edge-spin"></div>
-      <div class="sc-edge-inner">
+    heroTrend: `
+      <div class="sc-hero-card sc-card">
         <div class="sc-disc">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px; width:88px;">
-          <span style="height:5px; border-radius:99px; background:var(--kt-ink); opacity:0.9;"></span>
-          <span style="height:3.5px; width:64%; border-radius:99px; background:var(--kt-ink-3); opacity:0.5;"></span>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:11px; font-weight:700; color:var(--kt-ink); margin-bottom:5px;">${isEn ? 'Top Trends' : 'Trend Vitrini'}</div>
+          <div class="sc-row">
+            <span class="sc-chip accent">${isEn ? 'Play' : 'Başlat'}</span>
+            <span class="sc-chip">${isEn ? 'Queue' : 'Sıra'}</span>
+            <span class="sc-chip">${isEn ? 'Save' : 'İndir'}</span>
+          </div>
         </div>
-        <div class="sc-wave"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      </div>
-    </div>`,
+      </div>`,
 
-  mobileEq: `
-    <div class="sc-eq5-pro">
-      <div class="sc-eq5-rack">
-        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
-        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
-        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
-        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
-        <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
-      </div>
-      <div class="sc-row">
-        <span class="sc-chip">Sahne</span>
-        <span class="sc-chip">Sıra</span>
-        <span class="sc-chip accent">5 Bant EQ</span>
-      </div>
-    </div>`,
-
-  settingsClick: `
-    <div class="sc-gear-stage">
-      <div class="sc-gear-orbit"></div>
-      <div class="sc-gear-tile sc-card">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </div>
-    </div>`,
-
-  themeTour: `
-    <div class="sc-dual-theme">
-      <div class="sc-dt-card">
-        <div class="sc-dt-half dark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    libraryStats: `
+      <div class="sc-lib-scene">
+        <div class="sc-lib-stack">
+          <span class="sc-chip accent">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/></svg>
+            ${isEn ? 'M4A Audio' : 'M4A Sesler'}
+          </span>
+          <span class="sc-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            ${isEn ? 'Local & Lists' : 'Cihaz & Liste'}
+          </span>
         </div>
-        <div class="sc-dt-half light">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <div class="sc-stat-box sc-card">
+          <div style="font-size:9px; font-weight:700; color:var(--kt-ink-3); letter-spacing:0.06em;">${isEn ? 'STATS' : 'İSTATİSTİK'}</div>
+          <div class="sc-stat-bars"><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-        <div class="sc-dt-switch"><i></i></div>
-      </div>
-      <span class="sc-chip accent">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        Tur Tekrarı
-      </span>
-    </div>`,
+      </div>`,
 
-  appUpdate: `
-    <div class="sc-upd-pro">
-      <div class="sc-upd-pill sc-card">
-        <span style="opacity:0.55;">OTA</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <span class="sc-upd-new"><i class="sc-upd-dot"></i>v${typeof KURFA_WEB_VERSION !== 'undefined' ? KURFA_WEB_VERSION : '4.5.0'} Güncel</span>
-      </div>
-      <div class="sc-row">
-        <span class="sc-chip accent">EXE</span>
-        <span class="sc-chip accent">APK</span>
-        <span class="sc-chip">WEB</span>
-      </div>
-    </div>`,
+    searchFilters: `
+      <div class="sc-discover">
+        <div class="sc-row">
+          <span class="sc-chip accent">${isEn ? 'Songs' : 'Şarkılar'}</span>
+          <span class="sc-chip">${isEn ? 'Albums' : 'Albümler'}</span>
+          <span class="sc-chip">${isEn ? 'Artists' : 'Sanatçılar'}</span>
+          <span class="sc-chip">${isEn ? 'Clips' : 'Klipler'}</span>
+        </div>
+        <div class="sc-moods">
+          <div class="sc-mood-tile sc-card"><span>${isEn ? 'Night' : 'Gece'}</span></div>
+          <div class="sc-mood-tile sc-card"><span>Chill</span></div>
+        </div>
+      </div>`,
 
-  navTap: `
-    <div class="sc-dock-tap sc-card">
-      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
-      <div class="sc-dtap-item on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-      <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
-    </div>`
-};
+    lyricsOpen: `
+      <div class="sc-drawer-frame sc-card">
+        <div class="sc-df-left">
+          <div class="sc-skel" style="width:45%;"></div>
+          <div class="sc-skel" style="width:88%;"></div>
+          <div class="sc-skel" style="width:66%;"></div>
+        </div>
+        <div class="sc-df-panel">
+          <i></i><i class="now"></i><i></i><i></i>
+        </div>
+      </div>`,
+
+    lyricsSync: `
+      <div class="sc-lyrics-pro">
+        <div class="sc-lp-lines">
+          <span class="sc-lp-dim">${isEn ? 'a distant melody plays on' : 'uzaklarda bir melodi çalar'}</span>
+          <span class="sc-lp-now">${isEn ? 'as city lights shine tonight' : 'gece şehrin ışıkları yanarken'}</span>
+        </div>
+        <div class="sc-row">
+          <span class="sc-sync-pill">- &nbsp;0.0s&nbsp; +</span>
+          <span class="sc-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            ${isEn ? 'Share Card' : 'Kart Paylaş'}
+          </span>
+        </div>
+      </div>`,
+
+    queueSleep: `
+      <div class="sc-queue-pro">
+        <div class="sc-qp-list">
+          <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:74px;"></span></div>
+          <div class="sc-qp-row float">
+            <span class="sc-qp-sq"></span>
+            <span class="sc-skel" style="width:82px; background:var(--kt-ink); opacity:0.8;"></span>
+            <svg style="margin-left:auto;" width="10" height="10" viewBox="0 0 24 24" stroke="var(--kt-ink)" stroke-width="2.4"><path d="M4 9h16M4 15h16"/></svg>
+          </div>
+          <div class="sc-qp-row"><span class="sc-qp-sq"></span><span class="sc-skel" style="width:62px;"></span></div>
+        </div>
+        <div class="sc-sleep-dial sc-card">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--kt-accent)" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>${isEn ? '30m' : '30 dk'}</span>
+        </div>
+      </div>`,
+
+    playerEdge: `
+      <div class="sc-edge-wrap">
+        <div class="sc-edge-spin"></div>
+        <div class="sc-edge-inner">
+          <div class="sc-disc">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px; width:88px;">
+            <span style="height:5px; border-radius:99px; background:var(--kt-ink); opacity:0.9;"></span>
+            <span style="height:3.5px; width:64%; border-radius:99px; background:var(--kt-ink-3); opacity:0.5;"></span>
+          </div>
+          <div class="sc-wave"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>`,
+
+    mobileEq: `
+      <div class="sc-eq5-pro">
+        <div class="sc-eq5-rack">
+          <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+          <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+          <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+          <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+          <div class="sc-eq5-track"><span class="sc-eq5-thumb"></span></div>
+        </div>
+        <div class="sc-row">
+          <span class="sc-chip">${isEn ? 'Stage' : 'Sahne'}</span>
+          <span class="sc-chip">${isEn ? 'Queue' : 'Sıra'}</span>
+          <span class="sc-chip accent">${isEn ? '5-Band EQ' : '5 Bant EQ'}</span>
+        </div>
+      </div>`,
+
+    settingsClick: `
+      <div class="sc-gear-stage">
+        <div class="sc-gear-orbit"></div>
+        <div class="sc-gear-tile sc-card">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+      </div>`,
+
+    themeTour: `
+      <div class="sc-dual-theme">
+        <div class="sc-dt-card">
+          <div class="sc-dt-half dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+          <div class="sc-dt-half light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </div>
+          <div class="sc-dt-switch"><i></i></div>
+        </div>
+        <span class="sc-chip accent">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          ${isEn ? 'Replay Tour' : 'Tur Tekrarı'}
+        </span>
+      </div>`,
+
+    appUpdate: `
+      <div class="sc-upd-pro">
+        <div class="sc-upd-pill sc-card">
+          <span style="opacity:0.55;">OTA</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--kt-ink-3)" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="sc-upd-new"><i class="sc-upd-dot"></i>v${ver} ${isEn ? 'Live' : 'Güncel'}</span>
+        </div>
+        <div class="sc-row">
+          <span class="sc-chip accent">EXE</span>
+          <span class="sc-chip accent">APK</span>
+          <span class="sc-chip">WEB</span>
+        </div>
+      </div>`,
+
+    navTap: `
+      <div class="sc-dock-tap sc-card">
+        <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <div class="sc-dtap-item on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div class="sc-dtap-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
+      </div>`
+  };
+}
 
 const KurfaTour = {
   active: false,
@@ -2867,6 +2913,9 @@ const KurfaTour = {
       }
     }
 
+    const progHit = document.getElementById('kurfa-tour-progress-hit');
+    if (progHit) progHit.title = t('tour.scrub_title');
+
     overlay.hidden = false;
     requestAnimationFrame(() => {
       overlay.classList.add('is-active');
@@ -2976,7 +3025,9 @@ const KurfaTour = {
     const isFirst = safeIdx === 0;
     const isLast = safeIdx === this.steps.length - 1;
 
-    if (sceneEl) sceneEl.innerHTML = KURFA_TOUR_SCENES[step.scene] || KURFA_TOUR_SCENES.searchYt;
+    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    const scenes = getKurfaTourScenes(isEn);
+    if (sceneEl) sceneEl.innerHTML = scenes[step.scene] || scenes.searchYt;
     if (titleEl) titleEl.textContent = step.title || '';
     if (descEl) descEl.textContent = step.desc || '';
     this._renderKbd(step);
@@ -2984,9 +3035,14 @@ const KurfaTour = {
     if (badgeEl) badgeEl.textContent = `${safeIdx + 1} / ${this.steps.length}`;
     if (progFill) progFill.style.width = `${((safeIdx + 1) / this.steps.length) * 100}%`;
 
+    const skipBtn = document.getElementById('kurfa-tour-skip-btn');
+    const prevLabel = document.getElementById('kurfa-tour-prev-label');
+    if (skipBtn) skipBtn.textContent = t('tour.skip');
+    if (prevLabel) prevLabel.textContent = t('tour.prev');
+
     if (spotlight) {
       spotlight.classList.toggle('is-interactive', Boolean(step.clickAdvance));
-      spotlight.dataset.tapLabel = (typeof getAppLanguage === 'function' && getAppLanguage() === 'en')
+      spotlight.dataset.tapLabel = isEn
         ? (this.mode === 'mobile' ? 'Tap' : 'Click')
         : (this.mode === 'mobile' ? 'Dokun' : 'Tıkla');
     }
@@ -3030,17 +3086,27 @@ const KurfaTour = {
       try { step.beforeEnter(); } catch (_) {}
     }
 
+    const scrollIntoContainer = (el) => {
+      if (!el) return;
+      try {
+        el.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+      } catch (_) {}
+      const panel = el.closest('#settings-content-panel, .kurfa-settings-content');
+      if (panel) {
+        const pr = panel.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        if (er.top < pr.top + 8 || er.bottom > pr.bottom - 8) {
+          const offset = (er.top - pr.top) - (pr.height - er.height) / 2;
+          panel.scrollTop = Math.max(0, panel.scrollTop + offset);
+        }
+      }
+    };
+
     const bindClickAdvanceIfReady = () => {
       const resolved = this._resolveTarget(step);
       const targetEl = resolved ? resolved.el : null;
       if (targetEl) {
-        const r = targetEl.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-        if (r.top < 20 || r.bottom > vh - 20) {
-          try {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          } catch (_) {}
-        }
+        scrollIntoContainer(targetEl);
         if (step.clickAdvance) {
           const onTargetClick = () => {
             this._clearStepClickListener();
@@ -3094,7 +3160,12 @@ const KurfaTour = {
     }
 
     if (this._repositionTimer) clearTimeout(this._repositionTimer);
-    this._repositionTimer = setTimeout(() => this._positionCurrentStep(), 310);
+    this._repositionTimer = setTimeout(() => {
+      if (!this.active) return;
+      const res = this._resolveTarget(step);
+      if (res && res.el) scrollIntoContainer(res.el);
+      this._positionCurrentStep();
+    }, 310);
   },
 
   _positionMasks(sx, sy, sw, sh, vw, vh) {
@@ -8095,6 +8166,9 @@ function updatePlayerTrackUI(track) {
   if (typeof syncActiveTrackRowInDeviceAudio === 'function') {
     syncActiveTrackRowInDeviceAudio();
   }
+  if (typeof syncQuickPicksPlayState === 'function') {
+    syncQuickPicksPlayState();
+  }
   if (state.currentTab === 'calma-listeleri' && cleanTitle) {
     updatePageSeoMeta({
       tabId: 'calma-listeleri',
@@ -8139,6 +8213,9 @@ function updatePlayPauseUI(playing) {
 
   syncFloatingPipUI();
   syncActiveRowEqState();
+  if (typeof syncQuickPicksPlayState === 'function') {
+    syncQuickPicksPlayState(Boolean(playing));
+  }
 
   if (window.__kurfaDesktopMiniPlayerOpen && typeof syncDesktopMiniPlayerState === 'function') {
     syncDesktopMiniPlayerState(getActiveMediaCurrentTime() || 0, getActiveMediaDuration() || 0);
@@ -16070,6 +16147,9 @@ const KurfaDSP = {
       }
     });
     updateEqResponseCurveSvg(this.gains);
+    if (typeof KurfaSettingsFX !== 'undefined' && typeof KurfaSettingsFX.syncEq === 'function') {
+      KurfaSettingsFX.syncEq();
+    }
   }
 };
 
@@ -17630,6 +17710,9 @@ const SleepTimer = {
       else if (this.mode === 'timer' && String(this._selectedMin || '') === opt) match = true;
       btn.classList.toggle('sleep-opt-active', match);
     });
+    if (typeof KurfaSettingsFX !== 'undefined' && typeof KurfaSettingsFX.syncSleepDial === 'function') {
+      KurfaSettingsFX.syncSleepDial();
+    }
   }
 };
 window.SleepTimer = SleepTimer;
@@ -18078,6 +18161,524 @@ function switchSettingsTab(tabKey) {
 }
 window.switchSettingsTab = switchSettingsTab;
 
+const KURFA_ACCENT_PRESETS = [
+  { id: 'rose', hex: '#ff2056', hover: '#ff3b6d', glow: 'rgba(255, 32, 86, 0.35)', rgb: '255, 46, 99', tr: 'Yakut', en: 'Ruby' },
+  { id: 'tangerine', hex: '#f97316', hover: '#fb923c', glow: 'rgba(249, 115, 22, 0.35)', rgb: '249, 115, 22', tr: 'Turuncu', en: 'Tangerine' },
+  { id: 'amber', hex: '#e8890c', hover: '#f59e0b', glow: 'rgba(232, 137, 12, 0.35)', rgb: '232, 137, 12', tr: 'Kehribar', en: 'Amber' },
+  { id: 'indigo', hex: '#6366f1', hover: '#818cf8', glow: 'rgba(99, 102, 241, 0.35)', rgb: '99, 102, 241', tr: 'İndigo', en: 'Indigo' },
+  { id: 'emerald', hex: '#10b981', hover: '#34d399', glow: 'rgba(16, 185, 129, 0.35)', rgb: '16, 185, 129', tr: 'Zümrüt', en: 'Emerald' }
+];
+
+const KurfaSettingsFX = {
+  _initialized: false,
+  _accentIdx: 0,
+  _dialPreviewMin: null,
+  _eqBuilt: false,
+
+  restoreSavedAccent() {
+    let saved = 0;
+    try {
+      const raw = localStorage.getItem('kurfa_user_accent');
+      const parsed = raw !== null ? parseInt(raw, 10) : 0;
+      if (!Number.isNaN(parsed) && parsed >= 0 && parsed < KURFA_ACCENT_PRESETS.length) {
+        saved = parsed;
+      }
+    } catch (_) {}
+    this.applyAccent(saved, false);
+  },
+
+  applyAccent(idx, persist = true) {
+    const safeIdx = (idx >= 0 && idx < KURFA_ACCENT_PRESETS.length) ? idx : 0;
+    this._accentIdx = safeIdx;
+    const p = KURFA_ACCENT_PRESETS[safeIdx];
+    const root = document.documentElement;
+    if (root && root.style) {
+      root.style.setProperty('--kurfa-primary', p.hex);
+      root.style.setProperty('--kurfa-primary-hover', p.hover);
+      root.style.setProperty('--kurfa-primary-glow', p.glow);
+      root.style.setProperty('--kurfa-accent-rgb', p.rgb);
+    }
+    if (persist) {
+      safeSetStorage('kurfa_user_accent', String(safeIdx));
+    }
+    document.querySelectorAll('#settings-accent-dots .kurfa-accent-dot').forEach((btn, i) => {
+      const active = i === safeIdx;
+      btn.classList.toggle('on', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  },
+
+  buildAccentDots() {
+    const host = document.getElementById('settings-accent-dots');
+    if (!host) return;
+    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    host.innerHTML = '';
+    KURFA_ACCENT_PRESETS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kurfa-accent-dot' + (idx === this._accentIdx ? ' on' : '');
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', idx === this._accentIdx ? 'true' : 'false');
+      const label = isEn ? p.en : p.tr;
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.style.setProperty('--dot-c', p.hex);
+      btn.style.background = p.hex;
+      btn.addEventListener('click', () => this.applyAccent(idx, true));
+      host.appendChild(btn);
+    });
+  },
+
+  buildSkyStars() {
+    const host = document.getElementById('kurfa-sky-stars');
+    if (!host || host.childElementCount > 0) return;
+    const coords = [
+      [8, 18], [15, 62], [22, 28], [29, 76], [36, 16], [42, 48],
+      [48, 72], [55, 22], [62, 54], [69, 14], [74, 68], [81, 34],
+      [87, 74], [93, 24], [12, 42], [26, 52], [58, 38], [78, 19]
+    ];
+    const frag = document.createDocumentFragment();
+    coords.forEach(([x, y], i) => {
+      const s = document.createElement('span');
+      s.className = 'kurfa-sky-star';
+      s.style.left = `${x}%`;
+      s.style.top = `${y}%`;
+      s.style.animationDelay = `${((i % 7) * 0.35).toFixed(2)}s`;
+      frag.appendChild(s);
+    });
+    host.appendChild(frag);
+  },
+
+  syncSkyBanner() {
+    const isDark = !!(state && state.profile && state.profile.darkMode);
+    const labelEl = document.getElementById('kurfa-sky-label');
+    const iconEl = document.getElementById('kurfa-sky-icon');
+    const cardBtn = document.getElementById('btn-sky-theme-card');
+    if (labelEl) {
+      labelEl.textContent = isDark ? t('settings.theme_dark_full') : t('settings.theme_light_full');
+    }
+    if (iconEl) {
+      iconEl.textContent = isDark ? 'dark_mode' : 'light_mode';
+    }
+    if (cardBtn) {
+      cardBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+  },
+
+  syncProfileStats() {
+    const ring = document.getElementById('profile-stat-ring');
+    if (!ring) return;
+    const mins = Math.max(0, Math.floor(((state && state.profile && state.profile.listeningSeconds) || 0) / 60));
+    const pct = mins === 0 ? 0.08 : Math.min(1, Math.max(0.14, ((mins % 120) / 120) || 1));
+    ring.style.strokeDashoffset = (264 * (1 - pct)).toFixed(2);
+  },
+
+  _paintDialMinutes(mins, unitText) {
+    const arc = document.getElementById('settings-sleep-arc');
+    const knob = document.getElementById('settings-sleep-knob');
+    const valEl = document.getElementById('settings-sleep-dial-val');
+    const unitEl = document.getElementById('settings-sleep-dial-unit');
+    if (!arc || !knob || !valEl || !unitEl) return;
+    const clamped = Math.max(0, Math.min(120, mins));
+    const C = 515.22;
+    const ratio = clamped / 120;
+    arc.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
+    const rad = ratio * Math.PI * 2;
+    const kx = 110 + 82 * Math.sin(rad);
+    const ky = 110 - 82 * Math.cos(rad);
+    knob.setAttribute('cx', kx.toFixed(2));
+    knob.setAttribute('cy', ky.toFixed(2));
+    valEl.textContent = String(clamped);
+    unitEl.textContent = unitText;
+  },
+
+  syncSleepDial() {
+    if (this._dialPreviewMin !== null) return;
+    const st = typeof SleepTimer !== 'undefined' ? SleepTimer : null;
+    if (!st || st.mode === 'off') {
+      this._paintDialMinutes(0, t('settings.off'));
+      return;
+    }
+    if (st.mode === 'end_of_track') {
+      const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+      this._paintDialMinutes(120, isEn ? 'End of track' : 'Parça sonu');
+      const valEl = document.getElementById('settings-sleep-dial-val');
+      if (valEl) valEl.textContent = '--';
+      return;
+    }
+    const remMs = Math.max(0, (st.endTimeMs || 0) - Date.now());
+    const remMin = Math.max(1, Math.min(120, Math.ceil(remMs / 60000)));
+    this._paintDialMinutes(remMin, st.formatRemaining());
+  },
+
+  bindSleepDial() {
+    const dial = document.getElementById('settings-sleep-dial');
+    if (!dial || dial.dataset.bound === '1') return;
+    dial.dataset.bound = '1';
+
+    const pointToMinutes = (clientX, clientY) => {
+      const rect = dial.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let rad = Math.atan2(clientY - cy, clientX - cx) + Math.PI / 2;
+      if (rad < 0) rad += Math.PI * 2;
+      const rawMin = Math.round((rad / (Math.PI * 2)) * 120);
+      const snapped = Math.round(rawMin / 5) * 5;
+      return Math.max(0, Math.min(120, snapped));
+    };
+
+    const isEn = () => typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    const commitDial = (mins) => {
+      this._dialPreviewMin = null;
+      if (typeof SleepTimer !== 'undefined') {
+        SleepTimer.set(mins <= 0 ? 'off' : mins);
+      }
+      this.syncSleepDial();
+    };
+
+    dial.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { dial.setPointerCapture(e.pointerId); } catch (_) {}
+      const updateFromPtr = (evt) => {
+        const m = pointToMinutes(evt.clientX, evt.clientY);
+        this._dialPreviewMin = m;
+        this._paintDialMinutes(m, m <= 0 ? t('settings.off') : (isEn() ? 'min' : 'dk'));
+      };
+      updateFromPtr(e);
+      const onMove = (evt) => updateFromPtr(evt);
+      const onUp = (evt) => {
+        dial.removeEventListener('pointermove', onMove);
+        dial.removeEventListener('pointerup', onUp);
+        dial.removeEventListener('pointercancel', onUp);
+        const finalM = this._dialPreviewMin !== null ? this._dialPreviewMin : pointToMinutes(evt.clientX, evt.clientY);
+        commitDial(finalM);
+      };
+      dial.addEventListener('pointermove', onMove);
+      dial.addEventListener('pointerup', onUp);
+      dial.addEventListener('pointercancel', onUp);
+    });
+
+    dial.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const valEl = document.getElementById('settings-sleep-dial-val');
+      const cur = parseInt((valEl && valEl.textContent) || '0', 10) || 0;
+      const step = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 5 : -5;
+      const next = Math.max(0, Math.min(120, cur + step));
+      commitDial(next);
+    });
+  },
+
+  buildEqFaders() {
+    const host = document.getElementById('settings-eq-faders');
+    if (!host || this._eqBuilt) return;
+    this._eqBuilt = true;
+    const freqs = ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'];
+    host.innerHTML = '';
+
+    freqs.forEach((hz, idx) => {
+      const col = document.createElement('div');
+      col.className = 'kurfa-seq-col';
+
+      const dbEl = document.createElement('span');
+      dbEl.className = 'kurfa-seq-db';
+      dbEl.textContent = '0';
+
+      const trk = document.createElement('div');
+      trk.className = 'kurfa-seq-trk';
+      trk.setAttribute('role', 'slider');
+      trk.setAttribute('aria-label', `${hz} EQ`);
+      trk.setAttribute('aria-valuemin', '-12');
+      trk.setAttribute('aria-valuemax', '12');
+      trk.setAttribute('aria-valuenow', '0');
+      trk.tabIndex = 0;
+
+      const fill = document.createElement('div');
+      fill.className = 'kurfa-seq-fill';
+      const thumb = document.createElement('div');
+      thumb.className = 'kurfa-seq-thumb';
+      trk.appendChild(fill);
+      trk.appendChild(thumb);
+
+      const hzEl = document.createElement('span');
+      hzEl.className = 'kurfa-seq-hz';
+      hzEl.textContent = hz;
+
+      const applyY = (clientY) => {
+        const rect = trk.getBoundingClientRect();
+        if (!rect.height) return;
+        const ratio = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const db = Math.round((1 - ratio * 2) * 12);
+        if (typeof applyCustomEqGainFromUser === 'function') {
+          applyCustomEqGainFromUser(idx, db);
+        }
+        this.syncEq();
+      };
+
+      trk.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { trk.setPointerCapture(e.pointerId); } catch (_) {}
+        applyY(e.clientY);
+        const onMove = (evt) => applyY(evt.clientY);
+        const onUp = () => {
+          trk.removeEventListener('pointermove', onMove);
+          trk.removeEventListener('pointerup', onUp);
+          trk.removeEventListener('pointercancel', onUp);
+        };
+        trk.addEventListener('pointermove', onMove);
+        trk.addEventListener('pointerup', onUp);
+        trk.addEventListener('pointercancel', onUp);
+      });
+
+      trk.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        const curGains = (typeof KurfaDSP !== 'undefined' && Array.isArray(KurfaDSP.gains)) ? KurfaDSP.gains : [0, 0, 0, 0, 0];
+        const cur = Number(curGains[idx]) || 0;
+        const next = Math.max(-12, Math.min(12, cur + (e.key === 'ArrowUp' ? 2 : -2)));
+        if (typeof applyCustomEqGainFromUser === 'function') {
+          applyCustomEqGainFromUser(idx, next);
+        }
+        this.syncEq();
+      });
+
+      col.appendChild(dbEl);
+      col.appendChild(trk);
+      col.appendChild(hzEl);
+      host.appendChild(col);
+    });
+  },
+
+  syncEq() {
+    const host = document.getElementById('settings-eq-faders');
+    if (host) {
+      if (!this._eqBuilt) this.buildEqFaders();
+      const gains = (typeof KurfaDSP !== 'undefined' && Array.isArray(KurfaDSP.gains)) ? KurfaDSP.gains : [0, 0, 0, 0, 0];
+      host.querySelectorAll('.kurfa-seq-col').forEach((col, i) => {
+        const g = Math.max(-12, Math.min(12, Math.round(Number(gains[i]) || 0)));
+        const dbEl = col.querySelector('.kurfa-seq-db');
+        const trk = col.querySelector('.kurfa-seq-trk');
+        const fill = col.querySelector('.kurfa-seq-fill');
+        const thumb = col.querySelector('.kurfa-seq-thumb');
+        if (dbEl) dbEl.textContent = g > 0 ? `+${g}` : String(g);
+        if (trk) trk.setAttribute('aria-valuenow', String(g));
+        const pctFromTop = ((12 - g) / 24) * 100;
+        if (thumb) thumb.style.top = `calc(${pctFromTop.toFixed(1)}% - 8px)`;
+        if (fill) {
+          if (g >= 0) {
+            fill.style.top = `${pctFromTop.toFixed(1)}%`;
+            fill.style.bottom = '50%';
+          } else {
+            fill.style.top = '50%';
+            fill.style.bottom = `${(100 - pctFromTop).toFixed(1)}%`;
+          }
+        }
+      });
+    }
+    const activePreset = (state && state.activeEqPreset) || 'standart';
+    document.querySelectorAll('#settings-eq-presets [data-seq-preset]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-seq-preset') === activePreset);
+    });
+  },
+
+  syncDataVisuals(kbOverride) {
+    const donut = document.getElementById('settings-data-donut');
+    if (donut) {
+      let kb = Number(kbOverride) || 0;
+      if (!kb) {
+        const sizeEl = document.getElementById('backup-stat-size');
+        kb = parseInt((sizeEl && sizeEl.textContent) || '1', 10) || 1;
+      }
+      const pct = Math.max(0.06, Math.min(1, kb / 5120));
+      donut.style.strokeDashoffset = (314.16 * (1 - pct)).toFixed(2);
+    }
+
+    const barsHost = document.getElementById('settings-weekly-bars');
+    if (!barsHost) return;
+    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    const dayNames = isEn
+      ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      : ['Paz', 'Pzt', 'Sal', '\u00c7ar', 'Per', 'Cum', 'Cmt'];
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayBuckets = new Array(7).fill(0);
+    const dayLabels = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(todayStart - (6 - i) * 86400000);
+      dayLabels.push(dayNames[d.getDay()]);
+    }
+
+    const store = (typeof ListeningStats !== 'undefined' && typeof ListeningStats.getStore === 'function')
+      ? ListeningStats.getStore()
+      : { events: [] };
+    (Array.isArray(store.events) ? store.events : []).forEach((ev) => {
+      if (!ev || !ev.ts) return;
+      const d = new Date(ev.ts);
+      const dStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const idx = 6 - Math.round((todayStart - dStart) / 86400000);
+      if (idx >= 0 && idx < 7) {
+        dayBuckets[idx] += Math.max(0, Number(ev.sec) || 0);
+      }
+    });
+
+    const totalWeekMin = Math.round(dayBuckets.reduce((a, b) => a + b, 0) / 60);
+    const subEl = document.getElementById('settings-weekly-sub');
+    if (subEl) {
+      subEl.textContent = isEn ? `Last 7 days • ${totalWeekMin} min` : `Son 7 g\u00fcn \u2022 ${totalWeekMin} dk`;
+    }
+
+    const maxSec = Math.max(60, ...dayBuckets);
+    let peakIdx = -1;
+    let peakVal = 0;
+    dayBuckets.forEach((sec, idx) => {
+      if (sec > peakVal) { peakVal = sec; peakIdx = idx; }
+    });
+
+    barsHost.innerHTML = '';
+    dayBuckets.forEach((sec, idx) => {
+      const mins = Math.round(sec / 60);
+      const col = document.createElement('button');
+      col.type = 'button';
+      col.className = 'kurfa-wk-col' + (idx === peakIdx && peakVal > 0 ? ' is-peak' : '');
+      const tip = `${dayLabels[idx]}: ${mins} ${isEn ? 'min' : 'dk'}`;
+      col.title = tip;
+      col.setAttribute('aria-label', tip);
+
+      const bar = document.createElement('i');
+      const hPct = sec > 0 ? Math.max(14, Math.round((sec / maxSec) * 78)) : 10;
+      bar.style.height = `${hPct}%`;
+
+      const lbl = document.createElement('span');
+      lbl.textContent = dayLabels[idx];
+
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      col.addEventListener('click', () => showToast(tip));
+      barsHost.appendChild(col);
+    });
+  },
+
+  bindHoldClear() {
+    const btn = document.getElementById('btn-settings-hold-clear');
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+
+    let rafId = 0;
+    let startAt = 0;
+    let fired = false;
+    const DURATION_MS = 750;
+
+    const reset = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      startAt = 0;
+      btn.style.setProperty('--hold-p', '0');
+    };
+
+    const step = (ts) => {
+      if (!startAt) startAt = ts;
+      const p = Math.min(1, (ts - startAt) / DURATION_MS);
+      btn.style.setProperty('--hold-p', p.toFixed(3));
+      if (p >= 1) {
+        fired = true;
+        reset();
+        if (typeof clearKurfaAppCaches === 'function') clearKurfaAppCaches();
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      fired = false;
+      reset();
+      rafId = requestAnimationFrame(step);
+    });
+    btn.addEventListener('pointerup', () => { if (!fired) reset(); });
+    btn.addEventListener('pointerleave', () => { if (!fired) reset(); });
+    btn.addEventListener('pointercancel', () => { if (!fired) reset(); });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (typeof clearKurfaAppCaches === 'function') clearKurfaAppCaches();
+      }
+    });
+  },
+
+  bindInteractiveCards() {
+    const nickInput = document.getElementById('profile-nickname-input');
+    if (nickInput && nickInput.dataset.fxBound !== '1') {
+      nickInput.dataset.fxBound = '1';
+      let popTimer = 0;
+      nickInput.addEventListener('input', () => {
+        const mono = document.getElementById('profile-avatar-monogram');
+        if (!mono) return;
+        const ch = (nickInput.value || t('topbar.default_nick') || 'K').trim().charAt(0).toUpperCase() || 'K';
+        mono.textContent = ch;
+        mono.classList.add('is-pop');
+        if (popTimer) clearTimeout(popTimer);
+        popTimer = setTimeout(() => mono.classList.remove('is-pop'), 260);
+      });
+    }
+
+    const modal = document.getElementById('profile-modal');
+    const isFinePointer = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    if (modal && isFinePointer && modal.dataset.glowBound !== '1') {
+      modal.dataset.glowBound = '1';
+      modal.addEventListener('mousemove', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.kurfa-bento-card') : null;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+      }, { passive: true });
+    }
+
+    const aboutCard = document.querySelector('#profile-modal .kurfa-about-tilt');
+    if (aboutCard && isFinePointer && aboutCard.dataset.tiltBound !== '1') {
+      aboutCard.dataset.tiltBound = '1';
+      aboutCard.addEventListener('mousemove', (e) => {
+        const rect = aboutCard.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const rx = (((e.clientY - rect.top) / rect.height) - 0.5) * -6;
+        const ry = (((e.clientX - rect.left) / rect.width) - 0.5) * 6;
+        aboutCard.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }, { passive: true });
+      aboutCard.addEventListener('mouseleave', () => {
+        aboutCard.style.transform = '';
+      });
+    }
+  },
+
+  init() {
+    this.buildSkyStars();
+    this.buildAccentDots();
+    this.restoreSavedAccent();
+    this.bindSleepDial();
+    this.buildEqFaders();
+    this.bindHoldClear();
+    this.bindInteractiveCards();
+    this._initialized = true;
+  },
+
+  syncAll() {
+    this.syncSkyBanner();
+    this.syncProfileStats();
+    this.syncSleepDial();
+    this.syncEq();
+    this.syncDataVisuals();
+  },
+
+  onLanguageChange() {
+    this.buildAccentDots();
+    this.syncSkyBanner();
+    this.syncSleepDial();
+    this.syncDataVisuals();
+  }
+};
+window.KurfaSettingsFX = KurfaSettingsFX;
+
 function updateSettingsDataSummary() {
   try {
     const favCountEl = document.getElementById('backup-stat-favs');
@@ -18100,6 +18701,7 @@ function updateSettingsDataSummary() {
         const pct = Math.max(4, Math.min(100, Math.round((kb / 5120) * 100)));
         bar.style.width = `${pct}%`;
       }
+      if (typeof KurfaSettingsFX !== 'undefined') KurfaSettingsFX.syncDataVisuals(kb);
     }
   } catch (_) {}
 }
@@ -18164,6 +18766,10 @@ function openProfileModal(initialTab = 'general') {
   if (typeof updateSponsorBlockToggleUI === 'function') updateSponsorBlockToggleUI();
   if (typeof SleepTimer !== 'undefined') SleepTimer.updateUI();
   refreshAppVersionAndUpdateStatus();
+  if (typeof KurfaSettingsFX !== 'undefined') {
+    KurfaSettingsFX.init();
+    KurfaSettingsFX.syncAll();
+  }
 
   modal.classList.remove('opacity-0', 'pointer-events-none');
   modal.classList.add('opacity-100', 'pointer-events-auto');
@@ -18327,6 +18933,10 @@ function updateProfileUI() {
   if (typeof updateSponsorBlockToggleUI === 'function') updateSponsorBlockToggleUI();
   if (typeof SleepTimer !== 'undefined') SleepTimer.updateUI();
   if (typeof syncAudioFxUI === 'function') syncAudioFxUI();
+  if (typeof KurfaSettingsFX !== 'undefined') {
+    KurfaSettingsFX.syncSkyBanner();
+    KurfaSettingsFX.syncProfileStats();
+  }
 }
 
 function toggleDarkMode() {
@@ -18550,28 +19160,61 @@ function renderQuickPicksGrid(seeds) {
   const items = diversePool.slice(0, 6);
   items.forEach((track) => {
     const card = document.createElement('div');
-    card.className = 'kurfa-quick-pick-card group';
-    const safeTitle = escapeHtml(formatCleanTrackTitle(track.title) || 'Şarkı');
-    const safeArtist = escapeHtml(extractCleanArtistFromTrack(track) || track.artist || 'Sanatçı');
+    const curId = state.currentTrack ? String(state.currentTrack.id || '') : '';
+    const curYt = state.currentTrack ? String(state.currentTrack.ytId || '') : '';
+    const isCur = Boolean(state.currentTrack && (curId === String(track.id) || (curYt && curYt === String(track.ytId || track.id))));
+    const isPlayingCur = Boolean(isCur && state.isPlaying && !state.userPaused);
+    card.className = 'kurfa-quick-pick-card group' + (isCur ? ' is-active-track' : '') + (isPlayingCur ? ' is-playing' : '');
+    card.dataset.trackId = String(track.id);
+    const safeTitle = escapeHtml(formatCleanTrackTitle(track.title) || (isEn ? 'Track' : 'Şarkı'));
+    const safeArtist = escapeHtml(extractCleanArtistFromTrack(track) || track.artist || (isEn ? 'Artist' : 'Sanatçı'));
     const safeThumb = escapeHtml(safeUrl(getTrackThumbnail(track), './kurfamuzik_logo.png'));
-    const isPlayingCur = state.currentTrack && state.currentTrack.id === track.id && state.isPlaying;
     card.innerHTML = `
       <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
       <div class="flex flex-col min-w-0 flex-1">
         <span class="text-xs font-bold text-on-surface truncate">${safeTitle}</span>
         <span class="text-[11px] text-on-surface-variant truncate">${safeArtist}</span>
       </div>
-      <span class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface opacity-80 group-hover:opacity-100 group-hover:bg-primary group-hover:text-on-primary transition-all flex-shrink-0">
-        <span class="material-symbols-outlined text-[18px] filled">${isPlayingCur ? 'pause' : 'play_arrow'}</span>
+      <span class="kurfa-qp-btn-wrap w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface opacity-80 group-hover:opacity-100 group-hover:bg-primary group-hover:text-on-primary transition-all flex-shrink-0">
+        <span class="material-symbols-outlined text-[18px] filled kurfa-qp-play-icon">${isPlayingCur ? 'pause' : 'play_arrow'}</span>
       </span>
     `;
     card.onclick = () => {
+      const activeIdNow = state.currentTrack ? String(state.currentTrack.id || '') : '';
+      const activeYtNow = state.currentTrack ? String(state.currentTrack.ytId || '') : '';
+      const matchesActive = Boolean(state.currentTrack && (activeIdNow === String(track.id) || (activeYtNow && activeYtNow === String(track.ytId || track.id))));
+      if (matchesActive && typeof togglePlay === 'function') {
+        togglePlay();
+        return;
+      }
       setPlaybackQueueContext(items, track, titleEl?.textContent || 'Hızlı Başlat', 'KEŞFET');
       playTrackById(track.id, track);
     };
     grid.appendChild(card);
   });
 }
+
+function syncQuickPicksPlayState(playingOverride) {
+  const grid = document.getElementById('kesfet-quick-picks-grid');
+  if (!grid) return;
+  const curId = state.currentTrack ? String(state.currentTrack.id || '') : '';
+  const curYt = state.currentTrack ? String(state.currentTrack.ytId || '') : '';
+  const playing = typeof playingOverride === 'boolean'
+    ? playingOverride
+    : Boolean(state.isPlaying && !state.userPaused);
+  grid.querySelectorAll('.kurfa-quick-pick-card').forEach((card) => {
+    const tid = String(card.dataset.trackId || '');
+    const isCur = Boolean(tid && (tid === curId || (curYt && tid === curYt)));
+    const isPlayingCur = Boolean(isCur && playing);
+    card.classList.toggle('is-active-track', isCur);
+    card.classList.toggle('is-playing', isPlayingCur);
+    const icon = card.querySelector('.kurfa-qp-play-icon');
+    if (icon) {
+      icon.textContent = isPlayingCur ? 'pause' : 'play_arrow';
+    }
+  });
+}
+window.syncQuickPicksPlayState = syncQuickPicksPlayState;
 
 function renderDynamicMixesGrid(seeds) {
   const isEn = getAppLanguage() === 'en';
@@ -22452,6 +23095,9 @@ function initApp() {
   KurfaDSP.init(DOM.audioEngine);
   initStudioEqFaders();
   setEqualizerPreset(state.activeEqPreset || 'standart', true);
+  if (typeof KurfaSettingsFX !== 'undefined') {
+    KurfaSettingsFX.restoreSavedAccent();
+  }
   if (state.proSettings) {
     if (state.proSettings.normalization) KurfaDSP.applyNormalization(true, false);
     if (typeof syncAudioFxUI === 'function') syncAudioFxUI();

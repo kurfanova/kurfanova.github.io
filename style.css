@@ -5170,6 +5170,545 @@ body.dark-mode .kurfa-about-hero-card {
     rgba(255, 255, 255, 0.036) !important;
 }
 
+/* Bento Interactive 5-Tab Settings Upgrade */
+.kurfa-settings-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.045);
+  color: #475569;
+  transition: transform 0.28s ease, background-color 0.16s ease, color 0.16s ease;
+  cursor: pointer;
+}
+.kurfa-settings-close-btn:hover {
+  transform: rotate(90deg);
+  background: rgba(15, 23, 42, 0.09);
+  color: #0f172a;
+}
+body.dark-mode .kurfa-settings-close-btn {
+  border-color: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+}
+body.dark-mode .kurfa-settings-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+@keyframes kurfaSettingsTabFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kurfa-settings-pane:not(.hidden) {
+  animation: kurfaSettingsTabFade 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kurfa-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .kurfa-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kurfa-bento-span-2 {
+    grid-column: span 2;
+  }
+}
+
+.kurfa-bento-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+.kurfa-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.12), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.kurfa-bento-card:hover::before {
+  opacity: 1;
+}
+
+/* Profile Progress Ring */
+.kurfa-prof-ring-wrap {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+}
+.kurfa-prof-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.kurfa-ring-bg,
+.kurfa-ring-pg {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.kurfa-ring-bg {
+  stroke: rgba(15, 23, 42, 0.08);
+}
+body.dark-mode .kurfa-ring-bg {
+  stroke: rgba(255, 255, 255, 0.09);
+}
+.kurfa-ring-pg {
+  stroke: url(#kurfaSetGrad);
+  stroke-dasharray: 264;
+  stroke-dashoffset: 210;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kurfa-prof-ring-wrap .kurfa-avatar-monogram {
+  position: absolute;
+  inset: 9px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--kurfa-primary, #ff2e63), rgb(var(--kurfa-track-rgb-2, 139, 92, 246)));
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -4px rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.45);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kurfa-prof-ring-wrap .kurfa-avatar-monogram.is-pop {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+/* Interactive Sky Theme Banner */
+.kurfa-sky-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  height: 92px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+.kurfa-sky-card:active {
+  transform: scale(0.985);
+}
+.kurfa-sky-night,
+.kurfa-sky-day {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+.kurfa-sky-night {
+  background: linear-gradient(125deg, #0b1026 0%, #1d1b4b 58%, #31255a 100%);
+  opacity: 0;
+}
+.kurfa-sky-day {
+  background: linear-gradient(125deg, #60a5fa 0%, #93c5fd 52%, #fde68a 100%);
+  opacity: 1;
+}
+html.dark-mode .kurfa-sky-night {
+  opacity: 1;
+}
+html.dark-mode .kurfa-sky-day {
+  opacity: 0;
+}
+html:not(.dark-mode) .kurfa-sky-card {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+.kurfa-sky-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+html.dark-mode .kurfa-sky-stars {
+  opacity: 1;
+}
+.kurfa-sky-star {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0.7;
+}
+.kurfa-sky-orb {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  pointer-events: none;
+  left: 18px;
+  background: #ffd24a;
+  box-shadow: 0 0 0 8px rgba(255, 210, 74, 0.26), 0 0 28px #f59e0b;
+  transition: left 0.65s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.45s ease, box-shadow 0.45s ease;
+}
+html.dark-mode .kurfa-sky-orb {
+  left: calc(100% - 114px);
+  background: #f4f1e4;
+  box-shadow: inset -10px -5px 0 #cfc8b2, 0 0 26px rgba(203, 213, 255, 0.55);
+}
+.kurfa-sky-copy {
+  position: relative;
+  z-index: 2;
+  padding-left: 58px;
+  transition: padding 0.45s ease;
+}
+html.dark-mode .kurfa-sky-copy {
+  padding-left: 0;
+  padding-right: 76px;
+}
+.kurfa-sky-pill {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+/* Accent Color Swatches */
+.kurfa-accent-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.kurfa-accent-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 0.2s ease;
+}
+.kurfa-accent-dot.on {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--dot-c, #ff2e63);
+}
+body.dark-mode .kurfa-accent-dot.on {
+  box-shadow: 0 0 0 2px #141926, 0 0 0 4px var(--dot-c, #ff2e63);
+}
+
+/* Sliding Segmented Language Control */
+.kurfa-lang-seg-slider {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  min-width: 210px;
+}
+body.dark-mode .kurfa-lang-seg-slider {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.kurfa-lang-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 9999px;
+  background: var(--kurfa-primary, #ff2e63);
+  box-shadow: 0 4px 12px rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.36);
+  transform: translateX(calc(var(--lang-idx, 0) * 100%));
+  transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
+  pointer-events: none;
+}
+.kurfa-lang-seg-btn {
+  position: relative;
+  z-index: 1;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9999px;
+  color: #475569;
+  transition: color 0.2s ease;
+  cursor: pointer;
+}
+body.dark-mode .kurfa-lang-seg-btn {
+  color: #94a3b8;
+}
+.kurfa-lang-seg-btn.is-active {
+  color: #ffffff !important;
+}
+
+/* Rotary Sleep Dial inside Playback Tab */
+.kurfa-sleep-dial {
+  display: block;
+  width: 156px;
+  height: 156px;
+  margin: 2px auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.kurfa-sleep-dial:active {
+  cursor: grabbing;
+}
+.kurfa-dial-tr,
+.kurfa-dial-arc {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.kurfa-dial-tr {
+  stroke: rgba(15, 23, 42, 0.08);
+}
+body.dark-mode .kurfa-dial-tr {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.kurfa-dial-arc {
+  stroke: url(#kurfaSetGrad);
+  transition: stroke-dashoffset 0.16s ease-out;
+}
+.kurfa-dial-knob {
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+.kurfa-dial-val {
+  text-anchor: middle;
+  fill: #0f172a;
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.kurfa-dial-unit {
+  text-anchor: middle;
+  fill: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+body.dark-mode .kurfa-dial-val {
+  fill: #f8fafc;
+}
+body.dark-mode .kurfa-dial-unit {
+  fill: #94a3b8;
+}
+
+/* Interactive 5-Band Settings EQ Faders */
+.kurfa-set-eq-faders {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.kurfa-seq-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.kurfa-seq-db {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+body.dark-mode .kurfa-seq-db {
+  color: #f8fafc;
+}
+.kurfa-seq-trk {
+  position: relative;
+  width: 34px;
+  height: 112px;
+  border-radius: 17px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  touch-action: none;
+  cursor: ns-resize;
+  overflow: hidden;
+}
+body.dark-mode .kurfa-seq-trk {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.kurfa-seq-trk::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1.5px;
+  background: rgba(148, 163, 184, 0.35);
+}
+.kurfa-seq-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, var(--kurfa-primary, #ff2e63), rgb(var(--kurfa-track-rgb-2, 139, 92, 246)));
+  opacity: 0.78;
+}
+.kurfa-seq-thumb {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+.kurfa-seq-hz {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+}
+body.dark-mode .kurfa-seq-hz {
+  color: #94a3b8;
+}
+.kurfa-set-eq-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.kurfa-set-eq-presets .kurfa-settings-pill-btn.is-active {
+  background: var(--kurfa-primary, #ff2e63) !important;
+  color: #ffffff !important;
+  border-color: var(--kurfa-primary, #ff2e63) !important;
+}
+
+/* Data Storage Donut + Weekly Chart + Hold to Clear */
+.kurfa-data-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.kurfa-donut-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+.kurfa-donut-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+#settings-data-donut {
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 270;
+  stroke-width: 10;
+}
+.kurfa-donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.15;
+}
+.kurfa-weekly-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 90px;
+  margin-top: 6px;
+}
+.kurfa-wk-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+body.dark-mode .kurfa-wk-col {
+  color: #94a3b8;
+}
+.kurfa-wk-col i {
+  display: block;
+  width: 100%;
+  min-height: 6px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.08);
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+body.dark-mode .kurfa-wk-col i {
+  background: rgba(255, 255, 255, 0.09);
+}
+.kurfa-wk-col.is-peak i,
+.kurfa-wk-col:hover i,
+body.dark-mode .kurfa-wk-col.is-peak i,
+body.dark-mode .kurfa-wk-col:hover i {
+  background: linear-gradient(180deg, var(--kurfa-primary, #ff2e63), rgb(var(--kurfa-track-rgb-2, 139, 92, 246)));
+}
+.kurfa-hold-clear-btn {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 10px 10px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.kurfa-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.28));
+  transform-origin: left;
+  transform: scaleX(var(--hold-p, 0));
+  pointer-events: none;
+}
+.kurfa-hold-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* 3D Tilt About Card */
+.kurfa-about-tilt {
+  transition: transform 0.16s ease-out;
+  transform-style: preserve-3d;
+}
+
+/* Active Quick Pick Playing vs Paused indicator */
+.kurfa-quick-pick-card.is-active-track {
+  border-color: rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.38) !important;
+}
+.kurfa-quick-pick-card.is-playing .kurfa-qp-btn-wrap {
+  background: var(--kurfa-primary, #ff2e63) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
 /* Now Playing & Live Lyrics Studio Stage (#tab-calma-listeleri) */
 .kurfa-np-mobile-tabs {
   display: grid;
@@ -8191,7 +8730,7 @@ body.dark-mode .kurfa-sidebar-collapse-btn:hover {
   }
 
   #app-shell > main > .view-tab.active:not(#tab-calma-listeleri) {
-    max-width: 1380px;
+    max-width: min(1760px, 100%);
     margin-inline: auto;
   }
 
@@ -8584,7 +9123,11 @@ html:not(.dark-mode) .kurfa-tour-overlay {
 }
 
 .kurfa-tour-spotlight.is-interactive {
-  animation: kurfaSpotlightPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  box-shadow:
+    0 0 0 9999px var(--kt-dim),
+    0 0 0 2px rgba(var(--kt-accent-rgb), 0.92),
+    0 0 28px 3px rgba(var(--kt-accent-rgb), 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .kurfa-tour-spotlight.is-interactive::before {
@@ -9285,6 +9828,46 @@ html:not(.dark-mode) .kurfa-tour-overlay {
     max-width: 396px;
     border-radius: 23px;
     padding: 7px;
+    background:
+      radial-gradient(95% 58% at 15% 0%, rgba(var(--kt-accent-rgb), 0.16), transparent 62%),
+      rgba(13, 16, 28, 0.90);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    will-change: transform, opacity;
+  }
+  html:not(.dark-mode) .kurfa-tour-card {
+    background:
+      radial-gradient(95% 58% at 15% 0%, rgba(var(--kt-accent-rgb), 0.12), transparent 62%),
+      rgba(255, 255, 255, 0.92);
+  }
+  .kurfa-tour-noise {
+    display: none;
+  }
+  .kurfa-tour-meta,
+  .kurfa-tour-close,
+  .kurfa-tour-overlay .sc-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .kurfa-tour-aurora-a {
+    animation: none;
+    filter: blur(18px);
+  }
+  .kurfa-tour-aurora-b {
+    filter: blur(16px);
+  }
+  .kurfa-tour-spotlight {
+    transition:
+      top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+  #kurfa-tour-scene.is-swapping,
+  .kurfa-tour-body.out-left,
+  .kurfa-tour-body.out-right {
+    filter: none;
   }
   .kurfa-tour-stage { height: 136px; border-radius: 17px; }
   .kurfa-tour-body { padding: 13px 10px 11px; }
