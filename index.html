@@ -145,7 +145,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=46d807d4">
+  <link rel="stylesheet" href="./style.min.css?v=cc92f598">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -2359,26 +2359,46 @@
                 <button type="button" id="btn-theme-toggle" class="kurfa-ios-switch"><span class="kurfa-ios-switch-thumb"></span></button>
               </div>
 
-              <!-- Dynamic Ambient Color Tile -->
-              <div class="kurfa-settings-card kurfa-bento-card">
+              <!-- Ambient Lights & GPU Performance Card -->
+              <div class="kurfa-settings-card kurfa-bento-card kurfa-bento-span-2" id="settings-ambient-card">
                 <div class="kurfa-settings-row">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="kurfa-set-icon kurfa-set-icon-rose">
                       <span class="material-symbols-outlined text-[17px]" aria-hidden="true">gradient</span>
                     </span>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.dynamic_bg">Dinamik Arka Plan</span>
-                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.dynamic_bg_desc">Çalan şarkı kapağına göre hafif arka plan ışıltısı</span>
+                      <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.dynamic_bg">Ortam Işıkları &amp; GPU</span>
+                      <span class="text-[11px] text-on-surface-variant truncate" data-i18n="settings.dynamic_bg_desc">Kapak rengine göre yan/alt çalar ışıltısı</span>
                     </div>
                   </div>
                   <button type="button" role="switch" aria-checked="true" aria-label="Dinamik Ortam Rengi" id="btn-dynamic-bg-toggle" class="kurfa-ios-switch is-on" onclick="toggleDynamicBackground()">
                     <span class="kurfa-ios-switch-thumb"></span>
                   </button>
                 </div>
+
+                <!-- 3-Mode Preset Pills (Kapalı / Ekonomik / Canlı) -->
+                <div class="kurfa-ambient-modes" id="settings-ambient-modes" role="radiogroup" aria-label="Ortam Işığı Modu">
+                  <button type="button" data-ambient-mode="off" onclick="setAmbientLightMode('off')" class="kurfa-ambient-mode-btn" data-i18n="settings.amb_off">Kapalı (%0)</button>
+                  <button type="button" data-ambient-mode="eco" onclick="setAmbientLightMode('eco')" class="kurfa-ambient-mode-btn is-active" data-i18n="settings.amb_eco">Ekonomik (Düşük GPU)</button>
+                  <button type="button" data-ambient-mode="vivid" onclick="setAmbientLightMode('vivid')" class="kurfa-ambient-mode-btn" data-i18n="settings.amb_vivid">Canlı (Müzikle)</button>
+                </div>
+
+                <!-- Intensity Slider (0% - 100%) -->
+                <div class="flex items-center gap-3 pt-1">
+                  <span class="text-[11px] font-semibold text-on-surface-variant whitespace-nowrap" data-i18n="settings.amb_intensity">Işık Yoğunluğu</span>
+                  <input type="range" id="settings-ambient-intensity-slider" min="0" max="100" step="5" value="60" oninput="setAmbientLightIntensity(this.value)" class="kurfa-ambient-slider flex-1" aria-label="Işık Yoğunluğu">
+                  <span id="settings-ambient-intensity-val" class="px-2 py-0.5 rounded-full bg-primary/12 text-[11px] font-bold text-primary tabular-nums min-w-[42px] text-center">%60</span>
+                </div>
+
+                <!-- High GPU / Power Warning Banner (Visible in Vivid mode) -->
+                <div id="settings-ambient-gpu-warn" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-400 text-[11px] font-semibold leading-snug">
+                  <span class="material-symbols-outlined text-[16px] flex-shrink-0" aria-hidden="true">bolt</span>
+                  <span data-i18n="settings.amb_gpu_warn">Yüksek GPU / Güç kullanımı: Canlı mod ekran kartını daha fazla kullanır. Oyunlarda veya pil tasarrufunda Ekonomik ya da Kapalı önerilir.</span>
+                </div>
               </div>
 
               <!-- Accent Color Palette Bento Tile -->
-              <div class="kurfa-settings-card kurfa-bento-card">
+              <div class="kurfa-settings-card kurfa-bento-card kurfa-bento-span-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex flex-col min-w-0">
                     <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.accent_title">Vurgu Rengi</span>
@@ -3583,6 +3603,6 @@
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=0dfb25fb"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=590c0ca8"></script>
 </body>
 </html>

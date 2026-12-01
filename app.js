@@ -557,6 +557,11 @@ const KURFA_I18N = {
     'sleep.end_of_track': 'Şarkı Bitince Durdur',
     'sleep.end_track_short': 'Sonu',
     'sleep.off': 'Kapat',
+    'settings.amb_off': 'Kapalı (%0)',
+    'settings.amb_eco': 'Ekonomik (Düşük GPU)',
+    'settings.amb_vivid': 'Canlı (Müzikle)',
+    'settings.amb_intensity': 'Işık Yoğunluğu',
+    'settings.amb_gpu_warn': 'Yüksek GPU / Güç kullanımı: Canlı mod ekran kartını daha fazla kullanır. Oyunlarda veya pil tasarrufunda Ekonomik ya da Kapalı önerilir.',
     'settings.win_title': 'Windows (.exe)',
     'settings.apk_title': 'Android (.apk)',
     'settings.win_desc': 'Reklamsız, offline indirme, sistem tepsisi ve 10-bant DSP ses motoru.',
@@ -1225,6 +1230,11 @@ const KURFA_I18N = {
     'sleep.end_of_track': 'Stop After Track',
     'sleep.end_track_short': 'Track End',
     'sleep.off': 'Off',
+    'settings.amb_off': 'Off (0%)',
+    'settings.amb_eco': 'Eco (Low GPU)',
+    'settings.amb_vivid': 'Vivid (Reactive)',
+    'settings.amb_intensity': 'Light Intensity',
+    'settings.amb_gpu_warn': 'High GPU / Power usage: Vivid mode uses more GPU. Eco or Off is recommended during gaming or battery saving.',
     'settings.win_title': 'Windows (.exe)',
     'settings.apk_title': 'Android (.apk)',
     'settings.win_desc': 'Ad-free playback, offline downloads, system tray and 10-band DSP audio.',
@@ -16894,12 +16904,15 @@ const FxReactiveStudio = {
   syncPlaybackState(playing) {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const onLyricsTab = state.currentTab === 'calma-listeleri';
-    // On phones outside Sözler & EQ, skip continuous rAF loop & root style mutations for 60fps scrolling
-    if (playing && isMobile && !onLyricsTab) {
+    const ambMode = typeof getAmbientLightMode === 'function' ? getAmbientLightMode() : 'eco';
+    const needsRaf = (ambMode === 'vivid' && !isMobile) || onLyricsTab;
+    // Skip continuous rAF loop in Off/Eco modes (saves GPU/CPU for games & battery)
+    if (playing && !needsRaf) {
       if (this._rafId) {
         cancelAnimationFrame(this._rafId);
         this._rafId = null;
       }
+      if (ambMode !== 'vivid') this.drawIdleShape();
       return;
     }
     if (playing && !this._rafId && (typeof document === 'undefined' || !document.hidden)) {
@@ -17633,6 +17646,7 @@ const LiquidBackground = {
     const btn = document.getElementById('btn-dynamic-bg-toggle');
     syncIosSwitchBtn(btn, enabled);
     syncSongThemeAccent(enabled ? this.lastRgb : null);
+    if (typeof syncAmbientControlsUI === 'function') syncAmbientControlsUI();
   },
 
   updateForTrack(track, thumbUrl) {
@@ -17705,14 +17719,106 @@ const LiquidBackground = {
 };
 window.LiquidBackground = LiquidBackground;
 
-function toggleDynamicBackground() {
-  state.proSettings.dynamicBg = !state.proSettings.dynamicBg;
-  safeSetStorage('kurfa_dynamic_bg', String(state.proSettings.dynamicBg));
+function getAmbientLightMode() {
+  if (state.proSettings && state.proSettings.dynamicBg === false) return 'off';
+  try {
+    const saved = localStorage.getItem('kurfa_ambient_mode');
+    if (saved === 'off' || saved === 'eco' || saved === 'vivid') return saved;
+  } catch (_) {}
+  return 'eco';
+}
+
+function getAmbientLightIntensity() {
+  try {
+    const raw = localStorage.getItem('kurfa_ambient_intensity');
+    if (raw !== null) {
+      const n = Math.max(0, Math.min(100, parseInt(raw, 10)));
+      if (!Number.isNaN(n)) return n;
+    }
+  } catch (_) {}
+  return 60;
+}
+
+function applyAmbientLightIntensityToDom(pct) {
+  const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+  const mode = getAmbientLightMode();
+  const eff = (mode === 'off' || safePct === 0) ? 0 : (safePct / 100);
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.style.setProperty('--kurfa-cove-intensity', eff.toFixed(2));
+  }
+}
+
+function syncAmbientControlsUI() {
+  const mode = getAmbientLightMode();
+  const pct = getAmbientLightIntensity();
+  applyAmbientLightIntensityToDom(pct);
+
+  document.querySelectorAll('#settings-ambient-modes [data-ambient-mode]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-ambient-mode') === mode);
+  });
+
+  const slider = document.getElementById('settings-ambient-intensity-slider');
+  const valEl = document.getElementById('settings-ambient-intensity-val');
+  if (slider) {
+    slider.value = String(mode === 'off' ? 0 : pct);
+    slider.disabled = mode === 'off';
+    slider.style.opacity = mode === 'off' ? '0.45' : '1';
+  }
+  if (valEl) {
+    valEl.textContent = `%${mode === 'off' ? 0 : pct}`;
+  }
+
+  const warnEl = document.getElementById('settings-ambient-gpu-warn');
+  if (warnEl) {
+    const showWarn = mode === 'vivid';
+    warnEl.classList.toggle('hidden', !showWarn);
+    warnEl.classList.toggle('flex', showWarn);
+  }
+}
+window.syncAmbientControlsUI = syncAmbientControlsUI;
+
+function setAmbientLightMode(mode) {
+  const clean = (mode === 'off' || mode === 'eco' || mode === 'vivid') ? mode : 'eco';
+  safeSetStorage('kurfa_ambient_mode', clean);
+  const enabled = clean !== 'off';
+  state.proSettings.dynamicBg = enabled;
+  safeSetStorage('kurfa_dynamic_bg', String(enabled));
+  if (enabled && getAmbientLightIntensity() === 0) {
+    safeSetStorage('kurfa_ambient_intensity', '60');
+  }
   LiquidBackground.syncToggleState();
-  if (state.proSettings.dynamicBg && state.currentTrack) {
+  if (enabled && state.currentTrack) {
     LiquidBackground.updateForTrack(state.currentTrack);
   }
-  showToast(state.proSettings.dynamicBg ? t('toast.dynbg_on') : t('toast.dynbg_off'));
+  if (typeof FxReactiveStudio !== 'undefined') {
+    FxReactiveStudio.syncPlaybackState(Boolean(state.isPlaying && !state.userPaused));
+  }
+  syncAmbientControlsUI();
+}
+window.setAmbientLightMode = setAmbientLightMode;
+
+function setAmbientLightIntensity(val) {
+  const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  safeSetStorage('kurfa_ambient_intensity', String(pct));
+  if (pct === 0 && getAmbientLightMode() !== 'off') {
+    safeSetStorage('kurfa_ambient_mode', 'off');
+    state.proSettings.dynamicBg = false;
+    safeSetStorage('kurfa_dynamic_bg', 'false');
+    LiquidBackground.syncToggleState();
+  } else if (pct > 0 && getAmbientLightMode() === 'off') {
+    safeSetStorage('kurfa_ambient_mode', 'eco');
+    state.proSettings.dynamicBg = true;
+    safeSetStorage('kurfa_dynamic_bg', 'true');
+    LiquidBackground.syncToggleState();
+  }
+  syncAmbientControlsUI();
+}
+window.setAmbientLightIntensity = setAmbientLightIntensity;
+
+function toggleDynamicBackground() {
+  const nextEnabled = !(state.proSettings && state.proSettings.dynamicBg !== false);
+  setAmbientLightMode(nextEnabled ? 'eco' : 'off');
+  showToast(nextEnabled ? t('toast.dynbg_on') : t('toast.dynbg_off'));
 }
 window.toggleDynamicBackground = toggleDynamicBackground;
 
