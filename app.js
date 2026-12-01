@@ -16804,8 +16804,12 @@ const FxReactiveStudio = {
     this._lastTickMs = 0;
     this._velSmooth = 0.4;
     if (typeof document !== 'undefined') {
-      if (document.documentElement) {
-        const st = document.documentElement.style;
+      const targets = [
+        document.getElementById('desktop-sidebar'),
+        document.getElementById('desktop-player-bar')
+      ].filter(Boolean);
+      targets.forEach((el) => {
+        const st = el.style;
         st.setProperty('--kurfa-beat', '0');
         st.setProperty('--kurfa-bass', '0');
         st.setProperty('--kurfa-mid', '0');
@@ -16822,10 +16826,9 @@ const FxReactiveStudio = {
         st.setProperty('--kurfa-x1', '0%');
         st.setProperty('--kurfa-x2', '0%');
         st.setProperty('--kurfa-d3y', '0%');
-        st.setProperty('--kurfa-hue-shift', '0deg');
         st.setProperty('--kurfa-rim-y', '35%');
         st.setProperty('--kurfa-rim-x', '50%');
-      }
+      });
       if (document.body) {
         document.body.classList.remove('kurfa-drop-active', 'kurfa-audio-silent');
       }
@@ -16903,14 +16906,20 @@ const FxReactiveStudio = {
               bar.style.setProperty('--bar', Math.max(0.14, Math.min(1.0, h)).toFixed(3));
             });
           }
-          // Desktop Cove-LED variable intelligence (~14fps throttled; never run full-document :root mutations on mobile)
-          if (!curMobile && typeof document !== 'undefined' && document.documentElement && (!this._lastCoveCssMs || (now - this._lastCoveCssMs) >= 68)) {
+          // Desktop Cove-LED variable intelligence (~10fps throttled, scoped strictly to sidebar + player bar to avoid full-DOM style recalcs)
+          if (!curMobile && typeof document !== 'undefined' && (!this._lastCoveCssMs || (now - this._lastCoveCssMs) >= 95)) {
             this._lastCoveCssMs = now;
-            const st = document.documentElement.style;
-            const dtSec = Math.min(0.12, Math.max(0.016, (now - (this._lastTickMs || now)) / 1000));
+            const coveTargets = [
+              document.getElementById('desktop-sidebar'),
+              document.getElementById('desktop-player-bar')
+            ].filter(Boolean);
+            const setCoveVar = (k, v) => {
+              for (let ti = 0; ti < coveTargets.length; ti++) coveTargets[ti].style.setProperty(k, v);
+            };
+            const dtSec = Math.min(0.14, Math.max(0.016, (now - (this._lastTickMs || now)) / 1000));
             this._lastTickMs = now;
             const dynamicOn = !state.proSettings || state.proSettings.dynamicBg !== false;
-            if (dynamicOn) {
+            if (dynamicOn && coveTargets.length > 0) {
               const rawVol = state.isMuted ? 0 : Math.max(0, Math.min(1, Number(state.volume ?? 0.8)));
               const volCurve = rawVol > 0 ? Math.pow(rawVol, 0.65) : 0;
               const speedMul = Math.max(0.5, Math.min(2.0, Number(state.proSettings?.playbackSpeed) || 1.0));
@@ -17042,26 +17051,25 @@ const FxReactiveStudio = {
               const rimY = 50 + Math.sin(this._flow1 * 0.9) * 34;
               const rimX = 50 + Math.cos(this._flow2 * 0.8) * 38;
 
-              st.setProperty('--kurfa-bass', this._bassSmooth.toFixed(3));
-              st.setProperty('--kurfa-mid', this._midSmooth.toFixed(3));
-              st.setProperty('--kurfa-high', this._highSmooth.toFixed(3));
-              st.setProperty('--kurfa-beat', this._beatSmooth.toFixed(3));
-              st.setProperty('--kurfa-vocal', this._vocalSmooth.toFixed(3));
-              st.setProperty('--kurfa-loudness', this._loudnessSmooth.toFixed(3));
-              st.setProperty('--kurfa-tension', this._tensionSmooth.toFixed(3));
-              st.setProperty('--kurfa-surge', this._surgeSmooth.toFixed(3));
-              st.setProperty('--kurfa-bright', this._brightSmooth.toFixed(3));
-              st.setProperty('--kurfa-vel', this._velSmooth.toFixed(3));
-              st.setProperty('--kurfa-tempo-s', `${tempoSec.toFixed(2)}s`);
-              st.setProperty('--kurfa-y1', `${y1.toFixed(2)}%`);
-              st.setProperty('--kurfa-y2', `${y2.toFixed(2)}%`);
-              st.setProperty('--kurfa-x1', `${x1.toFixed(2)}%`);
-              st.setProperty('--kurfa-x2', `${x2.toFixed(2)}%`);
-              st.setProperty('--kurfa-x3', `${x3.toFixed(2)}%`);
-              st.setProperty('--kurfa-d3y', `${d3y.toFixed(2)}%`);
-              st.setProperty('--kurfa-hue-shift', `${hueShift.toFixed(1)}deg`);
-              st.setProperty('--kurfa-rim-y', `${rimY.toFixed(1)}%`);
-              st.setProperty('--kurfa-rim-x', `${rimX.toFixed(1)}%`);
+              setCoveVar('--kurfa-bass', this._bassSmooth.toFixed(3));
+              setCoveVar('--kurfa-mid', this._midSmooth.toFixed(3));
+              setCoveVar('--kurfa-high', this._highSmooth.toFixed(3));
+              setCoveVar('--kurfa-beat', this._beatSmooth.toFixed(3));
+              setCoveVar('--kurfa-vocal', this._vocalSmooth.toFixed(3));
+              setCoveVar('--kurfa-loudness', this._loudnessSmooth.toFixed(3));
+              setCoveVar('--kurfa-tension', this._tensionSmooth.toFixed(3));
+              setCoveVar('--kurfa-surge', this._surgeSmooth.toFixed(3));
+              setCoveVar('--kurfa-bright', this._brightSmooth.toFixed(3));
+              setCoveVar('--kurfa-vel', this._velSmooth.toFixed(3));
+              setCoveVar('--kurfa-tempo-s', `${tempoSec.toFixed(2)}s`);
+              setCoveVar('--kurfa-y1', `${y1.toFixed(2)}%`);
+              setCoveVar('--kurfa-y2', `${y2.toFixed(2)}%`);
+              setCoveVar('--kurfa-x1', `${x1.toFixed(2)}%`);
+              setCoveVar('--kurfa-x2', `${x2.toFixed(2)}%`);
+              setCoveVar('--kurfa-x3', `${x3.toFixed(2)}%`);
+              setCoveVar('--kurfa-d3y', `${d3y.toFixed(2)}%`);
+              setCoveVar('--kurfa-rim-y', `${rimY.toFixed(1)}%`);
+              setCoveVar('--kurfa-rim-x', `${rimX.toFixed(1)}%`);
               if (document.body) {
                 document.body.classList.toggle('kurfa-drop-active', !isSilent && this._surgeSmooth > 0.42);
               }
@@ -17077,17 +17085,17 @@ const FxReactiveStudio = {
               this._vocalSmooth = 0;
               this._tensionSmooth = 0;
               this._silenceMs = 0;
-              st.setProperty('--kurfa-beat', '0');
-              st.setProperty('--kurfa-bass', '0');
-              st.setProperty('--kurfa-mid', '0');
-              st.setProperty('--kurfa-high', '0');
-              st.setProperty('--kurfa-loudness', '0');
-              st.setProperty('--kurfa-vocal', '0');
-              st.setProperty('--kurfa-tension', '0');
-              st.setProperty('--kurfa-surge', '0');
-              st.setProperty('--kurfa-bright', '0.35');
-              st.setProperty('--kurfa-vel', '0');
-              st.setProperty('--kurfa-tempo-s', '6.2s');
+              setCoveVar('--kurfa-beat', '0');
+              setCoveVar('--kurfa-bass', '0');
+              setCoveVar('--kurfa-mid', '0');
+              setCoveVar('--kurfa-high', '0');
+              setCoveVar('--kurfa-loudness', '0');
+              setCoveVar('--kurfa-vocal', '0');
+              setCoveVar('--kurfa-tension', '0');
+              setCoveVar('--kurfa-surge', '0');
+              setCoveVar('--kurfa-bright', '0.35');
+              setCoveVar('--kurfa-vel', '0');
+              setCoveVar('--kurfa-tempo-s', '6.2s');
               if (document.body) document.body.classList.remove('kurfa-drop-active', 'kurfa-audio-silent');
             }
           }
@@ -23193,6 +23201,12 @@ function initApp() {
   }
   let _lastAndroidAutoScanAt = 0;
   document.addEventListener('visibilitychange', () => {
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('kurfa-window-hidden', Boolean(document.hidden));
+    }
+    if (typeof FxReactiveStudio !== 'undefined' && typeof FxReactiveStudio.syncPlaybackState === 'function') {
+      FxReactiveStudio.syncPlaybackState(!document.hidden && state.isPlaying && !state.userPaused);
+    }
     if (typeof LyricsClock !== 'undefined') LyricsClock.syncState();
     if (!document.hidden && typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine() && typeof scanLocalDeviceAudio === 'function') {
       const nowMs = Date.now();
