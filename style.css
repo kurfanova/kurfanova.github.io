@@ -1628,11 +1628,30 @@ body.dark-mode footer {
 
 body.dark-mode footer.fixed,
 body.dark-mode #desktop-player-bar {
-  background-color: rgba(16, 22, 36, 0.92) !important;
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  background-color: rgba(16, 22, 36, 0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-top: 1px solid rgba(255, 255, 255, 0.045) !important;
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.34) !important;
+}
+
+/* Prevent closed opacity-0 modals from holding 1600x900 GPU backdrop-filter layers */
+.fixed.inset-0.opacity-0.pointer-events-none,
+.fixed.inset-0.opacity-0.pointer-events-none * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.fixed.inset-0.opacity-0.pointer-events-none {
+  visibility: hidden !important;
+}
+
+/* Remove backdrop-filter from 30+ small trend/album thumbnail badges */
+#trendler-cards-grid .backdrop-blur-md,
+#kesfet-new-albums-grid .backdrop-blur-md,
+#kesfet-recommend-grid .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(15, 23, 42, 0.78) !important;
 }
 
 body.dark-mode #mobile-bottom-nav,

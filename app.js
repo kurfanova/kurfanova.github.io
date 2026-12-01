@@ -5941,6 +5941,9 @@ function onPlayerReady(event) {
   state.ytReady = true;
   state._ytInitializing = false;
   setPlayerVolume(state.volume);
+  if (!state.videoMode && event?.target && typeof event.target.setPlaybackQuality === 'function') {
+    try { event.target.setPlaybackQuality('small'); } catch (_) {}
+  }
   console.log("YouTube Player Engine Ready");
   if (state.pendingTrackToPlay && state.pendingTrackToPlay.id) {
     const track = state.pendingTrackToPlay;
@@ -6024,6 +6027,9 @@ window.checkAndHandleAdPlayback = checkAndHandleAdPlayback;
 
 function onPlayerStateChange(event) {
   if (event.data === YT.PlayerState.PLAYING) {
+    if (!state.videoMode && event?.target && typeof event.target.setPlaybackQuality === 'function') {
+      try { event.target.setPlaybackQuality('small'); } catch (_) {}
+    }
     clearTimeout(state._stallWatchdogTimer);
     clearTimeout(state._guardianResumeTimer);
     state._guardianAttempts = 0;
