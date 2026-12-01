@@ -4107,6 +4107,40 @@ const CURATED_TRACKS = new Proxy([], {
 // Lyrics cache in memory
 const lyricsMemoryCache = new Map();
 
+function setCappedMapEntry(map, key, val, maxSize = 20) {
+  if (!map || typeof map.set !== 'function') return;
+  if (map.has(key)) map.delete(key);
+  map.set(key, val);
+  while (map.size > maxSize) {
+    const oldest = map.keys().next().value;
+    if (oldest === undefined) break;
+    map.delete(oldest);
+  }
+}
+
+function trimKurfaRuntimeCaches(aggressive = false) {
+  try {
+    const maxLyr = aggressive ? 8 : 18;
+    while (lyricsMemoryCache.size > maxLyr) {
+      const k = lyricsMemoryCache.keys().next().value;
+      if (k === undefined) break;
+      lyricsMemoryCache.delete(k);
+    }
+    if (typeof FxReactiveStudio !== 'undefined' && FxReactiveStudio._paletteCache) {
+      const maxPal = aggressive ? 12 : 24;
+      while (FxReactiveStudio._paletteCache.size > maxPal) {
+        const k = FxReactiveStudio._paletteCache.keys().next().value;
+        if (k === undefined) break;
+        FxReactiveStudio._paletteCache.delete(k);
+      }
+      if (aggressive) FxReactiveStudio._freqBuf = null;
+    }
+    if (aggressive && typeof KurfaDSP !== 'undefined') {
+      KurfaDSP._rmsBuffer = null;
+    }
+  } catch (_) {}
+}
+
 // Dynamic proxy for fresh releases
 const FRESH_RELEASES = new Proxy([], {
   get(target, prop) {
@@ -9405,12 +9439,12 @@ async function updateLyricsDisplay() {
       lyricsLoadedTrackId = track.id || cacheKey;
       lyricsLoadedPlaybackToken = targetPlaybackToken;
       if (saved.synced && Array.isArray(saved.lines) && saved.lines.some(l => Number(l.time) > 0)) {
-        lyricsMemoryCache.set(cacheKey, saved);
+        setCappedMapEntry(lyricsMemoryCache, cacheKey, saved, 18);
         renderLyricsList(saved.lines, saved.source || 'Kurfa Lyrics v4', saved);
         syncLyricsWithTime(initialSyncTime(), true);
         return;
       } else if (saved.plain) {
-        lyricsMemoryCache.set(cacheKey, saved);
+        setCappedMapEntry(lyricsMemoryCache, cacheKey, saved, 18);
         renderPlainLyrics(saved.plain, saved.source || 'Kurfa Lyrics');
         return;
       }
@@ -9853,13 +9887,13 @@ function renderLyricsEmpty(track) {
 
   if (!track) {
     const idleHtml = `
-      <div class="py-8 px-4 flex flex-col items-center justify-center text-center gap-3 text-on-surface-variant">
-        <div class="w-12 h-12 rounded-2xl bg-surface-container-high/60 flex items-center justify-center text-on-surface-variant">
-          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">music_note</span>
+      <div class="kurfa-lyrics-empty-state">
+        <div class="kurfa-lyrics-empty-icon">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">music_note</span>
         </div>
-        <div>
-          <p class="text-sm font-bold text-on-surface">${escapeHtml(isEn ? 'No track playing' : '\u00c7alan \u015fark\u0131 bulunmuyor')}</p>
-          <p class="text-xs text-on-surface-variant mt-1 max-w-sm">${escapeHtml(isEn ? 'Start a song to see live synced lyrics here.' : 'Bir \u015fark\u0131 ba\u015flatt\u0131\u011f\u0131n\u0131zda s\u00f6zler ve senkronizasyon burada g\u00f6r\u00fcnecektir.')}</p>
+        <div class="flex flex-col gap-1">
+          <p class="text-sm font-extrabold text-on-surface">${escapeHtml(isEn ? 'No track playing' : '\u00c7alan \u015fark\u0131 bulunmuyor')}</p>
+          <p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(isEn ? 'Start a song to see live synced lyrics here.' : 'Bir \u015fark\u0131 ba\u015flatt\u0131\u011f\u0131n\u0131zda s\u00f6zler ve senkronizasyon burada g\u00f6r\u00fcnecektir.')}</p>
         </div>
       </div>
     `;
@@ -9870,18 +9904,20 @@ function renderLyricsEmpty(track) {
   }
 
   const queryStr = `${track.artist || ''} ${track.title || ''} lyrics`;
+  const trackLabel = [track.title, track.artist].filter(Boolean).join(' • ');
   const missingHtml = `
-    <div class="py-8 px-4 flex flex-col items-center justify-center text-center gap-3 text-on-surface-variant">
-      <div class="w-12 h-12 rounded-2xl bg-surface-container-high/60 flex items-center justify-center text-on-surface-variant">
-        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">lyrics</span>
+    <div class="kurfa-lyrics-empty-state">
+      <div class="kurfa-lyrics-empty-icon">
+        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">lyrics</span>
       </div>
-      <div>
-        <p class="text-sm font-bold text-on-surface">${escapeHtml(isEn ? 'No synced lyrics found' : 'Bu par\u00e7a i\u00e7in senkronize s\u00f6z bulunamad\u0131')}</p>
-        <p class="text-xs text-on-surface-variant mt-1 max-w-sm">${escapeHtml(isEn ? 'This may be a live clip or an unindexed version.' : 'YouTube video klibi, canl\u0131 performans veya hen\u00fcz e\u015fle\u015fmemi\u015f bir s\u00fcr\u00fcm olabilir.')}</p>
+      <div class="flex flex-col gap-1 min-w-0 w-full">
+        <p class="text-sm font-extrabold text-on-surface">${escapeHtml(isEn ? 'No synced lyrics found' : 'Bu par\u00e7a i\u00e7in s\u00f6z bulunamad\u0131')}</p>
+        ${trackLabel ? `<p class="text-[11px] font-semibold text-on-surface-variant/85 truncate px-2">${escapeHtml(trackLabel)}</p>` : ''}
+        <p class="text-xs text-on-surface-variant leading-relaxed mt-0.5">${escapeHtml(isEn ? 'This may be an instrumental, live clip, or unindexed track.' : 'Enstr\u00fcmental, canl\u0131 performans veya hen\u00fcz e\u015fle\u015fmemi\u015f bir s\u00fcr\u00fcm olabilir.')}</p>
       </div>
-      <a href="https://www.google.com/search?q=${encodeURIComponent(queryStr)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-primary transition-all">
+      <a href="https://www.google.com/search?q=${encodeURIComponent(queryStr)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/15 hover:bg-primary/25 border border-primary/30 text-xs font-bold text-primary transition-all active:scale-95">
         <span>${escapeHtml(isEn ? 'Search Lyrics on Google' : "Google'da \u015eark\u0131 S\u00f6zlerini Ara")}</span>
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
       </a>
     </div>
   `;
@@ -10182,7 +10218,8 @@ const LyricsClock = {
       }
       this.reset(getActiveMediaCurrentTime());
       const expectedToken = currentPlaybackToken;
-      const tick = () => {
+      let lastSyncPerf = 0;
+      const tick = (ts) => {
         if (
           expectedToken !== currentPlaybackToken ||
           lyricsLoadedPlaybackToken !== currentPlaybackToken ||
@@ -10196,8 +10233,13 @@ const LyricsClock = {
           this.rafId = null;
           return;
         }
-        const tSec = this.samplePosition();
-        syncLyricsWithTime(tSec, false);
+        const nowPerf = typeof ts === 'number' ? ts : performance.now();
+        const intervalMs = _lyricsWordElGroups.length > 0 ? 48 : 110;
+        if (nowPerf - lastSyncPerf >= intervalMs) {
+          lastSyncPerf = nowPerf;
+          const tSec = this.samplePosition();
+          syncLyricsWithTime(tSec, false);
+        }
         this.rafId = requestAnimationFrame(tick);
       };
       this.rafId = requestAnimationFrame(tick);
@@ -23206,6 +23248,9 @@ function initApp() {
     }
     if (typeof FxReactiveStudio !== 'undefined' && typeof FxReactiveStudio.syncPlaybackState === 'function') {
       FxReactiveStudio.syncPlaybackState(!document.hidden && state.isPlaying && !state.userPaused);
+    }
+    if (typeof trimKurfaRuntimeCaches === 'function') {
+      trimKurfaRuntimeCaches(Boolean(document.hidden));
     }
     if (typeof LyricsClock !== 'undefined') LyricsClock.syncState();
     if (!document.hidden && typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine() && typeof scanLocalDeviceAudio === 'function') {

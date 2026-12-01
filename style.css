@@ -1419,21 +1419,18 @@ body.dark-mode .kurfa-liquid-bg {
 .kurfa-liquid-bg::after {
   content: '';
   position: absolute;
-  inset: -35%;
+  inset: -10%;
   border-radius: 50%;
-  will-change: transform;
 }
 .kurfa-liquid-bg::before {
   background:
     radial-gradient(circle at 28% 28%, var(--mesh-c1) 0%, transparent 52%),
     radial-gradient(circle at 75% 68%, var(--mesh-c2) 0%, transparent 54%);
-  animation: kurfaMeshDriftA 22s ease-in-out infinite alternate;
 }
 .kurfa-liquid-bg::after {
   background:
     radial-gradient(circle at 68% 24%, var(--mesh-c3) 0%, transparent 50%),
     radial-gradient(circle at 30% 78%, var(--mesh-c1) 0%, transparent 50%);
-  animation: kurfaMeshDriftB 28s ease-in-out infinite alternate;
 }
 @keyframes kurfaMeshDriftA {
   0% { transform: translate3d(-4%, -3%, 0) scale(1); }
@@ -6391,8 +6388,6 @@ body.is-playing-live .kurfa-cove-base {
     transparent 74%
   );
   opacity: 0.55;
-  will-change: transform, opacity;
-  animation: kurfaCoveSweepY 9s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -6417,8 +6412,6 @@ body.is-playing-live .kurfa-cove-sweep {
     transparent 74%
   );
   opacity: 0.48;
-  will-change: transform, opacity;
-  animation: kurfaCoveCounterY 8.2s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -6443,8 +6436,6 @@ body.is-playing-live .kurfa-cove-sweep-2 {
     transparent 75%
   );
   opacity: 0.40;
-  will-change: transform, opacity;
-  animation: kurfaCoveDrift3 10.5s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -6469,8 +6460,6 @@ body.is-playing-live .kurfa-cove-chroma {
     transparent 74%
   );
   opacity: 0.34;
-  will-change: transform, opacity;
-  animation: kurfaCoveSweepY 11.2s ease-in-out reverse infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -6953,8 +6942,6 @@ body.is-playing-live .kurfa-bar-cove-base {
     transparent 74%
   );
   opacity: 0.54;
-  will-change: transform, opacity;
-  animation: kurfaCoveSweepX 11s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -6979,8 +6966,6 @@ body.is-playing-live .kurfa-bar-cove-sweep {
     transparent 74%
   );
   opacity: 0.46;
-  will-change: transform, opacity;
-  animation: kurfaCoveCounterX 9.5s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -7005,8 +6990,6 @@ body.is-playing-live .kurfa-bar-cove-sweep-2 {
     transparent 75%
   );
   opacity: 0.38;
-  will-change: transform, opacity;
-  animation: kurfaCoveSweepX 12.5s ease-in-out reverse infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -7031,8 +7014,6 @@ body.is-playing-live .kurfa-bar-cove-chroma {
     transparent 74%
   );
   opacity: 0.34;
-  will-change: transform, opacity;
-  animation: kurfaCoveSweepX 13.5s ease-in-out infinite;
   transition: opacity 0.22s ease, background 0.9s ease;
 }
 
@@ -8260,16 +8241,16 @@ body.dark-mode .kurfa-side-panel-header {
 }
 
 .kurfa-lyrics-drawer-head {
-  margin: 10px 10px 4px;
-  padding: 9px 12px;
-  border-radius: 14px;
-  border-bottom: none;
-  background: rgba(15, 23, 42, 0.045);
+  margin: 0;
+  padding: 13px 14px 11px;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(15, 23, 42, 0.025);
 }
 
 body.dark-mode .kurfa-lyrics-drawer-head {
-  background: rgba(255, 255, 255, 0.055);
-  border-bottom: none;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 .kurfa-side-chip-btn {
@@ -8465,16 +8446,55 @@ body.dark-mode .kurfa-queue-dock-cta {
   mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 84%, transparent 100%);
 }
 
+.kurfa-side-lyrics-scroll:has(.kurfa-lyrics-empty-state) {
+  padding: 16px 18px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .kurfa-side-lyrics-lines {
   display: flex;
   flex-direction: column;
   gap: 20px;
   text-align: center;
+  width: 100%;
+}
+
+.kurfa-lyrics-empty-state {
+  width: 100%;
+  max-width: 310px;
+  margin: auto;
+  padding: 24px 18px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+body.dark-mode .kurfa-lyrics-empty-state {
+  background: radial-gradient(circle at 50% 0%, rgba(var(--kurfa-track-rgb, 244, 63, 94), 0.10), transparent 65%), rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.kurfa-lyrics-empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--kurfa-track-rgb, 244, 63, 94), 0.14);
+  color: rgb(var(--kurfa-track-rgb, 244, 63, 94));
+  border: 1px solid rgba(var(--kurfa-track-rgb, 244, 63, 94), 0.25);
+  box-shadow: 0 8px 24px -8px rgba(var(--kurfa-track-rgb, 244, 63, 94), 0.45);
 }
 
 .kurfa-side-lyrics-lines .lyric-line,
 #deck-lyrics-lines .lyric-line {
-  will-change: transform, opacity;
   transform-origin: center center;
   transition:
     color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
