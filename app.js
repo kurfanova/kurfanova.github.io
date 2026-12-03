@@ -5178,6 +5178,72 @@ function dismissToast() {
 window.dismissToast = dismissToast;
 
 // =============================================================================
+// 4.1 OFFLINE NON-BLOCKING NOTICE (small dismissible banner only, never a modal)
+// =============================================================================
+let __kurfaOfflineBannerDismissed = false;
+let __kurfaOfflineBannerTimer = null;
+function kurfaIsOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+function showOfflineBanner(reason) {
+  if (__kurfaOfflineBannerDismissed) return;
+  try {
+    const el = document.getElementById('kurfa-offline-banner');
+    const txt = document.getElementById('kurfa-offline-text');
+    if (!el) return;
+    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    if (txt) txt.textContent = isEn ? 'Your library songs can play in offline mode.' : 'Kütüphanedeki şarkılarınız offline modda çalışabilir.';
+    el.hidden = false;
+    if (el.classList.contains('show')) return;
+    el.classList.add('show');
+    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
+    __kurfaOfflineBannerTimer = setTimeout(() => { __kurfaOfflineBannerDismissed = true; el.classList.remove('show'); el.hidden = true; }, 6000);
+  } catch (_) {}
+}
+window.showOfflineBanner = showOfflineBanner;
+function goToLibraryOffline() {
+  try { hideOfflineBanner(); } catch (_) {}
+  try {
+    if (typeof switchTab === 'function') switchTab('kutuphanem', false);
+    else {
+      const btn = document.querySelector('button[data-tab="kutuphanem"]');
+      if (btn) btn.click();
+    }
+    try { if (typeof switchKutuphaneSubTab === 'function') switchKutuphaneSubTab('cihaz'); } catch (_) {}
+  } catch (_) {}
+}
+window.goToLibraryOffline = goToLibraryOffline;
+function dismissOfflineBanner() {
+  __kurfaOfflineBannerDismissed = true;
+  try {
+    const el = document.getElementById('kurfa-offline-banner');
+    if (el) { el.classList.remove('show'); el.hidden = true; }
+    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
+  } catch (_) {}
+}
+window.dismissOfflineBanner = dismissOfflineBanner;
+function hideOfflineBanner() {
+  try {
+    const el = document.getElementById('kurfa-offline-banner');
+    if (el) { el.classList.remove('show'); el.hidden = true; }
+    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
+  } catch (_) {}
+}
+function initOfflineListeners() {
+  if (window.__kurfaOfflineListenersBound) return;
+  window.__kurfaOfflineListenersBound = true;
+  window.addEventListener('offline', () => { showOfflineBanner('offline'); });
+  window.addEventListener('online', () => {
+    __kurfaOfflineBannerDismissed = false;
+    hideOfflineBanner();
+    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
+    showToast(isEn ? 'Back online.' : 'Bağlantı geri geldi.', 'success', 2500);
+  });
+  if (kurfaIsOffline()) showOfflineBanner('startup');
+}
+window.initOfflineListeners = initOfflineListeners;
+
+// =============================================================================
 // 5. NAVIGATION & TAB SWITCHING (DESKTOP & MOBILE - 4 CONSOLIDATED TABS)
 // =============================================================================
 
@@ -5514,10 +5580,11 @@ function switchTab(tabId, shouldScroll = true, opts = {}) {
 
   // Re-render specific tab contents only when needed (Avoid unnecessary DOM destruction)
   if (tabId === 'kutuphanem') {
-    if (!DOM.favoritesListTable || DOM.favoritesListTable.children.length === 0) {
+    const offlineRender = typeof kurfaIsOffline === 'function' && kurfaIsOffline();
+    if (!DOM.favoritesListTable || DOM.favoritesListTable.children.length === 0 || offlineRender) {
       renderFavoritesTable();
     }
-    if (!DOM.downloadsListTable || DOM.downloadsListTable.children.length === 0) {
+    if (!DOM.downloadsListTable || DOM.downloadsListTable.children.length === 0 || offlineRender) {
       renderDownloadsTable();
     }
     if (state.currentKutuphaneSubTab === 'cihaz') {
@@ -14403,6 +14470,8 @@ async function fetchExploreData(force = false) {
       if (typeof renderPersonalizedKesfet === 'function') {
         renderPersonalizedKesfet({ refreshAsync: true });
       }
+    } else if (typeof showOfflineBanner === 'function') {
+      showOfflineBanner('fetch');
     }
   } catch (err) {
     console.warn("Dynamic explore fetch fallback:", err.message);
@@ -22276,7 +22345,7 @@ async function openDocumentPipPlayer() {
       const rgbVal = (typeof FxReactiveStudio !== 'undefined' && FxReactiveStudio._currentRgb) ? FxReactiveStudio._currentRgb : '244, 63, 94';
       const style = pip.document.createElement('style');
       style.textContent = `
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+        @import url('${new URL('./assets/fonts/fonts.css', window.location.href).href}');
         :root { --pip-rgb: ${rgbVal}; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -23573,6 +23642,7 @@ function initApp() {
   handleUrlParameters();
   renderQueueDrawerList();
   fetchExploreData();
+  if (typeof initOfflineListeners === 'function') initOfflineListeners();
   if (typeof hydrateFeaturedArtistsFromApi === 'function') {
     hydrateFeaturedArtistsFromApi();
   }
