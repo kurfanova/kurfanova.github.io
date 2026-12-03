@@ -3,14 +3,14 @@
 // CACHE_NAME embeds that semantic version plus content hashes so registration
 // and cache are always aligned after build_perf.mjs runs.
 const SW_VERSION = '4.5.1';
-const CACHE_NAME = 'kurfanova-shell-4.5.1-13d0448b_5127079f';
+const CACHE_NAME = 'kurfanova-shell-4.5.1-9233bb92_5127079f';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=13d0448b',
+  './style.min.css?v=9233bb92',
   './app.min.js?v=5127079f',
   './kurfamuzik_logo_96.webp',
   './manifest.json',
