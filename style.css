@@ -10501,3 +10501,5 @@ body.dark-mode #kurfa-offline-banner {
   #mobile-mini-player .kurfa-mini-arc-fill,
   #mobile-mini-player .kurfa-mini-arc-thumb { filter: none !important; }
 }
+/* No light line on mini player */
+#mobile-mini-player .kurfa-mini-arc-svg { opacity: 0 !important; }
