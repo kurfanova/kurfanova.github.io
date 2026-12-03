@@ -5197,7 +5197,7 @@ function showOfflineBanner(reason) {
     if (el.classList.contains('show')) return;
     el.classList.add('show');
     if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
-    __kurfaOfflineBannerTimer = setTimeout(() => { __kurfaOfflineBannerDismissed = true; el.classList.remove('show'); el.hidden = true; }, 6000);
+    __kurfaOfflineBannerTimer = setTimeout(() => { __kurfaOfflineBannerDismissed = true; el.classList.remove('show'); el.hidden = true; }, 4000);
   } catch (_) {}
 }
 window.showOfflineBanner = showOfflineBanner;
@@ -5574,6 +5574,8 @@ function switchTab(tabId, shouldScroll = true, opts = {}) {
       pane.style.contentVisibility = 'hidden';
     }
   });
+
+  try { if (typeof hideOfflineBanner === 'function') hideOfflineBanner(); } catch (_) {}
 
   // Keep floating mini-player visible across all mobile tabs (including Sözler & EQ)
   const mobileMiniPlayer = document.getElementById('mobile-mini-player');

@@ -10532,6 +10532,15 @@ body.dark-mode #kurfa-offline-banner {
   border-color: rgba(255,255,255,0.14);
 }
 
+/* Mobile mini player: back to simple flat design (no glow) */
+@media (max-width: 767px) {
+  #mobile-mini-player .kurfa-mini-reactive-wash,
+  #mobile-mini-player .kurfa-mini-art-bleed { display: none !important; }
+  #mobile-mini-player .kurfa-mini-arc-fill,
+  #mobile-mini-player .kurfa-mini-arc-thumb { filter: none !important; }
+  #mobile-mini-player { box-shadow: 0 4px 12px rgba(15,23,42,0.12) !important; }
+}
+
 /* Mobile: icon contrast, safe truncation, 44px touch targets, no dock overlap */
 @media (max-width: 767px) {
   #mobile-bottom-nav .mobile-nav-item {
