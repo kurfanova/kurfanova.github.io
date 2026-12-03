@@ -142,7 +142,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=35309edc">
+  <link rel="stylesheet" href="./style.min.css?v=551fda33">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -1954,62 +1954,44 @@
     </div>
   </footer>
 
-  <!-- MOBILE FLOATING MINI-PLAYER (Smaller Inset Dynamic-Island Capsule + Left-Bleed Cover + Song-Reactive Wash) -->
-  <div id="mobile-mini-player" class="md:hidden fixed bottom-[72px] left-6 right-6 h-12 bg-surface-container-lowest/95 rounded-full z-50 flex items-center justify-between pr-2 pl-3 select-none">
-    <div class="kurfa-mini-bg-clip" aria-hidden="true">
-      <!-- Left-Bleed Dissolving Cover Artwork -->
-      <div class="kurfa-mini-art-bleed">
+  <!-- MOBILE FLOATING MINI-PLAYER (sade duz kapsul, parlamasiz) -->
+  <div id="mobile-mini-player" class="md:hidden fixed bottom-[66px] left-3 right-3 h-14 bg-surface-container-lowest/95 rounded-2xl shadow-[0_4px_18px_-8px_rgba(15,23,42,0.25)] border border-surface-container z-50 flex items-center justify-between px-2.5 select-none">
+    <!-- Ince ust ilerleme cubugu (parlamasiz) -->
+    <div id="mobile-mini-seek-hit" class="kurfa-mini-seek-hit absolute top-0 left-3 right-3 h-4 flex items-center cursor-pointer z-20 touch-none">
+      <div id="mobile-mini-seek-track" class="relative w-full h-[3px] bg-surface-container-high rounded-full overflow-hidden">
+        <div id="player-mobile-seek-fill" class="h-full bg-primary rounded-full" style="width: 0%;"></div>
+      </div>
+      <div id="mobile-mini-seek-tooltip" class="kurfa-mini-seek-tooltip hidden pointer-events-none" aria-hidden="true">
+        <span class="kurfa-tip-cur">0:00</span><span class="kurfa-tip-sep">/</span><span class="kurfa-tip-dur">0:00</span>
+      </div>
+    </div>
+
+    <!-- Left: Thumb & Track Info -->
+    <div class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer mr-1.5" onclick="switchTab('calma-listeleri')">
+      <div class="w-10 h-10 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 relative">
         <img id="player-thumb-mobile" src="./kurfamuzik_logo_96.webp" alt="Kapak" width="40" height="40" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
       </div>
-      <!-- Subtle Song-Theme & Audio-Reactive Color Wash -->
-      <div class="kurfa-mini-reactive-wash"></div>
-    </div>
-
-    <!-- Curved Top-Edge Capsule Progress Arc (Trimmed upper-shoulder curve, flush to top rim) -->
-    <svg id="mobile-mini-arc-svg" class="kurfa-mini-arc-svg" viewBox="0 0 340 46" preserveAspectRatio="none" aria-hidden="true">
-      <path id="mobile-mini-arc-track" class="kurfa-mini-arc-track" d="M 7.98 6.32 A 22.45 22.45 0 0 1 23 0.55 L 317 0.55 A 22.45 22.45 0 0 1 332.02 6.32" pathLength="100" />
-      <path id="player-mobile-seek-fill" class="kurfa-mini-arc-fill" d="M 7.98 6.32 A 22.45 22.45 0 0 1 23 0.55 L 317 0.55 A 22.45 22.45 0 0 1 332.02 6.32" pathLength="100" style="stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;" />
-      <circle id="mobile-mini-arc-thumb" class="kurfa-mini-arc-thumb" cx="23" cy="0.55" r="4.2" />
-    </svg>
-    <!-- Top-Edge Touch Scrub Hit Zone -->
-    <div id="mobile-mini-seek-hit" class="kurfa-mini-seek-hit absolute top-0 left-0 right-0 h-5 cursor-pointer z-20 touch-none"></div>
-    <!-- YouTube-Style Attached Scrub Timestamp (Docked directly above scrub thumb) -->
-    <div id="mobile-mini-seek-tooltip" class="kurfa-mini-seek-tooltip hidden pointer-events-none" aria-hidden="true">
-      <span class="kurfa-tip-cur">0:00</span><span class="kurfa-tip-sep">/</span><span class="kurfa-tip-dur">0:00</span>
-    </div>
-
-    <!-- Left: Track Info floating cleanly over dissolved cover edge (Click switches to Sözler & EQ) -->
-    <div class="kurfa-mini-track-info relative z-10 flex flex-col min-w-0 flex-1 cursor-pointer pr-1.5" onclick="switchTab('calma-listeleri')">
-      <span id="player-title-mobile" class="text-[12.5px] font-extrabold tracking-tight text-on-surface truncate leading-tight">Kurfa Müzik</span>
-      <span id="player-artist-mobile" class="text-[10px] text-on-surface-variant truncate font-medium leading-tight mt-0.5" data-i18n="player.select_song">Bir parça seçin</span>
+      <div class="flex flex-col min-w-0">
+        <span id="player-title-mobile" class="text-xs font-bold text-on-surface truncate leading-tight">Kurfa Muzik</span>
+        <span id="player-artist-mobile" class="text-[10px] text-on-surface-variant truncate font-medium mt-0.5" data-i18n="player.select_song">Bir parca secin</span>
+      </div>
     </div>
 
     <!-- Right: Compact Controls -->
-    <div class="relative z-10 flex items-center gap-0.5 flex-shrink-0">
-      <button type="button" aria-label="Çalma Sırası" data-i18n-aria="player.queue" id="player-queue-btn-mobile" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleQueueDrawer()">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">queue_music</span>
+    <div class="flex items-center gap-0.5 flex-shrink-0">
+      <button type="button" aria-label="Calma Sirasi" data-i18n-aria="player.queue" id="player-queue-btn-mobile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleQueueDrawer()">
+        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">queue_music</span>
       </button>
-      <button type="button" aria-label="Favori" data-i18n-aria="player.fav_add" id="player-fav-btn-mobile" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleCurrentFavorite()">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">favorite_border</span>
+      <button type="button" aria-label="Favori" data-i18n-aria="player.fav_add" id="player-fav-btn-mobile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleCurrentFavorite()">
+        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">favorite_border</span>
       </button>
-      <button type="button" aria-label="Oynat/Durdur" data-i18n-aria="player.play_pause" id="btn-play-pause-mobile" class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all mx-0.5" onclick="togglePlay()">
-        <span id="player-play-icon-mobile" class="material-symbols-outlined text-[19px] filled" aria-hidden="true">play_arrow</span>
+      <button type="button" aria-label="Oynat/Durdur" data-i18n-aria="player.play_pause" id="btn-play-pause-mobile" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all mx-0.5" onclick="togglePlay()">
+        <span id="player-play-icon-mobile" class="material-symbols-outlined text-[21px] filled" aria-hidden="true">play_arrow</span>
       </button>
-      <button type="button" aria-label="Sonraki" data-i18n-aria="player.next_song" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="playNextTrack()">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">skip_next</span>
+      <button type="button" aria-label="Sonraki" data-i18n-aria="player.next_song" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="playNextTrack()">
+        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">skip_next</span>
       </button>
     </div>
-  </div>
-
-  <!-- Lightweight GPU-Composited Data-Link Bridge (Between Mini-Player & Bottom Dock) -->
-  <div id="mobile-dock-bridge" class="md:hidden fixed pointer-events-none flex items-center justify-center" aria-hidden="true">
-    <span class="kurfa-bridge-track">
-      <span class="kurfa-bridge-packet kurfa-packet-a"></span>
-      <span class="kurfa-bridge-packet kurfa-packet-b"></span>
-    </span>
-    <span class="kurfa-bridge-node kurfa-node-l"></span>
-    <span class="kurfa-bridge-node kurfa-node-c"></span>
-    <span class="kurfa-bridge-node kurfa-node-r"></span>
   </div>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR (Apple iOS Floating Capsule Dock — 5 Tabs) -->
