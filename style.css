@@ -10578,3 +10578,21 @@ body.dark-mode #kurfa-offline-banner {
     padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* === LEGACY (tekrar): eski tam genis alt bar + mini player (5a2e) === */
+#mobile-bottom-nav {
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  height: 64px !important; padding: 4px !important;
+  border-radius: 0 !important; border: none !important;
+  border-top: 1px solid var(--kurfa-pill-border, rgba(15,23,42,0.08)) !important;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.08) !important;
+  grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+  width: auto !important; max-width: none !important;
+}
+#mobile-bottom-nav .mobile-nav-item {
+  background: transparent !important; border-radius: 0 !important;
+  padding: 4px 2px !important; min-height: 0 !important;
+}
+#mobile-mini-player {
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+}

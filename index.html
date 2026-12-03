@@ -142,7 +142,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=551fda33">
+  <link rel="stylesheet" href="./style.min.css?v=13d0448b">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -1954,32 +1954,32 @@
     </div>
   </footer>
 
-  <!-- MOBILE FLOATING MINI-PLAYER (sade duz kapsul, parlamasiz) -->
-  <div id="mobile-mini-player" class="md:hidden fixed bottom-[66px] left-3 right-3 h-14 bg-surface-container-lowest/95 rounded-2xl shadow-[0_4px_18px_-8px_rgba(15,23,42,0.25)] border border-surface-container z-50 flex items-center justify-between px-2.5 select-none">
-    <!-- Ince ust ilerleme cubugu (parlamasiz) -->
-    <div id="mobile-mini-seek-hit" class="kurfa-mini-seek-hit absolute top-0 left-3 right-3 h-4 flex items-center cursor-pointer z-20 touch-none">
-      <div id="mobile-mini-seek-track" class="relative w-full h-[3px] bg-surface-container-high rounded-full overflow-hidden">
-        <div id="player-mobile-seek-fill" class="h-full bg-primary rounded-full" style="width: 0%;"></div>
+  <!-- MOBILE FLOATING MINI-PLAYER (Visible only on mobile screens) -->
+  <div id="mobile-mini-player" class="md:hidden fixed bottom-16 left-2 right-2 h-14 bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl shadow-[0_4px_25px_rgba(0,0,0,0.12)] border border-surface-container z-50 flex items-center justify-between px-2.5 select-none">
+    <!-- Interactive Touch-Scrub Progress Bar (5px curved track, expands to 9px on press/drag) -->
+    <div id="mobile-mini-seek-hit" class="absolute -top-2.5 left-3.5 right-3.5 h-6 flex items-center cursor-pointer z-20 touch-none">
+      <div id="mobile-mini-seek-track" class="relative w-full h-[5px] bg-surface-container-high rounded-full transition-all duration-150 overflow-visible">
+        <div id="player-mobile-seek-fill" class="h-full bg-primary rounded-full relative shadow-[0_0_8px_rgba(255,46,99,0.45)]" style="width: 0%;">
+          <span id="mobile-mini-seek-thumb" class="absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-primary ring-2 ring-white shadow-md scale-0 transition-transform duration-150"></span>
+        </div>
       </div>
-      <div id="mobile-mini-seek-tooltip" class="kurfa-mini-seek-tooltip hidden pointer-events-none" aria-hidden="true">
-        <span class="kurfa-tip-cur">0:00</span><span class="kurfa-tip-sep">/</span><span class="kurfa-tip-dur">0:00</span>
-      </div>
+      <div id="mobile-mini-seek-tooltip" class="hidden absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-inverse-surface text-inverse-on-surface text-[10px] font-mono font-bold shadow-md pointer-events-none whitespace-nowrap">0:00 / 0:00</div>
     </div>
 
-    <!-- Left: Thumb & Track Info -->
+    <!-- Left: Thumb & Track Info (Click switches directly to Sözler & EQ) -->
     <div class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer mr-1.5" onclick="switchTab('calma-listeleri')">
-      <div class="w-10 h-10 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 relative">
-        <img id="player-thumb-mobile" src="./kurfamuzik_logo_96.webp" alt="Kapak" width="40" height="40" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+      <div class="w-10 h-10 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 shadow-sm relative">
+        <img id="player-thumb-mobile" src="./kurfamuzik_logo.png" alt="Kapak" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
       </div>
       <div class="flex flex-col min-w-0">
-        <span id="player-title-mobile" class="text-xs font-bold text-on-surface truncate leading-tight">Kurfa Muzik</span>
-        <span id="player-artist-mobile" class="text-[10px] text-on-surface-variant truncate font-medium mt-0.5" data-i18n="player.select_song">Bir parca secin</span>
+        <span id="player-title-mobile" class="text-xs font-bold text-on-surface truncate">Kurfa Müzik</span>
+        <span id="player-artist-mobile" class="text-[10px] text-on-surface-variant truncate font-medium" data-i18n="player.select_song">Bir parça seçin</span>
       </div>
     </div>
 
-    <!-- Right: Compact Controls -->
+    <!-- Right: Mini Controls (Queue + Fav + Play + Next) -->
     <div class="flex items-center gap-0.5 flex-shrink-0">
-      <button type="button" aria-label="Calma Sirasi" data-i18n-aria="player.queue" id="player-queue-btn-mobile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleQueueDrawer()">
+      <button type="button" aria-label="Çalma Sırası" data-i18n-aria="player.queue" id="player-queue-btn-mobile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleQueueDrawer()">
         <span class="material-symbols-outlined text-[19px]" aria-hidden="true">queue_music</span>
       </button>
       <button type="button" aria-label="Favori" data-i18n-aria="player.fav_add" id="player-fav-btn-mobile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="toggleCurrentFavorite()">
@@ -1994,29 +1994,26 @@
     </div>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (Apple iOS Floating Capsule Dock — 5 Tabs) -->
-  <nav id="mobile-bottom-nav" class="kurfa-apple-dock md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 items-center">
-    <button type="button" aria-label="Keşfet" data-i18n-aria="nav.explore" class="mobile-nav-item active flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="kesfet" onclick="switchTab('kesfet')">
-      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">explore</span>
-      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.explore">Keşfet</span>
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Visible only on mobile screens) -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container z-40 grid grid-cols-4 items-center px-1 shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+    <button type="button" aria-label="Keşfet" data-i18n-aria="nav.explore" class="mobile-nav-item active flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 text-on-surface-variant transition-colors" data-tab="kesfet" onclick="switchTab('kesfet')">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+      <span class="text-[11px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.explore">Keşfet</span>
     </button>
-    <button type="button" aria-label="Kütüphane" data-i18n-aria="nav.library" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="kutuphanem" onclick="switchTab('kutuphanem')">
-      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">library_music</span>
-      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.library">Kütüphane</span>
+    <button type="button" aria-label="Kütüphane" data-i18n-aria="nav.library" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 text-on-surface-variant transition-colors" data-tab="kutuphanem" onclick="switchTab('kutuphanem')">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">library_music</span>
+      <span class="text-[11px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.library">Kütüphane</span>
     </button>
-    <button type="button" aria-label="Arama" data-i18n-aria="nav.search" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="arama" onclick="switchTab('arama')">
-      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">search</span>
-      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.search">Arama</span>
+    <button type="button" aria-label="Arama" data-i18n-aria="nav.search" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 text-on-surface-variant transition-colors" data-tab="arama" onclick="switchTab('arama')">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+      <span class="text-[11px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.search">Arama</span>
     </button>
-    <button type="button" aria-label="Sözler & EQ" data-i18n-aria="player.nav_lyrics_eq" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="calma-listeleri" onclick="switchTab('calma-listeleri')">
-      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">lyrics</span>
-      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="player.nav_lyrics_short">Sözler</span>
-    </button>
-    <button type="button" aria-label="Ayarlar" data-i18n-aria="settings.title" id="mobile-nav-settings-btn" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" onclick="openProfileModal('general')">
-      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">settings</span>
-      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="settings.title">Ayarlar</span>
+    <button type="button" aria-label="Sözler & EQ" data-i18n-aria="player.nav_lyrics_eq" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 text-on-surface-variant transition-colors" data-tab="calma-listeleri" onclick="switchTab('calma-listeleri')">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lyrics</span>
+      <span class="text-[11px] font-semibold mt-0.5 truncate max-w-full" data-i18n="player.nav_lyrics_eq">Sözler & EQ</span>
     </button>
   </nav>
+
 
   <!-- ===================================================================== -->
   <!-- 6. QUEUE SIDE PANEL / MOBILE SHEET & DESKTOP LYRICS SIDE PANEL        -->
