@@ -2020,6 +2020,22 @@
     </button>
     <button type="button" aria-label="Kütüphane" data-i18n-aria="nav.library" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="kutuphanem" onclick="switchTab('kutuphanem')">
       <span class="material-symbols-outlined text-[21px]" aria-hidden="true">library_music</span>
+      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.library">Kütüphane</span>
+    </button>
+    <button type="button" aria-label="Arama" data-i18n-aria="nav.search" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="arama" onclick="switchTab('arama')">
+      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">search</span>
+      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="nav.search">Arama</span>
+    </button>
+    <button type="button" aria-label="Sözler & EQ" data-i18n-aria="player.nav_lyrics_eq" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" data-tab="calma-listeleri" onclick="switchTab('calma-listeleri')">
+      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">lyrics</span>
+      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="player.nav_lyrics_short">Sözler</span>
+    </button>
+    <button type="button" aria-label="Ayarlar" data-i18n-aria="settings.title" id="mobile-nav-settings-btn" class="mobile-nav-item flex flex-col items-center justify-center min-w-0 w-full h-full py-1 px-0.5 transition-colors" onclick="openProfileModal('general')">
+      <span class="material-symbols-outlined text-[21px]" aria-hidden="true">settings</span>
+      <span class="text-[10px] font-semibold mt-0.5 truncate max-w-full" data-i18n="settings.title">Ayarlar</span>
+    </button>
+  </nav>
+
   <!-- 6. QUEUE SIDE PANEL / MOBILE SHEET & DESKTOP LYRICS SIDE PANEL        -->
   <!-- ===================================================================== -->
   <div id="queue-drawer" class="kurfa-side-panel kurfa-queue-drawer fixed left-3 right-3 bottom-32 z-50 flex flex-col transform translate-y-8 opacity-0 pointer-events-none transition-all duration-300">
