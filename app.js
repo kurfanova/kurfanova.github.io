@@ -5239,7 +5239,10 @@ function initOfflineListeners() {
     const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
     showToast(isEn ? 'Back online.' : 'Bağlantı geri geldi.', 'success', 2500);
   });
-  if (kurfaIsOffline()) showOfflineBanner('startup');
+  if (kurfaIsOffline()) {
+    showOfflineBanner('startup');
+    try { if (typeof switchTab === 'function') switchTab('kutuphanem', false); } catch (_) {}
+  }
 }
 window.initOfflineListeners = initOfflineListeners;
 
