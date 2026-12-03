@@ -142,7 +142,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=334104bc">
+  <link rel="stylesheet" href="./style.min.css?v=35309edc">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -3500,10 +3500,13 @@
     </div>
   </div>
 
-  <!-- Offline notice: small dismissible banner only (never a blocking modal) -->
+  <!-- Offline notice: centered glass banner (non-blocking) -->
   <div id="kurfa-offline-banner" role="status" aria-live="polite" hidden>
-    <span class="material-symbols-outlined kurfa-offline-icon" aria-hidden="true">wifi_off</span>
-    <span id="kurfa-offline-text" class="kurfa-offline-text">Kütüphanedeki şarkılarınız offline modda çalışabilir.</span>
+    <span class="kurfa-offline-icon-wrap"><span class="material-symbols-outlined kurfa-offline-icon" aria-hidden="true">error</span></span>
+    <span class="kurfa-offline-body">
+      <span class="kurfa-offline-title">Çevrimdışısın</span>
+      <span id="kurfa-offline-text" class="kurfa-offline-text">Kütüphanedeki şarkılarınız offline modda çalışabilir.</span>
+    </span>
     <button type="button" id="kurfa-offline-continue" onclick="goToLibraryOffline()">Devam Et</button>
     <button type="button" id="kurfa-offline-close" onclick="dismissOfflineBanner()" aria-label="Bildirimi kapat" title="Kapat">
       <span class="material-symbols-outlined" aria-hidden="true">close</span>

@@ -10454,147 +10454,50 @@ body.dark-mode .kurfa-stats-track:hover { background: rgba(255,255,255,0.05); }
 .kurfa-stats-rank-2 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
 .kurfa-stats-rank-3 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
 
-/* Offline notice: slim dismissible banner (never blocks content, no backdrop) */
+/* Offline notice: centered glass banner (non-blocking) */
 #kurfa-offline-banner {
-  position: fixed;
-  top: calc(4rem + env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%) translateY(-6px);
-  z-index: 1095;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(92vw, 520px);
-  width: max-content;
-  padding: 7px 8px 7px 12px;
-  border-radius: 9999px;
-  background: rgba(255,255,255,0.96);
-  color: #0f172a;
-  border: 1px solid rgba(15,23,42,0.10);
-  box-shadow: 0 10px 26px rgba(15,23,42,0.16);
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(.96);
+  z-index: 1095; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+  width: min(86vw, 340px); padding: 24px 20px 18px; border-radius: 24px;
+  background: rgba(255,255,255,0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  color: #0f172a; border: 1px solid rgba(255,255,255,0.55); box-shadow: 0 24px 60px rgba(15,23,42,0.28);
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
 }
 #kurfa-offline-banner[hidden] { display: none !important; }
-#kurfa-offline-banner.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-  pointer-events: auto;
+#kurfa-offline-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+#kurfa-offline-banner .kurfa-offline-icon-wrap {
+  width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #ff2056, #8b5cf6); color: #fff; box-shadow: 0 10px 24px rgba(255,32,86,.35);
 }
-#kurfa-offline-banner .kurfa-offline-icon {
-  font-size: 17px;
-  color: #b45309;
-  flex-shrink: 0;
-}
-#kurfa-offline-banner .kurfa-offline-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+#kurfa-offline-banner .kurfa-offline-icon { font-size: 26px; }
+#kurfa-offline-banner .kurfa-offline-body { display: flex; flex-direction: column; gap: 4px; }
+#kurfa-offline-banner .kurfa-offline-title { font-size: 17px; font-weight: 800; }
+#kurfa-offline-banner .kurfa-offline-text { font-size: 13px; font-weight: 500; opacity: .78; line-height: 1.45; }
 #kurfa-offline-banner #kurfa-offline-continue {
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 9999px;
-  padding: 7px 14px;
-  min-height: 32px;
-  background: #ff2056;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .01em;
-  box-shadow: 0 6px 16px rgba(255,32,86,.32);
-  cursor: pointer;
+  margin-top: 6px; border: 0; border-radius: 9999px; padding: 12px 34px; min-height: 44px;
+  background: linear-gradient(135deg, #ff2056, #8b5cf6); color: #fff; font-size: 14px; font-weight: 800;
+  box-shadow: 0 10px 24px rgba(255,32,86,.35); cursor: pointer;
 }
-#kurfa-offline-banner #kurfa-offline-continue:hover { filter: brightness(1.05); }
+#kurfa-offline-banner #kurfa-offline-continue:hover { filter: brightness(1.06); }
 #kurfa-offline-banner #kurfa-offline-continue:active { transform: scale(.97); }
 #kurfa-offline-banner #kurfa-offline-close {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-  opacity: 0.6;
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; color: inherit; opacity: .55;
 }
 #kurfa-offline-banner #kurfa-offline-close:hover { opacity: 1; }
-#kurfa-offline-banner #kurfa-offline-close .material-symbols-outlined { font-size: 16px; }
+#kurfa-offline-banner #kurfa-offline-close .material-symbols-outlined { font-size: 18px; }
 body.dark-mode #kurfa-offline-banner {
-  background: rgba(21,29,46,0.96);
-  color: #f8fafc;
-  border-color: rgba(255,255,255,0.14);
+  background: rgba(20,26,42,0.72); color: #f8fafc; border-color: rgba(255,255,255,0.14);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55);
 }
 
-/* Mobile mini player: back to simple flat design (no glow) */
+/* Mobile mini player: no glow bars */
 @media (max-width: 767px) {
   #mobile-mini-player .kurfa-mini-reactive-wash,
-  #mobile-mini-player .kurfa-mini-art-bleed { display: none !important; }
+  #mobile-mini-player .kurfa-mini-art-bleed,
+  #mobile-mini-player .kurfa-mini-eq-bars { display: none !important; }
   #mobile-mini-player .kurfa-mini-arc-fill,
   #mobile-mini-player .kurfa-mini-arc-thumb { filter: none !important; }
-  #mobile-mini-player { box-shadow: 0 4px 12px rgba(15,23,42,0.12) !important; }
-}
-
-/* Mobile: icon contrast, safe truncation, 44px touch targets, no dock overlap */
-@media (max-width: 767px) {
-  #mobile-bottom-nav .mobile-nav-item {
-    touch-action: manipulation;
-  }
-  #mobile-bottom-nav .mobile-nav-item .material-symbols-outlined {
-    overflow: visible;
-    color: inherit;
-  }
-  .kurfa-mini-track-info { min-width: 0 !important; }
-  #player-title-mobile { color: #0f172a !important; }
-  #player-artist-mobile { color: rgba(15, 23, 42, 0.74) !important; }
-  body.dark-mode #player-title-mobile { color: #f8fafc !important; }
-  body.dark-mode #player-artist-mobile { color: rgba(226, 232, 240, 0.86) !important; }
-  .material-symbols-outlined { overflow: visible; }
-  .track-row > div { min-width: 0 !important; }
-  .track-row > div:first-child { min-width: 0 !important; }
-  .track-row .truncate, #search-results-list .truncate,
-  #favorites-list-table .truncate, #playlist-tracks-table .truncate,
-  .kurfa-suggest-title, .kurfa-suggest-sub {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .track-row > div:last-child button {
-    min-width: 44px !important;
-    min-height: 44px !important;
-    width: 44px !important;
-    height: 44px !important;
-  }
-  .kurfa-suggest-item { min-height: 48px !important; }
-  .kurfa-suggest-fill-btn {
-    min-width: 44px !important;
-    min-height: 44px !important;
-    width: 44px !important;
-    height: 44px !important;
-  }
-  .shelf-head-arrow-btn { width: 44px !important; height: 44px !important; }
-  #trendler-cards-grid.flex-wrap > .kurfa-trend-card .btn-trend-add-pl,
-  #trendler-cards-grid.flex-wrap > .kurfa-trend-card .btn-trend-fav {
-    min-width: 40px !important;
-    min-height: 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-  }
-  #topbar-profile-btn, .kurfa-sidebar-collapse-btn {
-    min-width: 44px !important;
-    min-height: 44px !important;
-  }
-  main { padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px)) !important; }
-  #mobile-dock-bridge { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
-  #active-download-pill { bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important; }
-  .kurfa-toast { bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px)); }
-  #kurfa-offline-banner { top: calc(4rem + env(safe-area-inset-top, 0px)); }
-  #queue-drawer { bottom: calc(var(--mobile-nav-height, 62px) + env(safe-area-inset-bottom, 0px) + 5.25rem) !important; }
 }
