@@ -1,13 +1,17 @@
 // Kurfanova PWA Service Worker
-const CACHE_NAME = 'kurfanova-shell-e06e1dd8_f7872f1b';
+// SW_VERSION must match KURFA_WEB_VERSION in app.js (registered as ./sw.js?v=4.5.1).
+// CACHE_NAME embeds that semantic version plus content hashes so registration
+// and cache are always aligned after build_perf.mjs runs.
+const SW_VERSION = '4.5.1';
+const CACHE_NAME = 'kurfanova-shell-4.5.1-ddf8af45_db419737';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=e06e1dd8',
-  './app.min.js?v=f7872f1b',
+  './style.min.css?v=ddf8af45',
+  './app.min.js?v=db419737',
   './kurfamuzik_logo_96.webp',
   './manifest.json'
 ];

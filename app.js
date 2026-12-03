@@ -4,7 +4,7 @@
  * Real Synced LRC Karaoke Lyrics Engine, Full Mobile First-Class Navigation & Player Deck
  */
 
-const KURFA_WEB_VERSION = '4.5.0';
+const KURFA_WEB_VERSION = '4.5.1';
 const KURFA_APP_VERSION = '1.3.0';
 
 // =============================================================================
@@ -473,13 +473,13 @@ const KURFA_I18N = {
     'adw.webapk': 'Tarayıcı Kısayolu (WebAPK)',
     'adw.android_detected': 'Android Algılandı',
 
-    'gauth.title': 'Google ile oturum açın',
-    'gauth.subtitle': "Kurfamüzik'e devam etmek için bir hesap seçin",
-    'gauth.add_title': 'Başka bir Google Hesabı ile Bağlan',
+    'gauth.title': 'Yerel profil ile devam edin',
+    'gauth.subtitle': 'Bu cihazda kayıtlı yerel profillerden birini seçin',
+    'gauth.add_title': 'Yeni yerel profil ekle',
     'gauth.name_placeholder': 'Adınız Soyadınız...',
-    'gauth.signin_btn': 'Bu Hesapla Giriş Yap',
-    'gauth.use_other': 'Başka bir Google hesabı kullan',
-    'gauth.privacy_note': 'Hesabınız ve çalma listeleriniz yerel tarayıcınızda ve bulut eşitleme alanınızda korunur.',
+    'gauth.signin_btn': 'Bu Profille Devam Et',
+    'gauth.use_other': 'Yeni yerel profil oluştur',
+    'gauth.privacy_note': 'Bu profiller yalnızca bu cihazda saklanır; Google sunucusuna giriş yapılmaz ve bulut eşitleme yoktur.',
 
     'pip.expand': 'Tam Ekrana Genişlet',
     'pip.close': 'Kapat',
@@ -683,7 +683,16 @@ const KURFA_I18N = {
     'stats.top_artists': 'En Çok Dinlenen İlk 5 Sanatçı',
     'stats.view_detailed': 'Detaylı Dinleme İstatistikleri',
     'stats.empty': 'Henüz yeterli dinleme verisi yok (30 sn+ dinlenen şarkılar kaydedilir).',
-    'stats.plays_unit': '{count} kez'
+    'stats.plays_unit': '{count} kez',
+    'stats.unique_artists': 'Farklı Sanatçı',
+    'stats.top_track_label': 'En İyi Şarkı',
+    'stats.top_genres': 'En Çok Dinlenen Türler',
+    'stats.genre_empty': 'Henüz tür bilgisi yok — tür etiketi taşıyan bir dinleme kaydedilmedi.',
+    'stats.wrapped_week': 'Bu Haftanın Özeti',
+    'stats.wrapped_month': 'Bu Ayın Özeti',
+    'stats.wrapped_all': '{year} Özeti',
+    'stats.share_btn': 'Paylaş',
+    'stats.share_text': '🎧 Kurfamüzik özetim ({period}): {time} dinledim, {plays} şarkı çaldım. Favori sanatçım {artist}, en çok {track} dinledim.'
   },
   en: {
     'nav.brand_sub': 'Desktop & Web',
@@ -1146,13 +1155,13 @@ const KURFA_I18N = {
     'adw.webapk': 'Browser Shortcut (WebAPK)',
     'adw.android_detected': 'Android Detected',
 
-    'gauth.title': 'Sign in with Google',
-    'gauth.subtitle': 'Choose an account to continue to Kurfamüzik',
-    'gauth.add_title': 'Connect another Google Account',
+    'gauth.title': 'Continue with a local profile',
+    'gauth.subtitle': 'Choose a local profile saved on this device',
+    'gauth.add_title': 'Add a new local profile',
     'gauth.name_placeholder': 'Full Name...',
-    'gauth.signin_btn': 'Sign In with This Account',
-    'gauth.use_other': 'Use another Google account',
-    'gauth.privacy_note': 'Your account and playlists are kept safe in local storage and cloud sync.',
+    'gauth.signin_btn': 'Continue with This Profile',
+    'gauth.use_other': 'Create a new local profile',
+    'gauth.privacy_note': 'Profiles are stored only on this device. No Google sign-in or cloud sync is performed.',
 
     'pip.expand': 'Expand to Full View',
     'pip.close': 'Close',
@@ -1356,7 +1365,16 @@ const KURFA_I18N = {
     'stats.top_artists': 'Top 5 Most Played Artists',
     'stats.view_detailed': 'View Detailed Listening Stats',
     'stats.empty': 'Not enough listening data yet (tracks played 30s+ are recorded).',
-    'stats.plays_unit': '{count} plays'
+    'stats.plays_unit': '{count} plays',
+    'stats.unique_artists': 'Unique Artists',
+    'stats.top_track_label': 'Top Track',
+    'stats.top_genres': 'Top Genres',
+    'stats.genre_empty': 'No genre data yet — no tagged listening has been recorded.',
+    'stats.wrapped_week': "This Week's Wrapped",
+    'stats.wrapped_month': "This Month's Wrapped",
+    'stats.wrapped_all': '{year} Wrapped',
+    'stats.share_btn': 'Share',
+    'stats.share_text': '🎧 My Kurfamüzik recap ({period}): {time} listened, {plays} tracks played. Top artist {artist}, most-played {track}.'
   }
 };
 
@@ -2135,7 +2153,7 @@ window.kurfaHandleInitialVisit = kurfaHandleInitialVisit;
 const TOUR_DONE_KEY = 'kurfa_tour_done_v1';
 
 function getKurfaTourScenes(isEn) {
-  const ver = typeof KURFA_WEB_VERSION !== 'undefined' ? KURFA_WEB_VERSION : '4.5.0';
+  const ver = typeof KURFA_WEB_VERSION !== 'undefined' ? KURFA_WEB_VERSION : '4.5.1';
   return {
     searchYt: `
       <div class="sc-yt-search">
@@ -14568,6 +14586,11 @@ function importLibraryBackup(event) {
   const inputEl = event?.target;
   const file = inputEl?.files?.[0];
   if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    if (inputEl) inputEl.value = '';
+    showToast("Yedek dosyasi çok büyük (en fazla 10 MB)");
+    return;
+  }
 
   const reader = new FileReader();
   reader.onerror = () => {
@@ -14619,9 +14642,8 @@ function importLibraryBackup(event) {
       if (data.listeningStats && typeof data.listeningStats === 'object' && !Array.isArray(data.listeningStats)) {
         if (typeof ListeningStats !== 'undefined' && typeof ListeningStats.importStore === 'function') {
           ListeningStats.importStore(data.listeningStats);
-        } else {
-          safeSetStorage('kurfa_listening_stats_v1', JSON.stringify(data.listeningStats));
         }
+        // No fallback: never persist unvalidated listeningStats JSON.
       }
       if (data.settings && typeof data.settings === 'object') {
         const s = data.settings;
@@ -18072,13 +18094,92 @@ const ListeningStats = {
   },
 
   importStore(raw) {
-    if (!raw || typeof raw !== 'object') return;
-    const clean = {
-      events: Array.isArray(raw.events) ? raw.events.slice(-1500) : [],
-      tracks: (raw.tracks && typeof raw.tracks === 'object') ? raw.tracks : {},
-      artists: (raw.artists && typeof raw.artists === 'object') ? raw.artists : {}
+    // Schema-validated import: untrusted JSON (from a backup file) must never be
+    // trusted verbatim. Each entry is type- and length-checked and URLs are
+    // normalized with safeUrl so a crafted backup cannot inject a saved-XSS
+    // payload via track titles/artists that are later rendered.
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+    const now = Date.now();
+    const cleanStr = (v, max, fallback) => {
+      if (typeof v !== 'string') return fallback;
+      const c = v.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
+      return c || fallback;
     };
-    this.saveStore(clean);
+    const cleanNum = (v, min, max, fallback) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    };
+    const cleanTs = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 946684800000 && n <= now + 86400000 ? Math.floor(n) : now;
+    };
+    const isUnsafeKey = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
+    const newEvents = [];
+    if (Array.isArray(raw.events)) {
+      for (const ev of raw.events.slice(-1500)) {
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) continue;
+        const tid = cleanStr(ev.tid, 64, '');
+        if (!tid) continue;
+        const title = cleanStr(ev.title, 200, 'Kurfamüzik');
+        const artist = cleanStr(ev.artist, 120, 'Sanatçı');
+        const artistKey = cleanStr(ev.artistKey, 120, artist.toLowerCase()).toLowerCase();
+        newEvents.push({
+          tid,
+          title,
+          artist,
+          thumb: safeUrl(ev.thumb, './kurfamuzik_logo.png'),
+          artistKey,
+          genre: cleanStr(ev.genre, 60, ''),
+          sec: Math.round(cleanNum(ev.sec, 0, 86400, 0)),
+          plays: Math.round(cleanNum(ev.plays, 0, 100000, 0)),
+          ts: cleanTs(ev.ts)
+        });
+      }
+    }
+    const newTracks = {};
+    if (raw.tracks && typeof raw.tracks === 'object' && !Array.isArray(raw.tracks)) {
+      let count = 0;
+      for (const key of Object.keys(raw.tracks)) {
+        if (count >= 2000) break;
+        if (isUnsafeKey(key)) continue;
+        const t = raw.tracks[key];
+        if (!t || typeof t !== 'object' || Array.isArray(t)) continue;
+        const tid = cleanStr(t.id || key, 64, '');
+        if (!tid) continue;
+        newTracks[tid] = {
+          id: tid,
+          title: cleanStr(t.title, 200, 'Kurfamüzik'),
+          artist: cleanStr(t.artist, 120, 'Sanatçı'),
+          thumb: safeUrl(t.thumb, './kurfamuzik_logo.png'),
+          plays: Math.round(cleanNum(t.plays, 0, 10000000, 0)),
+          seconds: Math.round(cleanNum(t.seconds, 0, 100000000, 0)),
+          lastAt: cleanTs(t.lastAt)
+        };
+        count++;
+      }
+    }
+    const newArtists = {};
+    if (raw.artists && typeof raw.artists === 'object' && !Array.isArray(raw.artists)) {
+      let count = 0;
+      for (const key of Object.keys(raw.artists)) {
+        if (count >= 2000) break;
+        if (isUnsafeKey(key)) continue;
+        const a = raw.artists[key];
+        if (!a || typeof a !== 'object' || Array.isArray(a)) continue;
+        const name = cleanStr(a.name, 120, '');
+        if (!name) continue;
+        const aKey = cleanStr(key, 120, name.toLowerCase()).toLowerCase() || name.toLowerCase();
+        newArtists[aKey] = {
+          name,
+          plays: Math.round(cleanNum(a.plays, 0, 10000000, 0)),
+          seconds: Math.round(cleanNum(a.seconds, 0, 100000000, 0)),
+          lastAt: cleanTs(a.lastAt)
+        };
+        count++;
+      }
+    }
+    this.saveStore({ events: newEvents, tracks: newTracks, artists: newArtists });
   },
 
   onTrackStart() {
@@ -18113,12 +18214,14 @@ const ListeningStats = {
     const title = formatCleanTrackTitle(track.title) || 'Kurfam\u00fczik';
     const artist = String(track.artist || (getAppLanguage() === 'en' ? 'Artist' : 'Sanat\u00e7\u0131')).trim();
     const artistKey = artist.toLowerCase();
-    return { tid, title, artist, artistKey, thumb: getTrackThumbnail(track) };
+    // Genre is optional metadata: only real values are stored, never guessed.
+    const genre = String(track.genre || track.category || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 60);
+    return { tid, title, artist, artistKey, genre, thumb: getTrackThumbnail(track) };
   },
 
   recordTrackPlay(track, initialSec) {
     const store = this.getStore();
-    const { tid, title, artist, artistKey, thumb } = this.getTrackKeys(track);
+    const { tid, title, artist, artistKey, genre, thumb } = this.getTrackKeys(track);
     const now = Date.now();
 
     const prevT = store.tracks[tid] || { id: tid, title, artist, thumb, plays: 0, seconds: 0, lastAt: now };
@@ -18137,13 +18240,13 @@ const ListeningStats = {
     prevA.lastAt = now;
     store.artists[artistKey] = prevA;
 
-    store.events.push({ tid, title, artist, thumb, artistKey, sec: initialSec, plays: 1, ts: now });
+    store.events.push({ tid, title, artist, thumb, artistKey, genre, sec: initialSec, plays: 1, ts: now });
     this.saveStore(store);
   },
 
   addListeningTime(track, deltaSec) {
     const store = this.getStore();
-    const { tid, title, artist, artistKey, thumb } = this.getTrackKeys(track);
+    const { tid, title, artist, artistKey, genre, thumb } = this.getTrackKeys(track);
     const now = Date.now();
     if (store.tracks[tid]) {
       store.tracks[tid].seconds += deltaSec;
@@ -18153,7 +18256,7 @@ const ListeningStats = {
       store.artists[artistKey].seconds += deltaSec;
       store.artists[artistKey].lastAt = now;
     }
-    store.events.push({ tid, title, artist, thumb, artistKey, sec: deltaSec, plays: 0, ts: now });
+    store.events.push({ tid, title, artist, thumb, artistKey, genre, sec: deltaSec, plays: 0, ts: now });
     this.saveStore(store);
   },
 
@@ -18171,7 +18274,7 @@ const ListeningStats = {
       const totalSec = Math.max(Number(state.profile?.listeningSeconds) || 0, sumSec);
       const sumPlays = tracks.reduce((acc, x) => acc + (Number(x.plays) || 0), 0);
       const totalPlays = Math.max(Number(state.profile?.tracksPlayed) || 0, sumPlays);
-      return { totalSec, totalPlays, topTracks: tracks.slice(0, 5), topArtists: artists.slice(0, 5) };
+      return { totalSec, totalPlays, uniqueTracksCount: tracks.length, uniqueArtistsCount: artists.length, topTracks: tracks.slice(0, 5), topArtists: artists.slice(0, 5) };
     }
 
     const tMap = new Map();
@@ -18196,10 +18299,61 @@ const ListeningStats = {
 
     const topTracks = [...tMap.values()].sort((a, b) => (b.plays - a.plays) || (b.seconds - a.seconds)).slice(0, 5);
     const topArtists = [...aMap.values()].sort((a, b) => (b.plays - a.plays) || (b.seconds - a.seconds)).slice(0, 5);
-    return { totalSec, totalPlays, topTracks, topArtists };
+    return { totalSec, totalPlays, uniqueTracksCount: tMap.size, uniqueArtistsCount: aMap.size, topTracks, topArtists };
+  },
+
+  // Genre aggregation for the stats chart. Only real stored data is used:
+  // (1) event.genre when the playing track carried genre metadata, or
+  // (2) the app catalog's own POPULAR_ARTISTS genre map for known artists.
+  // Events with neither source are excluded — no values are ever invented.
+  getGenreSummary(period) {
+    const store = this.getStore();
+    const now = Date.now();
+    const cutoff = period === 'week'
+      ? now - 7 * 24 * 3600 * 1000
+      : (period === 'month' ? now - 30 * 24 * 3600 * 1000 : 0);
+    const snapshot = (this._genreSnapshot && Array.isArray(this._genreSnapshot) && this._genreSnapshot.length)
+      ? this._genreSnapshot
+      : ((typeof POPULAR_ARTISTS !== 'undefined' && Array.isArray(POPULAR_ARTISTS)) ? POPULAR_ARTISTS : []);
+    const catalog = snapshot;
+    const genreByArtist = new Map();
+    // Catalog entries can be hydrated at runtime; never treat listener-count
+    // strings (e.g. "15M dinleyici") as genre labels.
+    const isGenreLabel = (g) => {
+      const s = String(g || '').trim();
+      return s.length >= 2 && !/dinleyici|listeners?/i.test(s);
+    };
+    catalog.forEach((a) => {
+      if (a && a.name && isGenreLabel(a.genre)) genreByArtist.set(String(a.name).toLowerCase(), String(a.genre).trim());
+    });
+    const map = new Map();
+    let totalSec = 0;
+    for (const ev of store.events) {
+      if (!ev || (cutoff !== 0 && ev.ts < cutoff)) continue;
+      totalSec += Number(ev.sec) || 0;
+      let genre = String(ev.genre || '').trim();
+      if (!genre && ev.artistKey) genre = genreByArtist.get(String(ev.artistKey).toLowerCase()) || '';
+      if (!genre) continue;
+      const prev = map.get(genre) || { genre, plays: 0, seconds: 0 };
+      prev.plays += Number(ev.plays) || 0;
+      prev.seconds += Number(ev.sec) || 0;
+      map.set(genre, prev);
+    }
+    return [...map.values()]
+      .sort((a, b) => (b.plays - a.plays) || (b.seconds - a.seconds))
+      .slice(0, 5)
+      .map((g) => ({ ...g, share: totalSec > 0 ? Math.round((g.seconds / totalSec) * 100) : 0 }));
   }
 };
 window.ListeningStats = ListeningStats;
+// Eager snapshot of authorial catalog genres: POPULAR_ARTISTS entries can be
+// hydrated in place by the featured-artists API at runtime, overwriting the
+// static genre labels, so capture them now, before any hydration completes.
+try {
+  ListeningStats._genreSnapshot = (typeof POPULAR_ARTISTS !== 'undefined' && Array.isArray(POPULAR_ARTISTS))
+    ? POPULAR_ARTISTS.map((a) => ({ name: a && a.name ? String(a.name) : '', genre: a && a.genre ? String(a.genre) : '' }))
+    : [];
+} catch (_) { ListeningStats._genreSnapshot = []; }
 
 function setStatsPeriod(period) {
   _statsPeriod = period === 'month' || period === 'all' ? period : 'week';
@@ -18223,35 +18377,121 @@ function formatStatsDuration(sec) {
   return getAppLanguage() === 'en' ? `${h}h ${m}m` : `${h} sa ${m} dk`;
 }
 
+// Trimmed last summary for shareWrappedCard (module-level, additive).
+let _lastStatsSummary = null;
+
+function statsPeriodNoteText() {
+  const now = new Date();
+  const fmt = (d) => d.toLocaleDateString(getAppLanguage() === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (_statsPeriod === 'week') return `${fmt(new Date(now.getTime() - 7 * 24 * 3600 * 1000))} – ${fmt(now)}`;
+  if (_statsPeriod === 'month') return `${fmt(new Date(now.getTime() - 30 * 24 * 3600 * 1000))} – ${fmt(now)}`;
+  return t('stats.all');
+}
+
+function statsWrappedTitle() {
+  if (_statsPeriod === 'week') return t('stats.wrapped_week');
+  if (_statsPeriod === 'month') return t('stats.wrapped_month');
+  return t('stats.wrapped_all', { year: new Date().getFullYear() });
+}
+
+function shareWrappedCard() {
+  const sum = _lastStatsSummary || ListeningStats.getSummary(_statsPeriod);
+  const periodLabel = _statsPeriod === 'week' ? t('stats.week') : (_statsPeriod === 'month' ? t('stats.month') : t('stats.all'));
+  const periodTitle = statsWrappedTitle();
+  const text = t('stats.share_text', {
+    period: periodTitle || periodLabel,
+    time: formatStatsDuration(sum.totalSec),
+    plays: sum.totalPlays || 0,
+    artist: sum.topArtists[0]?.name || '\u2014',
+    track: sum.topTracks[0]?.title || '\u2014'
+  });
+  const url = `${window.location.origin}${window.location.pathname}`;
+  const done = () => showToast(t('toast.share_copied'), 'success');
+  if (navigator.share) {
+    navigator.share({ title: 'Kurfam\u00fczik', text, url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(`${text} ${url}`).then(done).catch(() => {});
+  } else {
+    done();
+  }
+}
+window.shareWrappedCard = shareWrappedCard;
+
 function renderStatsDashboard() {
   const sum = ListeningStats.getSummary(_statsPeriod);
+  _lastStatsSummary = sum;
+  const genres = ListeningStats.getGenreSummary(_statsPeriod);
+  const noteEl = document.getElementById('stats-period-note');
+  const wrappedTitleEl = document.getElementById('stats-wrapped-title');
+  const wrappedTimeEl = document.getElementById('stats-wrapped-time');
+  const wrappedTrackEl = document.getElementById('stats-wrapped-top-track');
+  const wrappedArtistEl = document.getElementById('stats-wrapped-top-artist');
+  const wrappedPlaysEl = document.getElementById('stats-wrapped-plays');
   const timeEl = document.getElementById('stats-summary-time');
   const playsEl = document.getElementById('stats-summary-plays');
+  const artistsEl = document.getElementById('stats-summary-artists');
   const topArtEl = document.getElementById('stats-summary-top-artist');
   const tracksList = document.getElementById('stats-top-tracks-list');
   const artistsList = document.getElementById('stats-top-artists-list');
+  const genresList = document.getElementById('stats-top-genres-list');
 
   if (timeEl) timeEl.textContent = formatStatsDuration(sum.totalSec);
   if (playsEl) playsEl.textContent = String(sum.totalPlays || 0);
+  if (artistsEl) artistsEl.textContent = String(Math.max(0, Number(sum.uniqueArtistsCount) || 0));
   if (topArtEl) topArtEl.textContent = sum.topArtists[0]?.name || '\u2014';
+  if (noteEl) noteEl.textContent = statsPeriodNoteText();
+  if (wrappedTitleEl) wrappedTitleEl.textContent = statsWrappedTitle();
+  if (wrappedTimeEl) wrappedTimeEl.textContent = formatStatsDuration(sum.totalSec);
+  if (wrappedTrackEl) wrappedTrackEl.textContent = sum.topTracks[0]?.title || '\u2014';
+  if (wrappedArtistEl) wrappedArtistEl.textContent = sum.topArtists[0]?.name || '\u2014';
+  if (wrappedPlaysEl) wrappedPlaysEl.textContent = String(sum.totalPlays || 0);
+
+  if (genresList) {
+    if (genres.length === 0) {
+      genresList.innerHTML = `<p class="text-xs text-on-surface-variant py-3 text-center leading-relaxed">${escapeHtml(t('stats.genre_empty'))}</p>`;
+    } else {
+      const maxSec = Math.max(1, ...genres.map((g) => g.seconds || 0));
+      genresList.innerHTML = genres.map((g) => {
+        const pct = Math.max(8, Math.round(((g.seconds || 0) / maxSec) * 100));
+        return `
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-on-surface truncate">${escapeHtml(g.genre)}</span>
+              <span class="text-[11px] font-mono font-semibold text-on-surface-variant whitespace-nowrap flex-shrink-0">${escapeHtml(t('stats.plays_unit', { count: g.plays }))} \u2022 %${escapeHtml(String(g.share || 0))}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden" role="img" aria-label="${escapeHtml(g.genre)} %${escapeHtml(String(g.share || 0))}">
+              <div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,var(--kurfa-primary),#7c3aed,var(--kurfa-secondary))"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 
   if (tracksList) {
     if (sum.topTracks.length === 0) {
       tracksList.innerHTML = `<p class="text-xs text-on-surface-variant py-4 text-center">${escapeHtml(t('stats.empty'))}</p>`;
     } else {
+      const topTracksCache = sum.topTracks.slice();
       tracksList.innerHTML = sum.topTracks.map((tr, i) => `
-        <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container cursor-pointer transition-colors" onclick="playTrackById('${escapeHtml(tr.id)}', {id:'${escapeHtml(tr.id)}', title:'${escapeHtml(tr.title).replace(/'/g, '')}', artist:'${escapeHtml(tr.artist).replace(/'/g, '')}', thumbnail:'${escapeHtml(tr.thumb || './kurfamuzik_logo.png')}'})">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <span class="w-5 text-center text-xs font-extrabold text-primary flex-shrink-0">${i + 1}</span>
-            <img src="${escapeHtml(safeUrl(tr.thumb, './kurfamuzik_logo.png'))}" alt="" class="w-9 h-9 rounded-lg object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null;this.src='./kurfamuzik_logo.png';">
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-on-surface truncate">${escapeHtml(tr.title)}</p>
-              <p class="text-[11px] text-on-surface-variant truncate">${escapeHtml(tr.artist)}</p>
-            </div>
+        <div class="kurfa-stats-track" data-stat-track-idx="${i}" role="button" tabindex="0" aria-label="${escapeHtml(tr.title)} - ${escapeHtml(tr.artist)}">
+          <span class="kurfa-stats-rank kurfa-stats-rank-${i + 1}">${i + 1}</span>
+          <img src="${escapeHtml(safeUrl(tr.thumb, './kurfamuzik_logo.png'))}" alt="" class="w-10 h-10 rounded-xl object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null;this.src='./kurfamuzik_logo.png';">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-on-surface truncate">${escapeHtml(tr.title)}</p>
+            <p class="text-[11px] text-on-surface-variant truncate">${escapeHtml(tr.artist)}</p>
           </div>
           <span class="text-[11px] font-mono font-bold text-on-surface-variant whitespace-nowrap flex-shrink-0">${escapeHtml(t('stats.plays_unit', { count: tr.plays }))}</span>
         </div>
       `).join('');
+      tracksList.querySelectorAll('[data-stat-track-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-stat-track-idx'));
+          const tr = topTracksCache[idx];
+          if (!tr || !tr.id) return;
+          playTrackById(tr.id, { id: tr.id, title: tr.title, artist: tr.artist, thumbnail: safeUrl(tr.thumb, './kurfamuzik_logo.png') });
+        });
+      });
     }
   }
 
@@ -18259,17 +18499,20 @@ function renderStatsDashboard() {
     if (sum.topArtists.length === 0) {
       artistsList.innerHTML = `<p class="text-xs text-on-surface-variant py-4 text-center">${escapeHtml(t('stats.empty'))}</p>`;
     } else {
+      const topArtistsCache = sum.topArtists.slice();
       const maxPlays = Math.max(1, sum.topArtists[0]?.plays || 1);
       artistsList.innerHTML = sum.topArtists.map((ar, i) => {
         const pct = Math.max(12, Math.round(((ar.plays || 0) / maxPlays) * 100));
+        const initial = escapeHtml(String(ar.name || '?').trim().charAt(0).toUpperCase() || '?');
         return `
-          <div class="flex flex-col gap-1 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container cursor-pointer transition-colors" onclick="searchByArtist('${escapeHtml(ar.name).replace(/'/g, '')}')">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-5 text-center font-extrabold text-secondary flex-shrink-0">${i + 1}</span>
-                <span class="font-bold text-on-surface truncate">${escapeHtml(ar.name)}</span>
+          <div class="kurfa-stats-artist-card" data-stat-artist-idx="${i}" role="button" tabindex="0" aria-label="${escapeHtml(ar.name)}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="kurfa-stats-mono" aria-hidden="true">${initial}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-on-surface truncate">${escapeHtml(ar.name)}</p>
+                <p class="text-[11px] font-mono text-on-surface-variant truncate">${escapeHtml(t('stats.plays_unit', { count: ar.plays }))} \u2022 ${escapeHtml(formatStatsDuration(ar.seconds))}</p>
               </div>
-              <span class="text-[11px] font-mono text-on-surface-variant whitespace-nowrap flex-shrink-0">${escapeHtml(t('stats.plays_unit', { count: ar.plays }))} \u2022 ${escapeHtml(formatStatsDuration(ar.seconds))}</span>
+              <span class="kurfa-stats-rank kurfa-stats-rank-${i + 1}">${i + 1}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
               <div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width:${pct}%"></div>
@@ -18277,6 +18520,14 @@ function renderStatsDashboard() {
           </div>
         `;
       }).join('');
+      artistsList.querySelectorAll('[data-stat-artist-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-stat-artist-idx'));
+          const ar = topArtistsCache[idx];
+          if (!ar || !ar.name) return;
+          searchByArtist(ar.name);
+        });
+      });
     }
   }
 }
@@ -20882,7 +21133,7 @@ function toggleBackgroundAudioMode() {
 }
 
 // =============================================================================
-// 13.10 GOOGLE ACCOUNT, PROFILE & LOCAL-FIRST BULUT SYNC
+// 13.10 LOCAL PROFILE, LOCAL-FIRST SYNC
 // =============================================================================
 
 let firebaseDb = null;
@@ -20933,13 +21184,13 @@ function initFirebaseSync() {
           if (result && result.user) {
             const user = result.user;
             const gUser = {
-              name: user.displayName || (user.email ? user.email.split('@')[0] : "Google Kullanıcısı"),
+              name: user.displayName || (user.email ? user.email.split('@')[0] : "Yerel Kullanıcı"),
               email: user.email || "",
               avatar: user.photoURL || state.profile.avatar,
               uid: user.uid
             };
             selectGoogleAccount(gUser);
-            showToast(`Google ile giriş yapıldı: ${gUser.email || gUser.name}`);
+            showToast(`Yerel profil açıldı: ${gUser.email || gUser.name}`);
           }
         }).catch(err => {
           if (err.code !== 'auth/missing-initial-state' && !err.message?.includes('missing initial state')) {
@@ -20952,7 +21203,7 @@ function initFirebaseSync() {
         state.firebaseUser = user;
         if (user) {
           const gUser = {
-            name: user.displayName || (user.email ? user.email.split('@')[0] : "Google Kullanıcısı"),
+            name: user.displayName || (user.email ? user.email.split('@')[0] : "Yerel Kullanıcı"),
             email: user.email || "",
             avatar: user.photoURL || state.profile.avatar,
             uid: user.uid
@@ -20998,24 +21249,24 @@ function updateGoogleProfileUI(gUser) {
     }
     if (signedOutBox) signedOutBox.classList.add('hidden');
     if (badge) {
-      badge.textContent = "Google ile Bağlı";
+      badge.textContent = "Yerel Profil Açık";
       badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary";
     }
     if (nameEl) nameEl.textContent = gUser.name;
-    if (emailEl) emailEl.textContent = gUser.email || "Google Hesabı";
+    if (emailEl) emailEl.textContent = gUser.email || "Yerel Profil";
     if (avatarEl && gUser.avatar) avatarEl.src = safeUrl(gUser.avatar, './kurfamuzik_logo.png');
 
     if (topbarAvatar && gUser.avatar) topbarAvatar.src = safeUrl(gUser.avatar, './kurfamuzik_logo.png');
     if (topbarName) topbarName.textContent = gUser.name;
 
     if (firebaseBadge) {
-      firebaseBadge.textContent = `Bulut Eşitlendi (${gUser.name})`;
+      firebaseBadge.textContent = `Yerel Hafıza (${gUser.name})`;
       firebaseBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary";
     }
     if (firebaseLoginBtn) {
       firebaseLoginBtn.innerHTML = `
         <span class="material-symbols-outlined text-[16px]">logout</span>
-        <span>Google Çıkış</span>
+        <span>Profili Kapat</span>
       `;
       firebaseLoginBtn.onclick = handleGoogleSignOut;
     }
@@ -21030,7 +21281,7 @@ function updateGoogleProfileUI(gUser) {
     }
     if (signedOutBox) signedOutBox.classList.remove('hidden');
     if (badge) {
-      badge.textContent = "Bağlı Değil";
+      badge.textContent = "Yerel Profil Yok";
       badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-container text-on-surface-variant";
     }
     if (topbarAvatar) {
@@ -21049,7 +21300,7 @@ function updateGoogleProfileUI(gUser) {
     if (firebaseLoginBtn) {
       firebaseLoginBtn.innerHTML = `
         <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-        <span>Google ile Giriş Yap</span>
+        <span>Yerel Profil Seç</span>
       `;
       firebaseLoginBtn.onclick = handleGoogleSignIn;
     }
@@ -21058,7 +21309,7 @@ function updateGoogleProfileUI(gUser) {
 }
 
 // =============================================================================
-// 13.9 GOOGLE ACCOUNT CHOOSER (Gerçek Google Hesap Seçici)
+// 13.9 LOCAL PROFILE CHOOSER
 // =============================================================================
 
 const DEFAULT_GOOGLE_ACCOUNTS = [];
@@ -21119,7 +21370,7 @@ function renderGoogleAccountsList() {
   if (accounts.length === 0) {
     listEl.innerHTML = `
       <div class="p-4 rounded-2xl bg-surface-container-low text-center text-xs text-on-surface-variant border border-surface-container">
-        Bu cihazda henüz kayıtlı Google hesabı yok. Lütfen aşağıdaki butondan resmi Google penceresiyle giriş yapın.
+        Bu cihazda henüz kayıtlı yerel profil yok. Lütfen yeni bir profil oluşturun.
       </div>
     `;
     return;
@@ -21160,7 +21411,7 @@ function sanitizeGoogleAccount(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = typeof raw.name === 'string' && raw.name.trim()
     ? raw.name.trim().slice(0, 100)
-    : 'Google Kullanıcısı';
+    : 'Yerel Kullanıcı';
   const email = typeof raw.email === 'string' ? raw.email.slice(0, 150).replace(/[^\w.@+-]/g, '') : '';
   const avatar = safeUrl(
     raw.avatar,
@@ -21195,7 +21446,7 @@ function selectGoogleAccount(acc) {
   updateProfileUI();
   scheduleFirebaseCloudSync();
   closeGoogleAccountChooser();
-  showToast(`Google ile oturum açıldı: ${safeAcc.email || safeAcc.name}`);
+  showToast(`Yerel profil açıldı: ${safeAcc.email || safeAcc.name}`);
 }
 
 function toggleCustomGoogleBox() {
@@ -21215,7 +21466,7 @@ function submitCustomGoogleAccount() {
   const email = emailInput ? emailInput.value.trim() : '';
 
   if (!name || !email) {
-    showToast("Lütfen adınızı ve geçerli bir Google e-postanızı girin");
+    showToast("Lütfen adınızı ve e-postanızı girin");
     return;
   }
 
@@ -21235,7 +21486,7 @@ function submitCustomGoogleAccount() {
   selectGoogleAccount(newAcc);
 }
 
-// Listen for authentic Google Auth popup success with strict origin & window check
+// Listen for local profile popup success with strict origin & window check
 window.addEventListener('message', (event) => {
   if (!window.location.origin || window.location.origin === 'null') return;
   if (event.origin !== window.location.origin) return;
@@ -21251,11 +21502,11 @@ window.addEventListener('message', (event) => {
 
 async function handleGoogleSignIn() {
   if (window.location.protocol === 'file:') {
-    showToast("Google ile Giriş özelliği yerel dosya (file://) üzerinden çalışmaz.");
+    showToast("Yerel profil seçici yerel dosya (file://) üzerinden çalışmaz.");
     return;
   }
 
-  showToast("Google hesap seçici açılıyor...");
+  showToast("Yerel profil seçici açılıyor...");
 
   const w = 460;
   const h = 580;
@@ -21706,7 +21957,7 @@ async function pullFirebaseLibraryOnce(uid) {
         renderFavoritesTable();
       }
       updateKutuphaneBadges();
-      showToast("Kütüphaneniz buluttan başarıyla eşitlendi!");
+      showToast("Kütüphane yerel olarak güncellendi.");
     }
   } catch(e) {
     console.warn("Pull library note:", e);
@@ -21734,7 +21985,7 @@ async function syncFirebaseLibraryNow() {
       favorites: state.favorites,
       updatedAt: Date.now()
     }, { merge: true });
-    showToast("Kütüphane bulutla eşitlendi!");
+    showToast("Kütüphane yerel olarak güncellendi!");
   } catch(e) {
     console.warn("Cloud sync note:", e);
   }

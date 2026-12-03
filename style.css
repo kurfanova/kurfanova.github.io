@@ -4168,9 +4168,44 @@ body.dark-mode .kurfa-stab-ico {
   background: rgba(255, 255, 255, 0.06);
 }
 .kurfa-settings-tab-btn.active .kurfa-stab-ico {
-  background: linear-gradient(135deg, var(--kurfa-primary, #ff2e63), rgb(var(--kurfa-track-rgb-2, 139, 92, 246)));
+  background: linear-gradient(135deg, #ff2056 0%, #8b5cf6 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -2px rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.45);
+  box-shadow: 0 4px 12px -2px rgba(244, 63, 94, 0.45);
+}
+
+/* Settings polish pass — cohesive sidebar + profile hero */
+.kurfa-settings-tab-btn {
+  letter-spacing: -0.01em;
+}
+.kurfa-settings-tab-btn .kurfa-stab-ico {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+}
+.kurfa-settings-sidebar .kurfa-settings-tab-btn {
+  min-height: 40px;
+}
+body.dark-mode .kurfa-settings-sidebar .kurfa-settings-tab-btn {
+  border-radius: 14px;
+}
+body.dark-mode .kurfa-settings-sidebar .kurfa-settings-tab-btn.active {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+.kurfa-settings-tab-btn.active .kurfa-stab-ico {
+  background: linear-gradient(135deg, #ff2056 0%, #8b5cf6 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 14px -5px rgba(244, 63, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.kurfa-profile-hero-card {
+  gap: 10px;
+}
+.kurfa-profile-hero-card .flex.items-center.gap-3\.5 {
+  gap: 14px;
+}
+.kurfa-settings-nick-input:focus {
+  border-color: rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.45) !important;
+  box-shadow: 0 0 0 4px rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.12);
+}
+.kurfa-settings-stat-cell span {
+  line-height: 1.15;
 }
 
 @media (min-width: 768px) {
@@ -5318,8 +5353,8 @@ body.dark-mode .kurfa-settings-close-btn:hover {
 /* Profile Progress Ring */
 .kurfa-prof-ring-wrap {
   position: relative;
-  width: 66px;
-  height: 66px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
 }
 .kurfa-prof-ring-svg {
@@ -5349,14 +5384,16 @@ body.dark-mode .kurfa-ring-bg {
   position: absolute;
   inset: 9px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, var(--kurfa-primary, #ff2e63), rgb(var(--kurfa-track-rgb-2, 139, 92, 246)));
+  background: linear-gradient(135deg, #ff2e63 0%, #a855f7 100%);
+  border: 2px solid rgba(255, 255, 255, 0.88);
   color: #ffffff;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 900;
+  line-height: 1;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 16px -4px rgba(var(--kurfa-accent-rgb, 244, 63, 94), 0.45);
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 18px -6px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -8px 12px rgba(15, 23, 42, 0.16);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
 }
 .kurfa-prof-ring-wrap .kurfa-avatar-monogram.is-pop {
   transform: scale(1.12) rotate(-6deg);
@@ -10235,3 +10272,184 @@ html:not(.dark-mode) .kurfa-tour-overlay {
 
 @keyframes scLevitate { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
 @keyframes scBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+/* =============================================================================
+   LISTENING STATISTICS — WRAPPED-STYLE DASHBOARD
+   Scoped to #kutuphane-pane-istatistik. High-contrast, phone-responsive.
+   ============================================================================= */
+.kurfa-stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kurfa-stats-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--kurfa-primary), #7c3aed);
+  box-shadow: 0 6px 18px var(--kurfa-primary-glow);
+  flex-shrink: 0;
+}
+.kurfa-stats-wrapped {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px;
+  color: #fff;
+  background:
+    radial-gradient(420px 200px at 85% -20%, rgba(255,255,255,0.22), transparent 60%),
+    radial-gradient(380px 220px at -10% 130%, rgba(255,255,255,0.16), transparent 55%),
+    linear-gradient(135deg, #1e1b4b 0%, #4c1d95 45%, #9f1239 100%);
+  box-shadow: 0 12px 32px rgba(30, 27, 75, 0.35);
+}
+.kurfa-stats-wrapped-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.kurfa-stats-wrapped-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.kurfa-stats-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e1b4b;
+  background: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.kurfa-stats-share:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
+.kurfa-stats-share:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.kurfa-stats-wrapped-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.kurfa-stats-wrapped-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.kurfa-stats-wrapped-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.82);
+}
+.kurfa-stats-wrapped-big {
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.kurfa-stats-wrapped-val {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kurfa-stats-artist-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .kurfa-stats-artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kurfa-stats-wrapped-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kurfa-stats-wrapped { padding: 22px; }
+  .kurfa-stats-wrapped-big { font-size: 30px; }
+}
+.kurfa-stats-artist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(0,0,0,0.045);
+  border: 1px solid rgba(0,0,0,0.07);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+body.dark-mode .kurfa-stats-artist-card {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.07);
+}
+.kurfa-stats-artist-card:hover { transform: translateY(-1px); }
+.kurfa-stats-artist-card:focus-visible,
+.kurfa-stats-track:focus-visible { outline: 2px solid var(--kurfa-primary); outline-offset: 2px; }
+.kurfa-stats-mono {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, var(--kurfa-secondary, #6366f1));
+  flex-shrink: 0;
+}
+.kurfa-stats-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.kurfa-stats-track:hover { background: rgba(0,0,0,0.05); }
+body.dark-mode .kurfa-stats-track:hover { background: rgba(255,255,255,0.05); }
+.kurfa-stats-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.08);
+  color: inherit;
+}
+.kurfa-stats-rank-1 { background: linear-gradient(135deg, var(--kurfa-primary), #e11d48); color: #fff; }
+.kurfa-stats-rank-2 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+.kurfa-stats-rank-3 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }

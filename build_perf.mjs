@@ -48,7 +48,15 @@ const sharp = require('C:\\Users\\ozans\\Documents\\kurfa-ai-pro\\node_modules\\
   const hash8 = (filePath) => crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').slice(0, 8);
   const jsHash = hash8(path.join(ROOT, 'app.min.js'));
   const cssHash = hash8(path.join(ROOT, 'style.min.css'));
+  // Align SW registration (./sw.js?v=KURFA_WEB_VERSION) with cache: embed semantic version + hashes.
+  let webVer = '4.5.1';
+  try {
+    const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    const m = appSrc.match(/const KURFA_WEB_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/);
+    if (m) webVer = m[1];
+  } catch (_) {}
   const swVer = `${cssHash}_${jsHash}`;
+  const cacheName = `kurfanova-shell-${webVer}-${cssHash}_${jsHash}`;
 
   const indexPath = path.join(ROOT, 'index.html');
   let indexHtml = fs.readFileSync(indexPath, 'utf8');
@@ -61,7 +69,8 @@ const sharp = require('C:\\Users\\ozans\\Documents\\kurfa-ai-pro\\node_modules\\
   if (fs.existsSync(swPath)) {
     let swCode = fs.readFileSync(swPath, 'utf8');
     swCode = swCode
-      .replace(/(const CACHE_NAME = ')kurfanova-shell-[^']+(')/, `$1kurfanova-shell-${swVer}$2`)
+      .replace(/(const SW_VERSION = ')[^']+(')/, `$1${webVer}$2`)
+      .replace(/(const CACHE_NAME = ')kurfanova-shell-[^']+(')/, `$1${cacheName}$2`)
       .replace(/(\.\/style\.min\.css\?v=)[^"']+/g, `$1${cssHash}`)
       .replace(/(\.\/app\.min\.js\?v=)[^"']+/g, `$1${jsHash}`);
     fs.writeFileSync(swPath, swCode, 'utf8');

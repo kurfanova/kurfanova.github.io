@@ -145,7 +145,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=e06e1dd8">
+  <link rel="stylesheet" href="./style.min.css?v=ddf8af45">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -1272,35 +1272,88 @@
         </div>
 
         <!-- KÜTÜPHANE PANE 4: GELİŞMİŞ DİNLEME İSTATİSTİKLERİ -->
-        <div id="kutuphane-pane-istatistik" class="flex flex-col gap-4 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <h2 class="text-sm sm:text-base font-bold text-on-surface" data-i18n="stats.title">Dinleme İstatistikleri</h2>
-              <span class="text-[11px] text-on-surface-variant" id="stats-period-note"></span>
+        <div id="kutuphane-pane-istatistik" class="kurfa-stats-wrap flex flex-col gap-4 sm:gap-5 hidden">
+          <!-- Wrapped-style header -->
+          <div class="kurfa-stats-head">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="kurfa-stats-badge" aria-hidden="true"><span class="material-symbols-outlined text-[20px]">insights</span></span>
+              <div class="min-w-0">
+                <h2 class="text-base sm:text-lg font-extrabold text-on-surface leading-tight" data-i18n="stats.title">Dinleme İstatistikleri</h2>
+                <p class="text-[11px] sm:text-xs font-semibold text-on-surface-variant mt-0.5 truncate" id="stats-period-note"></p>
+              </div>
             </div>
-            <div class="inline-flex p-0.5 rounded-full bg-surface-container-low border border-surface-container/60 text-[11px] font-bold" id="stats-period-pills">
-              <button type="button" id="btn-stats-week" class="px-3 py-1 rounded-full bg-primary text-on-primary transition-all" onclick="setStatsPeriod('week')" data-i18n="stats.week">Haftalık</button>
-              <button type="button" id="btn-stats-month" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-all" onclick="setStatsPeriod('month')" data-i18n="stats.month">Aylık</button>
-              <button type="button" id="btn-stats-all" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-all" onclick="setStatsPeriod('all')" data-i18n="stats.all">Tümü</button>
+            <div class="inline-flex p-0.5 rounded-full bg-surface-container-low border border-surface-container/60 text-[11px] font-bold flex-shrink-0" id="stats-period-pills" role="tablist" aria-label="Dönem">
+              <button type="button" id="btn-stats-week" class="px-3 sm:px-3.5 py-1.5 rounded-full bg-primary text-on-primary transition-all" onclick="setStatsPeriod('week')" data-i18n="stats.week">Haftalık</button>
+              <button type="button" id="btn-stats-month" class="px-3 sm:px-3.5 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-all" onclick="setStatsPeriod('month')" data-i18n="stats.month">Aylık</button>
+              <button type="button" id="btn-stats-all" class="px-3 sm:px-3.5 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-all" onclick="setStatsPeriod('all')" data-i18n="stats.all">Tümü</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <!-- Wrapped-style period card (share-ready) -->
+          <section id="stats-wrapped-card" class="kurfa-stats-wrapped" aria-label="İstatistik özeti">
+            <div class="kurfa-stats-wrapped-head">
+              <span class="kurfa-stats-wrapped-kicker">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+                <span id="stats-wrapped-title">Bu Haftanın Özeti</span>
+              </span>
+              <button type="button" class="kurfa-stats-share" onclick="shareWrappedCard()">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">share</span>
+                <span data-i18n="stats.share_btn">Paylaş</span>
+              </button>
+            </div>
+            <div class="kurfa-stats-wrapped-grid">
+              <div class="kurfa-stats-wrapped-cell">
+                <span class="kurfa-stats-wrapped-label" data-i18n="stats.total_time">Toplam Süre</span>
+                <span class="kurfa-stats-wrapped-big" id="stats-wrapped-time">0 dk</span>
+              </div>
+              <div class="kurfa-stats-wrapped-cell">
+                <span class="kurfa-stats-wrapped-label" data-i18n="stats.top_track_label">En İyi Şarkı</span>
+                <span class="kurfa-stats-wrapped-val" id="stats-wrapped-top-track">—</span>
+              </div>
+              <div class="kurfa-stats-wrapped-cell">
+                <span class="kurfa-stats-wrapped-label" data-i18n="stats.top_artist_label">Favori Sanatçı</span>
+                <span class="kurfa-stats-wrapped-val" id="stats-wrapped-top-artist">—</span>
+              </div>
+              <div class="kurfa-stats-wrapped-cell">
+                <span class="kurfa-stats-wrapped-label" data-i18n="stats.tracks_played">Dinlenen Şarkı</span>
+                <span class="kurfa-stats-wrapped-val" id="stats-wrapped-plays">0</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hero metric tiles -->
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
             <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3 sm:p-4 shadow-sm flex flex-col gap-1">
-              <span class="text-[11px] font-semibold text-on-surface-variant truncate" data-i18n="stats.total_time">Toplam Süre</span>
+              <span class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">timer</span><span class="truncate" data-i18n="stats.total_time">Toplam Süre</span></span>
               <span class="text-base sm:text-xl font-extrabold text-primary truncate" id="stats-summary-time">0 dk</span>
             </div>
             <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3 sm:p-4 shadow-sm flex flex-col gap-1">
-              <span class="text-[11px] font-semibold text-on-surface-variant truncate" data-i18n="stats.tracks_played">Dinlenen Şarkı</span>
+              <span class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">music_note</span><span class="truncate" data-i18n="stats.tracks_played">Dinlenen Şarkı</span></span>
               <span class="text-base sm:text-xl font-extrabold text-secondary truncate" id="stats-summary-plays">0</span>
             </div>
             <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3 sm:p-4 shadow-sm flex flex-col gap-1">
-              <span class="text-[11px] font-semibold text-on-surface-variant truncate" data-i18n="stats.top_artist_label">Favori Sanatçı</span>
+              <span class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">group</span><span class="truncate" data-i18n="stats.unique_artists">Farklı Sanatçı</span></span>
+              <span class="text-base sm:text-xl font-extrabold text-on-surface truncate" id="stats-summary-artists">0</span>
+            </div>
+            <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3 sm:p-4 shadow-sm flex flex-col gap-1">
+              <span class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">artist</span><span class="truncate" data-i18n="stats.top_artist_label">Favori Sanatçı</span></span>
               <span class="text-xs sm:text-sm font-extrabold text-on-surface truncate" id="stats-summary-top-artist">—</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Top artists (cards, click → search) -->
+          <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3.5 sm:p-4 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-on-surface flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[17px] text-secondary">artist</span>
+                <span data-i18n="stats.top_artists">En Çok Dinlenen İlk 5 Sanatçı</span>
+              </h3>
+            </div>
+            <div id="stats-top-artists-list" class="kurfa-stats-artist-grid"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <!-- Top tracks (ranked list, click → play) -->
             <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3.5 sm:p-4 shadow-sm flex flex-col gap-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-on-surface flex items-center gap-1.5">
@@ -1311,14 +1364,15 @@
               <div id="stats-top-tracks-list" class="flex flex-col gap-1.5"></div>
             </div>
 
+            <!-- Top genres chart -->
             <div class="rounded-2xl bg-surface-container-lowest border border-surface-container/60 p-3.5 sm:p-4 shadow-sm flex flex-col gap-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-on-surface flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[17px] text-secondary">artist</span>
-                  <span data-i18n="stats.top_artists">En Çok Dinlenen İlk 5 Sanatçı</span>
+                  <span class="material-symbols-outlined text-[17px] text-primary">donut_large</span>
+                  <span data-i18n="stats.top_genres">En Çok Dinlenen Türler</span>
                 </h3>
               </div>
-              <div id="stats-top-artists-list" class="flex flex-col gap-1.5"></div>
+              <div id="stats-top-genres-list" class="flex flex-col gap-2.5"></div>
             </div>
           </div>
         </div>
@@ -1435,7 +1489,7 @@
                   <button type="button" class="kurfa-stage-qa-btn" onclick="toggleCurrentFavorite()" title="Favorilere Ekle" data-i18n-title="player.fav_add" aria-label="Favorilere Ekle" data-i18n-aria="player.fav_add">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">favorite_border</span>
                   </button>
-                  <button type="button" class="kurfa-stage-qa-btn" onclick="openAddToPlaylistModal(state.currentTrack)" title="Çalma Listesine Ekle" data-i18n-title="player.add_to_playlist" aria-label="Çalma Listesine Ekle" data-i18n-aria="player.add_to_playlist">
+                  <button type="button" class="kurfa-stage-qa-btn" onclick="openAddToPlaylistModal()" title="Çalma Listesine Ekle" data-i18n-title="player.add_to_playlist" aria-label="Çalma Listesine Ekle" data-i18n-aria="player.add_to_playlist">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">playlist_add</span>
                   </button>
                   <button type="button" class="kurfa-stage-qa-btn" onclick="openShareModal()" title="Şarkıyı Paylaş" data-i18n-title="nav.share_track" aria-label="Şarkıyı Paylaş" data-i18n-aria="nav.share_track">
@@ -2239,7 +2293,7 @@
       <defs>
         <linearGradient id="kurfaSetGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="var(--kurfa-primary, #ff2e63)" />
-          <stop offset="100%" stop-color="rgb(var(--kurfa-track-rgb-2, 139, 92, 246))" />
+          <stop offset="100%" stop-color="#8b5cf6" />
         </linearGradient>
       </defs>
     </svg>
@@ -2254,7 +2308,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <span id="settings-header-ver-badge" class="kurfa-settings-ver-badge">v4.5.0</span>
+          <span id="settings-header-ver-badge" class="kurfa-settings-ver-badge">v4.5.1</span>
           <button type="button" aria-label="Kapat" class="kurfa-settings-close-btn" onclick="closeProfileModal()">
             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">close</span>
           </button>
@@ -2615,7 +2669,7 @@
                       </span>
                       <div class="flex flex-col min-w-0">
                         <span class="text-xs font-extrabold text-on-surface truncate" data-i18n="settings.win_title">Windows (.exe)</span>
-                        <span id="settings-app-win-ver" class="text-[11px] font-semibold tabular-nums text-on-surface-variant truncate">v4.5.0</span>
+                        <span id="settings-app-win-ver" class="text-[11px] font-semibold tabular-nums text-on-surface-variant truncate">v4.5.1</span>
                       </div>
                     </div>
                     <span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex-shrink-0 whitespace-nowrap" style="font-size: 10px; line-height: 1.2;" data-i18n="settings.adfree_badge">%0 Reklam</span>
@@ -2635,7 +2689,7 @@
                       </span>
                       <div class="flex flex-col min-w-0">
                         <span class="text-xs font-extrabold text-on-surface truncate" data-i18n="settings.apk_title">Android (.apk)</span>
-                        <span id="settings-app-apk-ver" class="text-[11px] font-semibold tabular-nums text-on-surface-variant truncate">v4.5.0</span>
+                        <span id="settings-app-apk-ver" class="text-[11px] font-semibold tabular-nums text-on-surface-variant truncate">v4.5.1</span>
                       </div>
                     </div>
                     <span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex-shrink-0 whitespace-nowrap" style="font-size: 10px; line-height: 1.2;" data-i18n="settings.adfree_badge">%0 Reklam</span>
@@ -3254,8 +3308,8 @@
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
           </svg>
           <div>
-            <h3 class="font-bold text-base text-on-surface" data-i18n="gauth.title">Google ile oturum açın</h3>
-            <p class="text-[11px] text-on-surface-variant" data-i18n="gauth.subtitle">Kurfamüzik'e devam etmek için bir hesap seçin</p>
+            <h3 class="font-bold text-base text-on-surface" data-i18n="gauth.title">Yerel profil ile devam edin</h3>
+            <p class="text-[11px] text-on-surface-variant" data-i18n="gauth.subtitle">Bu cihazda kayıtlı yerel profillerden birini seçin</p>
           </div>
         </div>
         <button type="button" aria-label="Kapat" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant transition-colors" onclick="closeGoogleAccountChooser()">
@@ -3268,14 +3322,14 @@
         <!-- Rendered dynamically by JavaScript -->
       </div>
 
-      <!-- Custom Google Account Form (Add Another Account) -->
+      <!-- Custom Local Profile Form (Add Another Profile) -->
       <div id="g-custom-account-box" class="hidden flex flex-col gap-2.5 p-3 rounded-2xl bg-surface-container-low border border-surface-container">
-        <span class="text-xs font-bold text-on-surface" data-i18n="gauth.add_title">Başka bir Google Hesabı ile Bağlan</span>
+        <span class="text-xs font-bold text-on-surface" data-i18n="gauth.add_title">Yeni yerel profil ekle</span>
         <input type="text" id="g-custom-name-input" placeholder="Adınız Soyadınız..." data-i18n-placeholder="gauth.name_placeholder" class="h-9 px-3 bg-surface-container text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-primary text-on-surface">
         <input type="email" id="g-custom-email-input" placeholder="ornek@gmail.com" class="h-9 px-3 bg-surface-container text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-primary text-on-surface">
         <button type="button" class="py-2 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container transition-all flex items-center justify-center gap-1.5 shadow-xs" onclick="submitCustomGoogleAccount()">
           <span class="material-symbols-outlined text-[16px]">check</span>
-          <span data-i18n="gauth.signin_btn">Bu Hesapla Giriş Yap</span>
+          <span data-i18n="gauth.signin_btn">Bu Profille Devam Et</span>
         </button>
       </div>
 
@@ -3285,10 +3339,10 @@
           <span class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant flex-shrink-0">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
           </span>
-          <span class="font-medium text-xs" data-i18n="gauth.use_other">Başka bir Google hesabı kullan</span>
+          <span class="font-medium text-xs" data-i18n="gauth.use_other">Yeni yerel profil oluştur</span>
         </button>
         <p class="text-[10px] text-on-surface-variant text-center leading-tight" data-i18n="gauth.privacy_note">
-          Hesabınız ve çalma listeleriniz yerel tarayıcınızda ve bulut eşitleme alanınızda korunur.
+          Bu profiller yalnızca bu cihazda saklanır; Google sunucusuna giriş yapılmaz ve bulut eşitleme yoktur.
         </p>
       </div>
     </div>
@@ -3304,7 +3358,7 @@
         <button type="button" id="pip-mode-toggle-btn" class="kurfa-pip-icon-btn" onclick="toggleFloatingPipMode()" title="Kompakt / Kapak Modu">
           <span id="pip-mode-toggle-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">view_agenda</span>
         </button>
-        <button type="button" class="kurfa-pip-icon-btn" onclick="openAddToPlaylistModal(state.currentTrack)" title="Çalma Listesine Ekle" data-i18n-title="atp.title">
+        <button type="button" class="kurfa-pip-icon-btn" onclick="openAddToPlaylistModal()" title="Çalma Listesine Ekle" data-i18n-title="atp.title">
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">playlist_add</span>
         </button>
         <button type="button" class="kurfa-pip-icon-btn" onclick="expandFloatingPipToFull()" title="Tam Ekrana Genişlet" data-i18n-title="pip.expand">
@@ -3603,6 +3657,6 @@
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=f7872f1b"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=db419737"></script>
 </body>
 </html>
