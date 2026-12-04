@@ -5178,69 +5178,20 @@ function dismissToast() {
 window.dismissToast = dismissToast;
 
 // =============================================================================
-// 4.1 OFFLINE NON-BLOCKING NOTICE (small dismissible banner only, never a modal)
+// 4.1 OFFLINE: no web banner. The native app shell shows its own offline notice.
+// Offline start opens the Library so saved content stays reachable.
 // =============================================================================
-let __kurfaOfflineBannerDismissed = false;
-let __kurfaOfflineBannerTimer = null;
 function kurfaIsOffline() {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
-}
-function showOfflineBanner(reason) {
-  if (__kurfaOfflineBannerDismissed) return;
-  try {
-    const el = document.getElementById('kurfa-offline-banner');
-    const txt = document.getElementById('kurfa-offline-text');
-    if (!el) return;
-    const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
-    if (txt) txt.textContent = isEn ? 'Your library songs can play in offline mode.' : 'Kütüphanedeki şarkılarınız offline modda çalışabilir.';
-    el.hidden = false;
-    if (el.classList.contains('show')) return;
-    el.classList.add('show');
-    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
-    __kurfaOfflineBannerTimer = setTimeout(() => { __kurfaOfflineBannerDismissed = true; el.classList.remove('show'); el.hidden = true; }, 4000);
-  } catch (_) {}
-}
-window.showOfflineBanner = showOfflineBanner;
-function goToLibraryOffline() {
-  try { hideOfflineBanner(); } catch (_) {}
-  try {
-    if (typeof switchTab === 'function') switchTab('kutuphanem', false);
-    else {
-      const btn = document.querySelector('button[data-tab="kutuphanem"]');
-      if (btn) btn.click();
-    }
-    try { if (typeof switchKutuphaneSubTab === 'function') switchKutuphaneSubTab('cihaz'); } catch (_) {}
-  } catch (_) {}
-}
-window.goToLibraryOffline = goToLibraryOffline;
-function dismissOfflineBanner() {
-  __kurfaOfflineBannerDismissed = true;
-  try {
-    const el = document.getElementById('kurfa-offline-banner');
-    if (el) { el.classList.remove('show'); el.hidden = true; }
-    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
-  } catch (_) {}
-}
-window.dismissOfflineBanner = dismissOfflineBanner;
-function hideOfflineBanner() {
-  try {
-    const el = document.getElementById('kurfa-offline-banner');
-    if (el) { el.classList.remove('show'); el.hidden = true; }
-    if (__kurfaOfflineBannerTimer) clearTimeout(__kurfaOfflineBannerTimer);
-  } catch (_) {}
 }
 function initOfflineListeners() {
   if (window.__kurfaOfflineListenersBound) return;
   window.__kurfaOfflineListenersBound = true;
-  window.addEventListener('offline', () => { showOfflineBanner('offline'); });
   window.addEventListener('online', () => {
-    __kurfaOfflineBannerDismissed = false;
-    hideOfflineBanner();
     const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
     showToast(isEn ? 'Back online.' : 'Bağlantı geri geldi.', 'success', 2500);
   });
   if (kurfaIsOffline()) {
-    showOfflineBanner('startup');
     try { if (typeof switchTab === 'function') switchTab('kutuphanem', false); } catch (_) {}
   }
 }
@@ -5574,8 +5525,6 @@ function switchTab(tabId, shouldScroll = true, opts = {}) {
       pane.style.contentVisibility = 'hidden';
     }
   });
-
-  try { if (typeof hideOfflineBanner === 'function') hideOfflineBanner(); } catch (_) {}
 
   // Keep floating mini-player visible across all mobile tabs (including Sözler & EQ)
   const mobileMiniPlayer = document.getElementById('mobile-mini-player');
@@ -14475,8 +14424,6 @@ async function fetchExploreData(force = false) {
       if (typeof renderPersonalizedKesfet === 'function') {
         renderPersonalizedKesfet({ refreshAsync: true });
       }
-    } else if (typeof showOfflineBanner === 'function') {
-      showOfflineBanner('fetch');
     }
   } catch (err) {
     console.warn("Dynamic explore fetch fallback:", err.message);
