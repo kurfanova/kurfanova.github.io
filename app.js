@@ -5191,6 +5191,10 @@ function initOfflineListeners() {
     const isEn = typeof getAppLanguage === 'function' && getAppLanguage() === 'en';
     showToast(isEn ? 'Back online.' : 'Bağlantı geri geldi.', 'success', 2500);
   });
+  window.addEventListener('offline', () => {
+    // Mid-session drop: jump to Library so saved content stays reachable
+    try { if (typeof switchTab === 'function') switchTab('kutuphanem', false); } catch (_) {}
+  });
   if (kurfaIsOffline()) {
     try { if (typeof switchTab === 'function') switchTab('kutuphanem', false); } catch (_) {}
   }
