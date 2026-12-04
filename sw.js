@@ -86,6 +86,19 @@ async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
 
+  // Versioned bundles are cached under their exact query (app.min.js?v=HASH), so a
+  // stale cached index.html can reference a hash that no longer exists in the cache.
+  // Offline that used to end in a 503 and a shell with no JavaScript at all. Fall back
+  // to whichever bundle is cached, ignoring the version query, until the next online
+  // navigation refreshes the shell.
+  try {
+    const url = new URL(request.url);
+    if (/\.(?:min\.js|min\.css)$/i.test(url.pathname)) {
+      const relaxed = await caches.match(request.url, { ignoreSearch: true });
+      if (relaxed) return relaxed;
+    }
+  } catch (_) {}
+
   try {
     const networkRes = await fetch(request);
     if (networkRes && networkRes.ok && networkRes.type === 'basic') {
@@ -101,7 +114,20 @@ async function cacheFirst(request) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(async (cache) => {
+        // addAll is all-or-nothing: a single missing optional asset aborted the whole
+        // install, so the previous worker and its cache survived indefinitely and the
+        // app kept serving a stale shell. Add each asset on its own instead.
+        await Promise.all(SHELL_ASSETS.map((asset) => cache.add(asset).catch(() => null)));
+
+        // The shell and the main bundle are non-negotiable: installing a cache without
+        // them would replace a working offline app with a broken one, so fail the
+        // install (keeping the previous worker) when either is missing.
+        const shell = (await cache.match('./index.html')) || (await cache.match('./'));
+        const bundleUrl = SHELL_ASSETS.find((asset) => asset.includes('app.min.js')) || './app.min.js';
+        const bundle = await cache.match(bundleUrl, { ignoreSearch: true });
+        if (!shell || !bundle) throw new Error('critical shell asset missing');
+      })
       .then(() => self.skipWaiting())
   );
 });
