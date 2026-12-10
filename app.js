@@ -3457,6 +3457,9 @@ function initWebAutoUpdater() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadControllerOnBoot || __swReloading) return;
       if (typeof state !== 'undefined' && state.isPlaying) return;
+      // Native ExoPlayer can be playing while JS state.isPlaying is still false
+      // (fresh page before the first state event); reloading mid-song desyncs it.
+      if (typeof state !== 'undefined' && state._activeMediaEngine === 'native-exo' && (Number(state._nativeExoCurrentTime) || 0) > 0) return;
       if (typeof KurfaTour !== 'undefined' && KurfaTour.active) return;
       try {
         const lastReloadAt = Number(sessionStorage.getItem('kurfa_sw_reloaded_at') || '0');
@@ -5540,10 +5543,10 @@ function switchTab(tabId, shouldScroll = true, opts = {}) {
   if (tabId === 'kutuphanem') {
     const offlineRender = typeof kurfaIsOffline === 'function' && kurfaIsOffline();
     if (!DOM.favoritesListTable || DOM.favoritesListTable.children.length === 0 || offlineRender) {
-      renderFavoritesTable();
+      try { renderFavoritesTable(); } catch (_) {}
     }
     if (!DOM.downloadsListTable || DOM.downloadsListTable.children.length === 0 || offlineRender) {
-      renderDownloadsTable();
+      try { renderDownloadsTable(); } catch (_) {}
     }
     if (state.currentKutuphaneSubTab === 'cihaz') {
       if (typeof renderDeviceAudioList === 'function') renderDeviceAudioList();
@@ -13257,6 +13260,7 @@ function renderFavoritesTable() {
   }
 
   state.favorites.forEach((track, index) => {
+    if (!track || typeof track !== 'object') return;
     const isCurrentRow = Boolean(state.currentTrack && state.currentTrack.id === track.id);
     const isPlayingCurrent = isCurrentRow && state.isPlaying;
     const safeTitle = escapeHtml(formatCleanTrackTitle(track.title) || 'Şarkı');
@@ -13353,6 +13357,7 @@ function renderDownloadsTable() {
 
   const currentId = (state.currentTrack && state.currentTrack.id) ? state.currentTrack.id : null;
   state.downloads.forEach((track, index) => {
+    if (!track || typeof track !== 'object') return;
     const isCurrent = Boolean(currentId && currentId === track.id);
     const isPlayingCurrent = isCurrent && state.isPlaying;
     const safeTitle = escapeHtml(formatCleanTrackTitle(track.title) || (getAppLanguage() === 'en' ? 'Track' : 'Şarkı'));
@@ -23830,6 +23835,14 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
       if (state._activeMediaEngine !== 'native-exo') {
         state._activeMediaEngine = 'native-exo';
       }
+      // Adopt the playing UI here too: after a page reload the first events are
+      // 'time' ticks, and without this the bar showed "stopped" over playing audio.
+      if (Boolean(evt.playing) && !state.userPaused && !state.isPlaying) {
+        state.isPlaying = true;
+        state._activeTrackConfirmedPlaying = true;
+        if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI(true);
+        if (typeof syncNativeAppPlaybackState === 'function') syncNativeAppPlaybackState(true);
+      }
       const cur = Math.max(0, Number(evt.currentTime) || 0);
       const dur = Math.max(0, Number(evt.duration) || 0);
       kurfaNoteNativeExoProgress(cur, evt);
@@ -24821,6 +24834,8 @@ window.kurfaOnAndroidUpdateEvent = function(statusText, hasUpdate) {
     showUpdateAvailableBanner(m ? m[0] : '');
   }
 };
+
+try { initOfflineListeners(); } catch (_) {}
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
