@@ -2466,6 +2466,28 @@ body.dark-mode ::-webkit-scrollbar {
     transform-origin: center center;
   }
 
+  /* Artwork-missing placeholder: deterministic gradient + track initial instead
+     of the giant cropped logo glyph the old onerror fallback produced. */
+  .kurfa-mini-art-bleed {
+    background: linear-gradient(115deg, rgba(var(--kurfa-art-rgb, 139, 92, 246), 0.55), rgba(var(--kurfa-art-rgb, 139, 92, 246), 0.12));
+  }
+  .kurfa-mini-art-bleed::after {
+    content: attr(data-initial, '');
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 16px;
+    font-size: 26px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.88);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .kurfa-mini-art-bleed.kurfa-art-fallback #player-thumb-mobile { opacity: 0; }
+  .kurfa-mini-art-bleed.kurfa-art-fallback::after { opacity: 1; }
+
   .kurfa-mini-track-info {
     padding-left: 34px;
   }

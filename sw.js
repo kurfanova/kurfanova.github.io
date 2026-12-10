@@ -3,16 +3,21 @@
 // CACHE_NAME embeds that semantic version plus content hashes so registration
 // and cache are always aligned after build_perf.mjs runs.
 const SW_VERSION = '4.5.1';
-const CACHE_NAME = 'kurfanova-shell-4.5.1-ddf8af45_452d8a49';
+const CACHE_NAME = 'kurfanova-shell-4.5.1-4acddc82_03d77943';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
+// Thumbnails get their own long-lived cache (never wiped by shell updates) so
+// downloaded/favorite artwork survives offline. ytimg was previously bypassed
+// entirely, so every offline cover fell back to the logo.
+const THUMB_CACHE_NAME = 'kurfa-thumbs-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=ddf8af45',
-  './app.min.js?v=452d8a49',
+  './style.min.css?v=4acddc82',
+  './app.min.js?v=03d77943',
   './kurfamuzik_logo_96.webp',
+  './kurfamuzik_logo.png',
   './manifest.json',
   './explore-seed.json',
   './assets/fonts/fonts.css',
@@ -138,7 +143,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys.map((key) => {
-            if (key !== CACHE_NAME && key !== FONT_CACHE_NAME && (key.startsWith('kurfa-') || key.startsWith('kurfanova-'))) {
+            if (key !== CACHE_NAME && key !== FONT_CACHE_NAME && key !== THUMB_CACHE_NAME && (key.startsWith('kurfa-') || key.startsWith('kurfanova-'))) {
               return caches.delete(key);
             }
             return Promise.resolve(false);
@@ -184,6 +189,32 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/__kurfa_prefetch__/')) return;
   if (url.pathname.startsWith('/__kurfa_local_lyrics__')) return;
   if (url.pathname.includes('/api/')) return;
+  if (url.hostname === 'i.ytimg.com' || url.hostname.endsWith('.ytimg.com')) {
+    if (request.destination === 'image' || /\/vi\/[^/]+\//.test(url.pathname)) {
+      event.respondWith((async () => {
+        const cache = await caches.open(THUMB_CACHE_NAME);
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        try {
+          const netRes = await fetch(request);
+          if (netRes && (netRes.ok || netRes.type === 'opaque')) {
+            cache.put(request, netRes.clone()).then(async () => {
+              try {
+                const keys = await cache.keys();
+                if (keys.length > 400) {
+                  await Promise.all(keys.slice(0, keys.length - 400).map((k) => cache.delete(k)));
+                }
+              } catch (_) {}
+            }).catch(() => {});
+          }
+          return netRes;
+        } catch (_) {
+          return new Response('', { status: 503, statusText: 'Service Unavailable' });
+        }
+      })());
+      return;
+    }
+  }
   if (shouldBypassHost(url.hostname)) return;
   if (url.origin !== self.location.origin) return;
   if (url.pathname.toLowerCase().endsWith('.apk') || url.pathname.toLowerCase().endsWith('.exe') || url.pathname.toLowerCase().endsWith('.zip') || url.pathname.toLowerCase().endsWith('.user.js')) return;

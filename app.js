@@ -5830,6 +5830,12 @@ let __lastNativePlaybackSync = null;
 function syncNativeAppPlaybackState(playing, force = false) {
   const next = Boolean(playing);
   if (!force && __lastNativePlaybackSync === next) return;
+  // Chromium can involuntarily pause media when the app is hidden (YT guardian,
+  // <video> pause events). That is NOT a user pause: reporting "not playing"
+  // then would drop the native foreground service and the process could be
+  // killed while Chrome opens. Genuine pauses set userPaused first or use force.
+  if (!next && !force && typeof document !== 'undefined' && document.hidden
+      && !state.userPaused && state.currentTrack && state._activeMediaEngine !== 'none') return;
   __lastNativePlaybackSync = next;
   try {
     if (window.KurfaAndroidBridge && typeof window.KurfaAndroidBridge.setNativePlaybackState === 'function') {
@@ -8244,6 +8250,29 @@ function updateMediaSession(track) {
   }
 }
 
+function applyTrackThumbWithFallback(imgEl, src, track) {
+  if (!imgEl) return;
+  const bleed = imgEl.closest ? imgEl.closest('.kurfa-mini-art-bleed') : null;
+  if (bleed) {
+    bleed.classList.remove('kurfa-art-fallback');
+    bleed.dataset.initial = String(track?.title || '?').trim().charAt(0).toLocaleUpperCase('tr-TR') || '?';
+    if (typeof getDeviceHueRgb === 'function') {
+      bleed.style.setProperty('--kurfa-art-rgb', getDeviceHueRgb(track?.title || track?.artist || 'k'));
+    }
+  }
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    if (bleed) {
+      // Offline/missing artwork: show generated gradient + initial, never the
+      // cropped logo glyph (the "big letter" bug in the mini-player bleed).
+      bleed.classList.add('kurfa-art-fallback');
+    } else {
+      imgEl.src = './kurfamuzik_logo_96.webp';
+    }
+  };
+  imgEl.src = src;
+}
+
 function updatePlayerTrackUI(track) {
   const defaultPlaceholder = "./kurfamuzik_logo_96.webp";
   if (!track) {
@@ -8275,7 +8304,7 @@ function updatePlayerTrackUI(track) {
     : (getAppLanguage() === 'en' ? 'Artist' : 'Sanatçı');
 
   // Desktop elements
-  if (DOM.playerThumb) DOM.playerThumb.src = safeThumb;
+  applyTrackThumbWithFallback(DOM.playerThumb, safeThumb, track);
   if (DOM.playerTitle) DOM.playerTitle.textContent = cleanTitle;
   if (DOM.playerArtist) DOM.playerArtist.textContent = cleanArtist;
   if (DOM.playerTimeDur) DOM.playerTimeDur.textContent = track.duration || "3:30";
@@ -8285,7 +8314,7 @@ function updatePlayerTrackUI(track) {
   }
 
   // Mobile mini elements
-  if (DOM.playerThumbMobile) DOM.playerThumbMobile.src = safeThumb;
+  applyTrackThumbWithFallback(DOM.playerThumbMobile, safeThumb, track);
   if (DOM.playerTitleMobile) DOM.playerTitleMobile.textContent = cleanTitle;
   if (DOM.playerArtistMobile) DOM.playerArtistMobile.textContent = cleanArtist;
 
@@ -8302,7 +8331,7 @@ function updatePlayerTrackUI(track) {
   } catch (e) {}
 
   // Visualizer / Lyrics tab sync
-  if (DOM.deckCoverImg) DOM.deckCoverImg.src = safeThumb;
+  applyTrackThumbWithFallback(DOM.deckCoverImg, safeThumb, track);
   if (DOM.deckTitle) DOM.deckTitle.textContent = cleanTitle;
   if (DOM.deckArtist) DOM.deckArtist.textContent = cleanArtist;
   if (typeof LiquidBackground !== 'undefined' && typeof LiquidBackground.updateForTrack === 'function') {
@@ -10901,7 +10930,7 @@ function renderSearchDiscoveryHub() {
         card.className = 'group w-36 sm:w-40 flex-shrink-0 p-2.5 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low border border-surface-container/60 hover:border-primary/40 transition-all cursor-pointer flex flex-col gap-2 shadow-xs';
         card.innerHTML = `
           <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container-high">
-            <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+            <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
             <button type="button" class="absolute right-2 bottom-2 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
               <span class="material-symbols-outlined text-[18px] filled">play_arrow</span>
             </button>
@@ -11139,7 +11168,7 @@ function renderSearchResults(results, query) {
     card.innerHTML = `
       <div class="flex items-center gap-3 min-w-0 flex-1 pr-3 overflow-hidden cursor-pointer track-info-click">
         <div class="relative w-12 h-12 rounded-lg overflow-hidden bg-surface-container-high flex-shrink-0">
-          <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+          <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
           <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <span class="material-symbols-outlined text-white text-[24px]">${isPlayingCurrent ? 'pause' : 'play_arrow'}</span>
           </div>
@@ -11304,7 +11333,7 @@ function createAlbumCard(album) {
   card.className = 'kurfa-album-card group flex flex-col text-left p-2.5 rounded-2xl transition-all cursor-pointer';
   card.innerHTML = `
     <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-2.5 shadow-sm bg-surface-container-high flex-shrink-0">
-      <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(titleText)}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+      <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(titleText)}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
       <button type="button" class="kurfa-album-quick-play absolute right-2 bottom-2 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all hover:scale-110 active:scale-95" title="${escapeHtml(t('player.play_btn'))}">
         <span class="material-symbols-outlined text-[18px] filled">play_arrow</span>
       </button>
@@ -11414,7 +11443,7 @@ function renderSearchTopSongsCard(tracks, query) {
     row.className = 'w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container/60 transition-colors text-left group';
     row.innerHTML = `
       <div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container-high flex-shrink-0">
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
       </div>
       <div class="min-w-0 flex-1">
         <p class="text-xs font-bold text-on-surface truncate group-hover:text-primary transition-colors">${safeTitle}</p>
@@ -11446,7 +11475,7 @@ function renderSpotlightCard(track) {
     <div class="kurfa-spotlight-ambient" style="background-image: url('${safeThumb}');" aria-hidden="true"></div>
     <div class="relative z-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-5 w-full">
       <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shadow-lg ring-1 ring-black/10 dark:ring-white/10 bg-surface-container-high flex-shrink-0 group cursor-pointer" id="spotlight-thumb-btn">
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
         <div class="absolute right-2 bottom-2 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
           <span class="material-symbols-outlined text-[18px] filled">play_arrow</span>
         </div>
@@ -11618,7 +11647,7 @@ function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
       const safeThumb = safeUrl(e.thumbnail, './kurfamuzik_logo.png');
       html += `
         <button type="button" role="option" id="kurfa-suggest-opt-${idx}" data-suggest-idx="${idx}" aria-selected="false" class="kurfa-suggest-item">
-          <img src="${escapeHtml(safeThumb)}" alt="" class="kurfa-suggest-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./kurfamuzik_logo.png'">
+          <img src="${escapeHtml(safeThumb)}" alt="" class="kurfa-suggest-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./kurfamuzik_logo_96.webp'">
           <span class="kurfa-suggest-text-wrap">
             <span class="kurfa-suggest-title">${highlightSuggestMatch(e.title, cleanQ)}</span>
             <span class="kurfa-suggest-sub">${escapeHtml(e.artist || 'YouTube Music')}</span>
@@ -12065,7 +12094,7 @@ function renderPopularCardsGrid() {
     card.className = "group relative rounded-2xl bg-surface-container-lowest p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer border border-transparent hover:border-surface-container";
     card.innerHTML = `
       <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-space-sm bg-surface-container-high">
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <button type="button" class="btn-card-add-pl absolute left-2.5 top-2.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm text-white flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 hover:scale-110 hover:text-primary transition-all duration-200 z-10" title="${escapeHtml(t('player.add_to_playlist'))}">
           <span class="material-symbols-outlined text-[18px]">add</span>
         </button>
@@ -12115,7 +12144,7 @@ function renderHomeTracklistTable() {
         <button type="button" class="btn-play-row w-5 text-center hidden group-hover:flex items-center justify-center flex-shrink-0 text-on-surface" title="${escapeHtml(t('player.play_btn'))}">
           <span class="material-symbols-outlined text-[18px]">${isPlayingCurrent ? 'pause' : 'play_arrow'}</span>
         </button>
-        <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-2 min-w-0">
             <span class="kurfa-row-title text-xs md:text-sm font-bold truncate block text-on-surface">${safeTitle}</span>
@@ -12225,7 +12254,7 @@ function renderTrendlerCardsGrid() {
     card.className = "group relative kurfa-trend-card w-56 sm:w-64 flex-shrink-0 p-2.5 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 cursor-pointer border border-surface-container/50 hover:border-primary/40 flex flex-col shadow-sm";
     card.innerHTML = `
       <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-2 bg-surface-container-high">
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-[10px] font-black border border-white/10 shadow-sm">
           #${index + 1} Trend
         </div>
@@ -12798,7 +12827,7 @@ function renderArtistTracks(tracks, artistName) {
           <span class="material-symbols-outlined text-[18px] filled">${isPlayingCurrent ? 'pause' : 'play_arrow'}</span>
         </button>
 
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover flex-shrink-0 shadow-sm bg-surface-container-high" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover flex-shrink-0 shadow-sm bg-surface-container-high" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-2 min-w-0">
             <span class="kurfa-row-title text-xs sm:text-sm font-bold truncate block text-on-surface">${safeTitle}</span>
@@ -13273,7 +13302,7 @@ function renderFavoritesTable() {
     row.innerHTML = `
       <div class="flex items-center gap-3 min-w-0 flex-1 pr-3 overflow-hidden">
         <span class="w-5 flex items-center justify-center flex-shrink-0 text-xs font-bold font-mono tabular-nums text-on-surface-variant">${isCurrentRow ? renderMiniEqBarsHtml(isPlayingCurrent) : (index + 1)}</span>
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-2 min-w-0">
             <span class="kurfa-row-title text-xs md:text-sm font-bold truncate block text-on-surface group-hover:text-primary transition-colors">${safeTitle}</span>
@@ -13372,7 +13401,7 @@ function renderDownloadsTable() {
     row.innerHTML = `
       <div class="flex items-center gap-3 min-w-0 flex-1 pr-3 overflow-hidden">
         <span class="w-5 text-center text-xs font-bold text-on-surface-variant font-mono track-idx-num flex items-center justify-center flex-shrink-0">${isCurrent ? renderMiniEqBarsHtml(isPlayingCurrent) : (index + 1)}</span>
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="kurfa-row-title text-xs md:text-sm font-bold text-on-surface truncate block group-hover:text-primary transition-colors">${safeTitle}</span>
@@ -13470,7 +13499,7 @@ function renderPlaylistTracksTable() {
         <span class="w-6 text-center text-xs font-bold font-mono tabular-nums flex items-center justify-center flex-shrink-0 text-on-surface-variant">
           ${isCurrent ? renderMiniEqBarsHtml(isPlayingCurrent) : (index + 1)}
         </span>
-        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
           <div class="flex items-center gap-2 min-w-0">
             <span class="kurfa-row-title text-xs md:text-sm font-bold truncate block text-on-surface">${safeTitle}</span>
@@ -13647,7 +13676,7 @@ function renderQueueDrawerList() {
       row.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <span class="w-5 text-center text-[11px] font-bold font-mono tabular-nums text-on-surface-variant flex-shrink-0">${uIdx + 1}</span>
-          <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+          <img src="${safeThumb}" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
           <div class="flex flex-col min-w-0 flex-1">
             <span class="kurfa-row-title text-xs font-bold text-on-surface truncate">${safeTitle}</span>
             <span class="kurfa-row-artist text-[11px] text-on-surface-variant truncate">${safeArtist}</span>
@@ -13710,7 +13739,7 @@ function renderQueueDrawerList() {
     item.innerHTML = `
       <div class="flex items-center gap-2.5 min-w-0 flex-1 pr-1 overflow-hidden">
         <div class="relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-black/10 dark:bg-white/5">
-          <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+          <img src="${safeThumb}" alt="${safeTitle}" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
           ${isCurrent ? `<div class="absolute inset-0 bg-black/45 backdrop-blur-[1px] flex items-center justify-center text-white">${renderMiniEqBarsHtml(state.isPlaying)}</div>` : ''}
         </div>
         <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
@@ -13878,7 +13907,7 @@ function renderQueueRecommendationsList(recs) {
       row.className = 'track-row kurfa-rec-row flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl cursor-pointer group select-none';
       row.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
-          <img src="${safeThumb}" alt="${safeTitle}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png'">
+          <img src="${safeThumb}" alt="${safeTitle}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp'">
           <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
             <span class="text-xs font-semibold text-on-surface truncate block">${safeTitle}</span>
             <span class="text-[11px] text-on-surface-variant truncate block">${safeArtist}${safeDur ? ` \u2022 ${safeDur}` : ''}</span>
@@ -18506,7 +18535,7 @@ function renderStatsDashboard() {
       tracksList.innerHTML = sum.topTracks.map((tr, i) => `
         <div class="kurfa-stats-track" data-stat-track-idx="${i}" role="button" tabindex="0" aria-label="${escapeHtml(tr.title)} - ${escapeHtml(tr.artist)}">
           <span class="kurfa-stats-rank kurfa-stats-rank-${i + 1}">${i + 1}</span>
-          <img src="${escapeHtml(safeUrl(tr.thumb, './kurfamuzik_logo.png'))}" alt="" class="w-10 h-10 rounded-xl object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null;this.src='./kurfamuzik_logo.png';">
+          <img src="${escapeHtml(safeUrl(tr.thumb, './kurfamuzik_logo.png'))}" alt="" class="w-10 h-10 rounded-xl object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null;this.src='./kurfamuzik_logo_96.webp';">
           <div class="min-w-0 flex-1">
             <p class="text-xs font-bold text-on-surface truncate">${escapeHtml(tr.title)}</p>
             <p class="text-[11px] text-on-surface-variant truncate">${escapeHtml(tr.artist)}</p>
@@ -19688,7 +19717,7 @@ function renderQuickPicksGrid(seeds) {
     const safeArtist = escapeHtml(extractCleanArtistFromTrack(track) || track.artist || (isEn ? 'Artist' : 'Sanatçı'));
     const safeThumb = escapeHtml(safeUrl(getTrackThumbnail(track), './kurfamuzik_logo.png'));
     card.innerHTML = `
-      <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+      <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-surface-container-high" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
       <div class="flex flex-col min-w-0 flex-1">
         <span class="text-xs font-bold text-on-surface truncate">${safeTitle}</span>
         <span class="text-[11px] text-on-surface-variant truncate">${safeArtist}</span>
@@ -19759,7 +19788,7 @@ function renderDynamicMixesGrid(seeds) {
       const safeCover = escapeHtml(safeUrl(mix.cover, './kurfamuzik_logo.png'));
       card.innerHTML = `
         <div class="relative aspect-square rounded-xl overflow-hidden bg-surface-container-high mb-2.5">
-          <img src="${safeCover}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+          <img src="${safeCover}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
           <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
           <span class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
             <span class="material-symbols-outlined text-[20px] filled">play_arrow</span>
@@ -19793,7 +19822,7 @@ function renderAlbumShelfInto(container, albums, horizontal = true) {
     const safeCover = escapeHtml(safeUrl(alb.cover || alb.thumbnail, './kurfamuzik_logo.png'));
     card.innerHTML = `
       <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-2.5 bg-surface-container-high">
-        <img src="${safeCover}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeCover}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <span class="absolute right-2.5 bottom-2.5 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
           <span class="material-symbols-outlined text-[20px] filled">play_arrow</span>
         </span>
@@ -19906,7 +19935,7 @@ function renderPersonalizedRecommendationsGrid(tracks) {
     const safeThumb = escapeHtml(safeUrl(getTrackThumbnail(track), './kurfamuzik_logo.png'));
     card.innerHTML = `
       <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-2.5 bg-surface-container-high">
-        <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeThumb}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <button type="button" class="absolute right-2.5 bottom-2.5 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
           <span class="material-symbols-outlined text-[20px] filled">play_arrow</span>
         </button>
@@ -20002,7 +20031,7 @@ function renderFreshReleasesGrid() {
     card.className = "group relative rounded-2xl bg-surface-container-lowest p-3 shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer border border-transparent hover:border-surface-container";
     card.innerHTML = `
       <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-2.5 bg-surface-container-high">
-        <img src="${thumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${thumb}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold">
           ${safeTag}
         </div>
@@ -20184,7 +20213,7 @@ function renderCustomPlaylistsGrid(filterText) {
 
     card.innerHTML = `
       <div class="relative w-full aspect-square rounded-xl overflow-hidden mb-2.5 bg-surface-container-high">
-        <img src="${thumb}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${thumb}" alt="${safeName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
         <button type="button" class="btn-play-custom-pl absolute right-2.5 bottom-2.5 w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:scale-110 active:scale-95" title="${escapeHtml(t('library.play_all'))}">
           <span class="material-symbols-outlined text-[24px] filled">play_arrow</span>
@@ -20448,7 +20477,7 @@ function openCustomPlaylistDetail(playlistId) {
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0 flex-1 pr-3 overflow-hidden">
             <span class="w-5 text-center text-xs font-bold text-on-surface-variant font-mono track-idx-num flex items-center justify-center flex-shrink-0">${isCurrent ? renderMiniEqBarsHtml(isPlayingCurrent) : (index + 1)}</span>
-            <img src="${thumb}" alt="${safeTitle}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+            <img src="${thumb}" alt="${safeTitle}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
             <div class="flex flex-col min-w-0 flex-1 overflow-hidden">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="kurfa-row-title text-xs font-bold text-on-surface truncate block group-hover:text-primary transition-colors">${safeTitle}</span>
@@ -20659,7 +20688,7 @@ function renderSpotifyPlaylistsGrid() {
 
     card.innerHTML = `
       <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-surface-container-high">
-        <img src="${coverUrl}" alt="${safePlTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${coverUrl}" alt="${safePlTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
         <button type="button" aria-label="${escapeHtml(t('library.play_all'))}" class="btn-play-card absolute bottom-2 right-2 w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center shadow-lg transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all hover:scale-105 active:scale-95" title="${escapeHtml(t('library.play_all'))}">
           <span class="material-symbols-outlined text-[22px] filled">play_arrow</span>
@@ -21417,7 +21446,7 @@ function renderGoogleAccountsList() {
     card.className = `flex items-center justify-between p-3 rounded-2xl hover:bg-surface-container cursor-pointer transition-all border ${isCurrent ? 'border-primary bg-primary/10' : 'border-surface-container bg-surface-container-low'}`;
     card.innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
-        <img src="${safeAvatar}" alt="${safeName}" class="w-10 h-10 rounded-full object-cover border border-surface-container flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+        <img src="${safeAvatar}" alt="${safeName}" class="w-10 h-10 rounded-full object-cover border border-surface-container flex-shrink-0" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         <div class="flex flex-col min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-bold text-on-surface truncate">${safeName}</span>
@@ -22401,7 +22430,7 @@ async function openDocumentPipPlayer() {
           </div>
         </div>
         <div class="pip-art-wrap">
-          <img id="pip-ext-cover" class="pip-cover-img" src="${safeThumb}" alt="${safeTitle}" onerror="this.onerror=null; this.src='./kurfamuzik_logo.png';">
+          <img id="pip-ext-cover" class="pip-cover-img" src="${safeThumb}" alt="${safeTitle}" onerror="this.onerror=null; this.src='./kurfamuzik_logo_96.webp';">
         </div>
         <div class="pip-scrim"></div>
         <div class="pip-hud">
@@ -23434,6 +23463,9 @@ function setupEventListeners() {
     DOM.videoEngine.addEventListener('pause', () => {
       clearVideoStallWatchdog();
       if (state._switchingDeckMode) return;
+      // Hidden-app pause is Chromium's doing, not the user's (a real pause sets
+      // userPaused first via pausePlayback). Don't convert it into a user pause.
+      if (typeof document !== 'undefined' && document.hidden && !state.userPaused) return;
       if (state._activeMediaEngine === 'native-video' && DOM.videoEngine.getAttribute('src') && !DOM.videoEngine.seeking && !DOM.videoEngine.ended) {
         state.userPaused = true;
         state.isPlaying = false;
@@ -23647,11 +23679,18 @@ function initApp() {
       trimKurfaRuntimeCaches(Boolean(document.hidden));
     }
     if (typeof LyricsClock !== 'undefined') LyricsClock.syncState();
-    if (!document.hidden && typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine() && typeof scanLocalDeviceAudio === 'function') {
-      const nowMs = Date.now();
-      if (nowMs - _lastAndroidAutoScanAt >= 30000) {
-        _lastAndroidAutoScanAt = nowMs;
-        scanLocalDeviceAudio(false, true);
+    if (!document.hidden && typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()) {
+      // Falses dropped while hidden (queue end / guardian exhaustion) never
+      // reached native; force one authoritative resync on return.
+      if (typeof syncNativeAppPlaybackState === 'function') {
+        try { syncNativeAppPlaybackState(state.isPlaying, true); } catch (_) {}
+      }
+      if (typeof scanLocalDeviceAudio === 'function') {
+        const nowMs = Date.now();
+        if (nowMs - _lastAndroidAutoScanAt >= 30000) {
+          _lastAndroidAutoScanAt = nowMs;
+          scanLocalDeviceAudio(false, true);
+        }
       }
     }
   });
@@ -24137,7 +24176,7 @@ async function scanLocalDeviceAudio(userInitiated = false, silent = false) {
       const timer = setTimeout(() => {
         __kurfaPendingLocalAudioScans.delete(reqId);
         resolve({ success: false, tracks: [] });
-      }, 15000);
+      }, 60000);
       __kurfaPendingLocalAudioScans.set(reqId, (data) => {
         clearTimeout(timer);
         resolve(data || { success: false, tracks: [] });
@@ -24156,10 +24195,18 @@ async function scanLocalDeviceAudio(userInitiated = false, silent = false) {
       return;
     }
 
+    if (res && res.success === false) {
+      // Timeout/native failure must never wipe an already-scanned library
+      // (with 2000+ tracks a slow scan is more likely than an empty device).
+      if (!silent) renderDeviceAudioList(document.getElementById('device-audio-filter')?.value || '');
+      return;
+    }
+
     state.deviceAudioTracks = (Array.isArray(res?.tracks) ? res.tracks : []).map((t, i) => ({
       ...cleanLocalTrackMeta(t),
       _scanOrder: i
     }));
+    state.deviceAudioTotalCount = Number(res?.totalCount) || state.deviceAudioTracks.length;
     renderDeviceAudioList(document.getElementById('device-audio-filter')?.value || '');
     if (typeof updateKutuphaneBadges === 'function') updateKutuphaneBadges();
     return;
@@ -24458,9 +24505,21 @@ function getDeviceHueRgb(seed) {
   return hues[Math.abs(h) % hues.length];
 }
 
+function normalizeDeviceSearchText(value) {
+  // Turkish-aware + diacritic-insensitive matching: typing "ibrahim" must find
+  // "İbrahim", "isik" must find "Işık". Default toLowerCase missed both (İ folds
+  // to i+combining-dot, ş/ğ/ü/ö/ç never match their ASCII letters).
+  return String(value || '')
+    .replace(/İ/g, 'i').replace(/I/g, 'ı')
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/ı/g, 'i');
+}
+
 function getFilteredSortedDeviceTracks(filterText = '') {
   const all = Array.isArray(state.deviceAudioTracks) ? state.deviceAudioTracks : [];
-  const q = String(filterText !== undefined && filterText !== null ? filterText : (document.getElementById('device-audio-filter')?.value || '')).trim().toLowerCase();
+  const q = normalizeDeviceSearchText(String(filterText !== undefined && filterText !== null ? filterText : (document.getElementById('device-audio-filter')?.value || '')).trim());
+  const qTokens = q ? q.split(/\s+/).filter(Boolean) : [];
   const mode = state.deviceAudioFilterMode || 'all';
   const sortKey = state.deviceAudioSort || 'newest';
   const thirtyDaysAgo = Date.now() - 30 * 86400000;
@@ -24468,8 +24527,10 @@ function getFilteredSortedDeviceTracks(filterText = '') {
   let list = all.filter(t => {
     if (!t) return false;
     if (q) {
-      const hay = `${t.title || ''} ${t.artist || ''} ${t.album || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+      const haySrc = `${t.title || ''} ${t.artist || ''} ${t.album || ''}`;
+      const hay = (t._searchHaySrc === haySrc && t._searchHay) ? t._searchHay : normalizeDeviceSearchText(haySrc);
+      t._searchHay = hay; t._searchHaySrc = haySrc;
+      if (!qTokens.every((tok) => hay.includes(tok))) return false;
     }
     if (mode === 'recent') {
       const ts = Number(t.dateAdded || t.addedAt || 0);
@@ -24525,6 +24586,13 @@ function setDeviceAudioFilterMode(mode) {
 }
 window.setDeviceAudioFilterMode = setDeviceAudioFilterMode;
 
+let __deviceSearchDebounceTimer = null;
+function onDeviceAudioFilterInput(value) {
+  if (__deviceSearchDebounceTimer) clearTimeout(__deviceSearchDebounceTimer);
+  __deviceSearchDebounceTimer = setTimeout(() => renderDeviceAudioList(value), 150);
+}
+window.onDeviceAudioFilterInput = onDeviceAudioFilterInput;
+
 function clearDeviceAudioFilter() {
   const inp = document.getElementById('device-audio-filter');
   if (inp) inp.value = '';
@@ -24553,9 +24621,11 @@ function renderDeviceAudioList(filterText = '') {
 
   if (badgeEl) badgeEl.textContent = String(all.length);
   if (countEl) {
-    countEl.textContent = filtered.length === all.length
-      ? `${all.length} Parça • ${durSummary}`
-      : `${filtered.length}/${all.length} Parça • ${durSummary}`;
+    const totalCount = Number(state.deviceAudioTotalCount) || all.length;
+    const baseLabel = filtered.length === all.length
+      ? (totalCount > all.length ? `${all.length}/${totalCount} Parça` : `${all.length} Parça`)
+      : `${filtered.length}/${all.length} Parça`;
+    countEl.textContent = `${baseLabel} • ${durSummary}`;
   }
   if (!listEl) return;
 

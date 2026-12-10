@@ -142,7 +142,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=ddf8af45">
+  <link rel="stylesheet" href="./style.min.css?v=4acddc82">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -1223,7 +1223,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <div class="kurfa-device-search-wrap flex-1 min-w-0">
                 <span class="material-symbols-outlined kurfa-device-search-icon">search</span>
-                <input type="text" id="device-audio-filter" placeholder="Cihazdaki şarkılarda ara..." data-i18n-placeholder="library.device_filter_placeholder" aria-label="Cihazdaki şarkılarda ara" data-i18n-aria="library.device_filter_placeholder" class="kurfa-device-search-input" oninput="renderDeviceAudioList(this.value)">
+                <input type="text" id="device-audio-filter" placeholder="Cihazdaki şarkılarda ara..." data-i18n-placeholder="library.device_filter_placeholder" aria-label="Cihazdaki şarkılarda ara" data-i18n-aria="library.device_filter_placeholder" class="kurfa-device-search-input" oninput="onDeviceAudioFilterInput(this.value)">
                 <button type="button" id="device-audio-clear-btn" aria-label="Aramayı temizle" onclick="clearDeviceAudioFilter()" class="kurfa-device-search-clear hidden">
                   <span class="material-symbols-outlined text-[16px]">close</span>
                 </button>
@@ -3653,6 +3653,6 @@
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=452d8a49"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=03d77943"></script>
 </body>
 </html>
