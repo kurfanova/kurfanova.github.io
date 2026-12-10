@@ -3454,8 +3454,17 @@ function initWebAutoUpdater() {
     }).catch(() => {});
 
     let __swReloading = false;
+    window.__kurfaSwReloadDeferred = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadControllerOnBoot || __swReloading) return;
+      // Never reload over wanted playback (incl. the window where Chromium
+      // already paused the element but the user never paused) or while
+      // hidden: defer until visible again (handled in visibilitychange).
+      const wantsPlaybackNow = typeof state !== 'undefined' && Boolean(state.currentTrack) && !state.userPaused && Boolean(state.isPlaying || state._activeMediaEngine === 'native-exo');
+      if (wantsPlaybackNow || (typeof document !== 'undefined' && document.hidden)) {
+        window.__kurfaSwReloadDeferred = true;
+        return;
+      }
       if (typeof state !== 'undefined' && state.isPlaying) return;
       // Native ExoPlayer can be playing while JS state.isPlaying is still false
       // (fresh page before the first state event); reloading mid-song desyncs it.
@@ -4559,7 +4568,9 @@ function compactTrackForStorage(t) {
     source: t.source || null,
     audiusStreamUrl: t.audiusStreamUrl || null,
     isLocal: Boolean(t.isLocal),
-    streamUrl: t.streamUrl || null
+    streamUrl: t.streamUrl || null,
+    filePath: t.filePath || null,
+    mediaId: t.mediaId || null
   };
 }
 
@@ -5834,7 +5845,9 @@ function syncNativeAppPlaybackState(playing, force = false) {
   // <video> pause events). That is NOT a user pause: reporting "not playing"
   // then would drop the native foreground service and the process could be
   // killed while Chrome opens. Genuine pauses set userPaused first or use force.
-  if (!next && !force && typeof document !== 'undefined' && document.hidden
+  const __recentlyHidden = (typeof document !== 'undefined' && document.hidden)
+    || (Date.now() - (Number(state._lastHiddenAtMs) || 0) < 2500);
+  if (!next && !force && __recentlyHidden
       && !state.userPaused && state.currentTrack && state._activeMediaEngine !== 'none') return;
   __lastNativePlaybackSync = next;
   try {
@@ -6170,7 +6183,7 @@ function onPlayerStateChange(event) {
             if (guardToken !== currentPlaybackToken || state.userPaused || state._switchingDeckMode) return;
             try {
               const ps = typeof state.ytPlayer.getPlayerState === 'function' ? state.ytPlayer.getPlayerState() : -1;
-              if (ps !== 1 && ps !== 3) {
+              if (ps !== 1 && ps !== 3 && state.userPaused) {
                 state.isPlaying = false;
                 updatePlayPauseUI(false);
                 syncAndroidPaused();
@@ -6181,9 +6194,25 @@ function onPlayerStateChange(event) {
       }, 150);
       return;
     }
-    state.isPlaying = false;
-    updatePlayPauseUI(false);
-    syncAndroidPaused();
+    // Guardian exhausted: while the user still wants playback, keep isPlaying
+    // true so the visibility-return handler retries playVideo() instead of
+    // stranding the song paused with native already told "not playing".
+    if (state.userPaused) {
+      state.isPlaying = false;
+      updatePlayPauseUI(false);
+      syncAndroidPaused();
+    } else {
+      // Still wanted: one delayed retry so a foregrounded double-pause does
+      // not wedge the UI in "playing" silence until the next app switch.
+      setTimeout(() => {
+        try {
+          if (!state.userPaused && state.isPlaying && state.ytReady && state.ytPlayer && typeof state.ytPlayer.playVideo === 'function') {
+            const __ps = typeof state.ytPlayer.getPlayerState === 'function' ? state.ytPlayer.getPlayerState() : -1;
+            if (__ps !== 1 && __ps !== 3) state.ytPlayer.playVideo();
+          }
+        } catch (_) {}
+      }, 3000);
+    }
   } else if (event.data === YT.PlayerState.ENDED) {
     clearTimeout(state._stallWatchdogTimer);
     handleTrackEnd();
@@ -6901,6 +6930,7 @@ function playTrackById(videoId, arg2, arg3, arg4, arg5, options = {}) {
   );
 
   state.userPaused = false;
+  state._userPauseInFlight = false;
   state._pendingAdWarnPlayback = null;
   clearTimeout(state._guardianResumeTimer);
   clearTimeout(state._errorSkipTimer);
@@ -7008,7 +7038,9 @@ function playTrackById(videoId, arg2, arg3, arg4, arg5, options = {}) {
     source: target.source || null,
     audiusStreamUrl: target.audiusStreamUrl || null,
     isLocal: Boolean(target.isLocal),
-    streamUrl: target.streamUrl || null
+    streamUrl: target.streamUrl || null,
+    filePath: target.filePath || null,
+    mediaId: target.mediaId || null
   }));
 
   const targetId = target?.id || cleanYtId;
@@ -7093,6 +7125,38 @@ function playTrackById(videoId, arg2, arg3, arg4, arg5, options = {}) {
   }
 
   const isLocalDeviceTrack = isLocalTrack || Boolean(target && target.isLocal);
+  const isDownloadedFileTrack = typeof target?.filePath === 'string' && /^(content|file):\/\//.test(target.filePath);
+  // Prefer service-side ExoPlayer for on-device files: it survives WebView
+  // renderer pressure and app switching that kills/chokes the <audio> path.
+  // Capability-gated with the WebView path as fallback (old APKs, failures).
+  const __localContentUri = isLocalDeviceTrack
+    ? (() => { const m = target?.mediaId || ((/^local_(\d+)$/.exec(String(rawId)) || [])[1]) || ((/__kurfa_local_audio\/(\d+)/.exec(String(target?.streamUrl || '')) || [])[1]); return m ? `content://media/external/audio/media/${m}` : null; })()
+    : (isDownloadedFileTrack ? target.filePath : null);
+  const __exoBridge = (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()) ? getAndroidExoBridge() : null;
+  if (__exoBridge && typeof __exoBridge.playNativeExo === 'function' && __localContentUri && !target.needsIdbBlob && !state._nativeExoFallbackActive && state.deckVisualMode !== 'video') {
+    try {
+      state._activeMediaEngine = 'native-exo';
+      state._nativeExoCurrentTime = normalizedStart;
+      state._nativeExoDuration = parseDurationToSec(target.duration) || 0;
+      state._nativeExoPlayRequestedAt = Date.now();
+      state._nativeExoLastBuffering = true;
+      state.isPlaying = true;
+      updatePlayPauseUI(true);
+      syncNativeAppPlaybackState(true);
+      if (typeof syncNativeFxParams === 'function') syncNativeFxParams();
+      if (typeof __exoBridge.setVolumeNativeExo === 'function') {
+        try { __exoBridge.setVolumeNativeExo(state.isMuted ? 0 : (state.volume ?? 0.8)); } catch (_) {}
+      }
+      kurfaResetNativeExoWatchdog(normalizedStart);
+      __exoBridge.playNativeExo(__localContentUri, String(target.title || 'Kurfamüzik'), String(target.artist || 'Sanatçı'), getTrackThumbnail(target), Number(normalizedStart) || 0);
+      scheduleNextTrackPrefetch(token);
+      return;
+    } catch (exoErr) {
+      console.warn('Native ExoPlayer local invocation failed, falling back:', exoErr);
+      state._activeMediaEngine = 'none';
+      state._nativeExoFallbackActive = true;
+    }
+  }
   if (isLocalDeviceTrack && DOM.audioEngine) {
     syncDeckVisualUIOnly('vinyl');
     syncPersistentPlayerPosition();
@@ -7451,11 +7515,13 @@ function loadDirectAudioStream(streamUrl, startSeconds, token, ytFallbackId) {
         if (ytFallbackId) {
           loadYouTubePlayback(ytFallbackId, state.currentTrack, safeFallbackStart, token, Boolean(state.ytReady && state.ytPlayer && typeof state.ytPlayer.loadVideoById === 'function'));
         } else {
+          // Sync BEFORE clearing the engine: the hidden-app guard keys off
+          // _activeMediaEngine, and clearing it first defeated the guard.
+          syncNativeAppPlaybackState(false);
           state._activeMediaEngine = 'none';
           state._activeTrackConfirmedPlaying = false;
           state.isPlaying = false;
           updatePlayPauseUI(false);
-          syncNativeAppPlaybackState(false);
         }
       });
     }
@@ -7721,6 +7787,7 @@ function togglePlay() {
 
 function resumePlayback() {
   state.userPaused = false;
+  state._userPauseInFlight = false;
   clearTimeout(state._guardianResumeTimer);
   clearTimeout(state._errorSkipTimer);
   clearTimeout(state._stallWatchdogTimer);
@@ -7732,8 +7799,9 @@ function resumePlayback() {
     state.currentTrack.source === 'local'
   ));
 
-  // 1. Local track resume: NEVER touch YouTube Player!
-  if (isLocalTrack) {
+  // 1. Local track resume: NEVER touch YouTube Player! (Local files playing
+  // through native ExoPlayer resume via branch 1b below, not the <audio> path.)
+  if (isLocalTrack && state._activeMediaEngine !== 'native-exo') {
     if (DOM.audioEngine && DOM.audioEngine.getAttribute('src') && !DOM.audioEngine.ended) {
       if (typeof KurfaDSP !== 'undefined') KurfaDSP.resumeContext();
       state._activeMediaEngine = 'audio';
@@ -7889,6 +7957,26 @@ function resumePlayback() {
 
 function pausePlayback(immediate = false) {
   state.userPaused = true;
+  // Marks element pause events caused by THIS call as user-initiated for the
+  // next moments; involuntary (Chromium) pauses never set it. Auto-clears so
+  // a later involuntary pause is still recognised as involuntary.
+  state._userPauseInFlight = true;
+  try {
+    clearTimeout(state._userPauseInFlightTimer);
+    state._userPauseInFlightTimer = setTimeout(() => { state._userPauseInFlight = false; }, 1500);
+  } catch (_) {}
+  try {
+    // Invalidate any wasPlaying crash snapshot: an explicit pause must never
+    // be "resumed" after a renderer kill.
+    if (state.currentTrack) {
+      safeSetStorage('kurfa_playback_resume_v1', JSON.stringify({
+        trackId: state.currentTrack.id || null,
+        ytId: state.currentTrack.ytId || null,
+        positionSec: Math.max(0, Number(state.currentPlayheadTime) || 0),
+        wasPlaying: false
+      }));
+    }
+  } catch (_) {}
   clearTimeout(state._guardianResumeTimer);
   clearTimeout(state._errorSkipTimer);
   clearTimeout(state._stallWatchdogTimer);
@@ -23088,6 +23176,14 @@ function setupEventListeners() {
       document.body.classList.toggle('kurfa-bg-idle', isHidden);
     }
     if (isHidden) {
+      // Snapshot "wants playback" at hide time: element pause events during
+      // backgrounding mutate userPaused/isPlaying, and the return handler
+      // must judge by user intent at hide time, not poisoned state.
+      try {
+        state._lastHiddenAtMs = Date.now();
+        state._wantsPlaybackAtHide = Boolean(state.currentTrack && state.isPlaying && !state.userPaused);
+        state._engineAtHide = state._activeMediaEngine || null;
+      } catch (_) {}
       if (seekbarRaf) {
         try { clearTimeout(seekbarRaf); cancelAnimationFrame(seekbarRaf); } catch (_) {}
         seekbarRaf = null;
@@ -23097,7 +23193,14 @@ function setupEventListeners() {
       }
     }
 
-    if (!state.userPaused && state.currentTrack && state.isPlaying) {
+    const __wantsResume = !state.userPaused && state.currentTrack && (state.isPlaying || state._wantsPlaybackAtHide);
+    if (__wantsResume) {
+      if (!isHidden && typeof KurfaDSP !== 'undefined' && typeof KurfaDSP.resumeContext === 'function') {
+        try { KurfaDSP.resumeContext(); } catch (_) {}
+      }
+      // _wantsPlaybackAtHide intentionally kept: it is overwritten on the
+      // next hide and gated by !userPaused, so a native state flip while
+      // hidden cannot strand the resume.
       const videoOwnsPlayback = state._activeMediaEngine === 'native-video' ||
         (state.deckVisualMode === 'video' && DOM.videoEngine && Boolean(DOM.videoEngine.getAttribute('src')));
       const audioOwnsPlayback = !videoOwnsPlayback && (
@@ -23106,15 +23209,15 @@ function setupEventListeners() {
       );
       if (videoOwnsPlayback) {
         if (DOM.videoEngine && DOM.videoEngine.getAttribute('src') && DOM.videoEngine.paused && !DOM.videoEngine.ended) {
-          try { DOM.videoEngine.play().catch(() => {}); } catch (_) {}
+          try { DOM.videoEngine.play().catch((e) => { try { console.warn('[kurfa] video visibility-resume rejected:', e && e.name); } catch (_) {} }); } catch (_) {}
         }
       } else if (audioOwnsPlayback) {
         if (DOM.audioEngine && DOM.audioEngine.getAttribute('src') && DOM.audioEngine.paused && !DOM.audioEngine.ended) {
           try {
-            DOM.audioEngine.play().catch(() => {});
+            DOM.audioEngine.play().catch((e) => { try { console.warn('[kurfa] audio visibility-resume rejected:', e && e.name); } catch (_) {} });
           } catch (e) {}
         }
-      } else if (state._activeMediaEngine === 'youtube' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.getPlayerState === 'function') {
+      } else if ((state._activeMediaEngine === 'youtube' || state._engineAtHide === 'youtube') && state.ytReady && state.ytPlayer && typeof state.ytPlayer.getPlayerState === 'function') {
         try {
           const pState = state.ytPlayer.getPlayerState();
           if (pState === 2 || pState === 5) {
@@ -23369,6 +23472,20 @@ function setupEventListeners() {
     });
     DOM.audioEngine.addEventListener('pause', () => {
       clearAudioStallWatchdog();
+      // Involuntary pause (not via pausePlayback): Chromium/focus paused the
+      // element. Don't flip user state and don't burn the 8 recovery attempts
+      // against a backgrounded renderer — schedule ONE delayed resume.
+      if (!state._userPauseInFlight && !state.userPaused && state.isPlaying && DOM.audioEngine.getAttribute('src')) {
+        setTimeout(() => {
+          try {
+            if (!state.userPaused && state.isPlaying && DOM.audioEngine && DOM.audioEngine.getAttribute('src') && DOM.audioEngine.paused && !DOM.audioEngine.ended && state._activeMediaEngine === 'audio') {
+              if (typeof KurfaDSP !== 'undefined') KurfaDSP.resumeContext();
+              DOM.audioEngine.play().catch((e) => { try { console.warn('[kurfa] audio involuntary-resume play rejected:', e && e.name); } catch (_) {} });
+            }
+          } catch (_) {}
+        }, 1500);
+        return;
+      }
       if (DOM.audioEngine.getAttribute('src') && state.userPaused) {
         syncNativeAppPlaybackState(false);
         state.isPlaying = false;
@@ -23463,9 +23580,11 @@ function setupEventListeners() {
     DOM.videoEngine.addEventListener('pause', () => {
       clearVideoStallWatchdog();
       if (state._switchingDeckMode) return;
-      // Hidden-app pause is Chromium's doing, not the user's (a real pause sets
-      // userPaused first via pausePlayback). Don't convert it into a user pause.
-      if (typeof document !== 'undefined' && document.hidden && !state.userPaused) return;
+      // A pause NOT initiated by pausePlayback() is involuntary (Chromium
+      // backgrounding — including pausing before visibilitychange fires).
+      // Never poison userPaused/isPlaying from it; the visibility-resume
+      // path (wants-playback snapshot) owns recovery.
+      if (!state._userPauseInFlight && !state.userPaused) return;
       if (state._activeMediaEngine === 'native-video' && DOM.videoEngine.getAttribute('src') && !DOM.videoEngine.seeking && !DOM.videoEngine.ended) {
         state.userPaused = true;
         state.isPlaying = false;
@@ -23566,6 +23685,24 @@ function initApp() {
     }
   }
 
+  // Renderer-death / SW-reload recovery: same WebView session (sessionStorage
+  // survives reloads/recreate, dies with the process) + a wasPlaying snapshot
+  // for the restored track => resume at position. Cold starts never autoplay.
+  let __kurfaCrashResume = null;
+  let __kurfaWasSameSession = false;
+  try {
+    const __wasAlive = sessionStorage.getItem('kurfa_was_alive') === '1';
+    __kurfaWasSameSession = __wasAlive;
+    sessionStorage.setItem('kurfa_was_alive', '1');
+    if (__wasAlive && state.currentTrack) {
+      const __snap = safeGetJSON('kurfa_playback_resume_v1', null);
+      const __snapId = __snap && (__snap.trackId || __snap.ytId);
+      if (__snap && __snap.wasPlaying && __snapId && (String(__snapId) === String(state.currentTrack.id || '') || String(__snapId) === String(state.currentTrack.ytId || ''))) {
+        __kurfaCrashResume = __snap;
+      }
+    }
+  } catch (_) {}
+
   // Sync queueIndex with locally restored last played track & persisted queue (0 server load, never auto-plays)
   if (typeof restorePersistedQueue === 'function') {
     restorePersistedQueue();
@@ -23602,6 +23739,27 @@ function initApp() {
     const estDur = parseDurationToSec(state.currentTrack.duration) || 210;
     state.currentPlayheadTime = 0;
     updateSeekbarUI(0, estDur);
+  }
+  if (!__kurfaCrashResume && __kurfaWasSameSession && state.currentTrack) {
+    try {
+      const __snap2 = safeGetJSON('kurfa_playback_resume_v1', null);
+      const __snapId2 = __snap2 && (__snap2.trackId || __snap2.ytId);
+      if (__snap2 && __snap2.wasPlaying && __snapId2 && (String(__snapId2) === String(state.currentTrack.id || '') || String(__snapId2) === String(state.currentTrack.ytId || ''))) {
+        __kurfaCrashResume = __snap2;
+      }
+    } catch (_) {}
+  }
+  if (__kurfaCrashResume && state.currentTrack && typeof playTrackById === 'function') {
+    // Defer until init settles; playTrackById honours startTime per engine.
+    const __resumeTrack = state.currentTrack;
+    const __resumePos = Math.max(0, Number(__kurfaCrashResume.positionSec) || 0);
+    setTimeout(() => {
+      try {
+        if (state.currentTrack && String(state.currentTrack.id || '') === String(__resumeTrack.id || '') && !state.isPlaying && !state.userPaused) {
+          playTrackById(__resumeTrack.id || __resumeTrack.ytId, __resumeTrack, __resumePos);
+        }
+      } catch (_) {}
+    }, 900);
   }
   setPlayerVolume(state.volume);
   updateLyricsDisplay();
@@ -23679,6 +23837,10 @@ function initApp() {
       trimKurfaRuntimeCaches(Boolean(document.hidden));
     }
     if (typeof LyricsClock !== 'undefined') LyricsClock.syncState();
+    if (!document.hidden && window.__kurfaSwReloadDeferred && typeof state !== 'undefined' && !state.isPlaying && state._activeMediaEngine !== 'native-exo') {
+      window.__kurfaSwReloadDeferred = false;
+      try { window.location.reload(); } catch (_) {}
+    }
     if (!document.hidden && typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()) {
       // Falses dropped while hidden (queue end / guardian exhaustion) never
       // reached native; force one authoritative resync on return.
@@ -23748,15 +23910,41 @@ function initApp() {
           source: state.currentTrack.source || null,
           audiusStreamUrl: state.currentTrack.audiusStreamUrl || null,
           isLocal: Boolean(state.currentTrack.isLocal),
-          streamUrl: state.currentTrack.streamUrl || null
+          streamUrl: state.currentTrack.streamUrl || null,
+          filePath: state.currentTrack.filePath || null,
+          mediaId: state.currentTrack.mediaId || null
         }));
       }
+      // Crash/renderer-death resume snapshot (position + intent). Consumed
+      // only when the same WebView session reloads (see initApp), never on a
+      // cold start, so reopening the app next day stays silent.
+      try {
+        safeSetStorage('kurfa_playback_resume_v1', JSON.stringify({
+          trackId: state.currentTrack.id || null,
+          ytId: state.currentTrack.ytId || null,
+          positionSec: Math.max(0, Number(state.currentPlayheadTime) || 0),
+          wasPlaying: Boolean(state.isPlaying && !state.userPaused)
+        }));
+      } catch (_) {}
       safeSetStorage('kurfa_queue_index', String(state.queueIndex || 0));
       if (typeof persistQueue === 'function') persistQueue();
     } catch (_) {}
   };
   window.addEventListener('pagehide', persistPlaybackSession);
   window.addEventListener('beforeunload', persistPlaybackSession);
+  // Throttled position snapshot while playing (a renderer kill runs no pagehide).
+  setInterval(() => {
+    try {
+      if (state.currentTrack && state.isPlaying && !state.userPaused) {
+        safeSetStorage('kurfa_playback_resume_v1', JSON.stringify({
+          trackId: state.currentTrack.id || null,
+          ytId: state.currentTrack.ytId || null,
+          positionSec: Math.max(0, Number(state.currentPlayheadTime) || 0),
+          wasPlaying: true
+        }));
+      }
+    } catch (_) {}
+  }, 5000);
 
   console.log("Kurfamüzik Client v5 Initialized");
 }
@@ -23850,6 +24038,7 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
     const evtType = String(evt.type || '').toLowerCase();
     const evtVid = evt.videoId ? safeYtId(evt.videoId) : null;
     const isLocalCur = Boolean(state.currentTrack && (state.currentTrack.isLocal || String(state.currentTrack.id || '').startsWith('local_') || state.currentTrack.source === 'local'));
+    const localNativeCur = Boolean(isLocalCur && state._activeMediaEngine === 'native-exo');
     const activeVid = isLocalCur ? null : safeYtId(state.currentTrack?.ytId || state.currentTrack?.id);
 
     if (evtType === 'trackchanged') {
@@ -23858,8 +24047,10 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
       return;
     }
 
-    // Never let stale native-exo state/time events overwrite local device track or non-exo playback
-    if (isLocalCur || (state._activeMediaEngine !== 'native-exo' && !evt.playing)) {
+    // Never let stale native-exo state/time events overwrite local device track
+    // playback on the WebView engine — but DO process them when this local
+    // track is the one playing through native ExoPlayer.
+    if ((isLocalCur && !localNativeCur) || (state._activeMediaEngine !== 'native-exo' && !evt.playing)) {
       return;
     }
 
@@ -23957,6 +24148,13 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
       state._activeMediaEngine = 'none';
       state._nativeExoFallbackActive = true;
 
+      if (localNativeCur && !state.userPaused && state.currentTrack) {
+        // Deleted file / unsupported codec in ExoPlayer: fall back to the
+        // WebView <audio> local path (_nativeExoFallbackActive already set).
+        const __errPos = Math.max(0, Math.floor(state._nativeExoCurrentTime || state.currentPlayheadTime || 0));
+        playTrackById(state.currentTrack.id, state.currentTrack, __errPos);
+        return;
+      }
       if (!activeVid || state.userPaused) {
         state.isPlaying = false;
         updatePlayPauseUI(false);

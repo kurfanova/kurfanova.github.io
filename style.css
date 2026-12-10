@@ -5345,6 +5345,23 @@ body.dark-mode .kurfa-settings-close-btn:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+
+/* Desktop-app settings card: its markup is `hidden flex-col gap-2.5` with no
+   `flex` class, so it rendered as a plain block and the gap above the tile
+   grid was inert (0px). Make it a real flex column (the .hidden guard above
+   still hides it with !important). Labels also crowded the 32px icon tiles
+   (gap-2 = 8px); widen to 12px. */
+#desktop-app-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#desktop-app-settings-card > .kurfa-bento-grid {
+  gap: 12px;
+}
+#desktop-app-settings-card .kurfa-desk-tile .kurfa-settings-row > div:first-child {
+  gap: 12px;
+}
 @media (min-width: 640px) {
   .kurfa-bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
