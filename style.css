@@ -1035,7 +1035,7 @@ body.kurfa-bg-idle .animate-spin-slow {
 .kurfa-toast:active {
   transform: translateX(-50%) translateY(3px) scale(0.97);
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .kurfa-toast {
     bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
   }
@@ -2632,6 +2632,7 @@ body.dark-mode ::-webkit-scrollbar {
   .kurfa-bridge-track {
     position: relative;
     width: 74%;
+    max-width: 340px;
     height: 1.5px;
     border-radius: 9999px;
     background: linear-gradient(90deg, transparent, rgba(var(--mini-rgb, 255, 55, 95), 0.30), rgba(168, 85, 247, 0.26), transparent);
@@ -3036,7 +3037,7 @@ body.dark-mode .kurfa-cat-tile:hover {
   contain-intrinsic-size: auto none auto 420px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   /* Kill expensive mobile backdrop-filter GPU passes that cause frame drops on Redmi/Android WebView */
   header,
   #mobile-mini-player,
@@ -5143,8 +5144,15 @@ body.dark-mode .kurfa-theme-preview-card {
 .kurfa-scroll-rail-wrap > #search-filter-chips,
 .kurfa-scroll-rail-wrap > #kutuphane-subtabs,
 .kurfa-scroll-rail-wrap > #kesfet-subtabs {
-  padding-right: 36px;
+  min-width: 0;
   scroll-behavior: smooth;
+}
+
+.kurfa-scroll-rail-wrap.can-scroll-right > #search-filter-chips,
+.kurfa-scroll-rail-wrap.can-scroll-right > #kutuphane-subtabs,
+.kurfa-scroll-rail-wrap.can-scroll-right > #kesfet-subtabs,
+.kurfa-scroll-rail-wrap.can-scroll-right > #settings-tab-nav {
+  padding-right: 40px;
 }
 
 @media (max-width: 767px) {
@@ -8227,7 +8235,7 @@ body.dark-mode .kurfa-device-list-shell {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .kurfa-device-list-shell {
     margin-bottom: 96px;
   }
@@ -8246,6 +8254,29 @@ body.dark-mode .kurfa-device-list-shell {
   .kurfa-sidebar-cove,
   .kurfa-bar-cove {
     display: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #desktop-player-bar {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    gap: 10px;
+  }
+  #desktop-player-bar > div:nth-child(2) {
+    min-width: 150px !important;
+    width: auto !important;
+    max-width: 220px;
+    flex: 0 1 200px;
+  }
+  #desktop-player-bar > div:nth-child(4) {
+    min-width: 0 !important;
+    width: auto !important;
+    gap: 2px !important;
+    flex: 0 0 auto;
+  }
+  #desktop-player-bar #player-vol-track {
+    width: 48px !important;
   }
 }
 

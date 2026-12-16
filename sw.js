@@ -3,7 +3,7 @@
 // CACHE_NAME embeds that semantic version plus content hashes so registration
 // and cache are always aligned after build_perf.mjs runs.
 const SW_VERSION = '4.5.1';
-const CACHE_NAME = 'kurfanova-shell-4.5.1-1b6cc8a0_4aa9e184';
+const CACHE_NAME = 'kurfanova-shell-4.5.1-e7a4e845_3771dd71';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
 // Thumbnails get their own long-lived cache (never wiped by shell updates) so
 // downloaded/favorite artwork survives offline. ytimg was previously bypassed
@@ -14,8 +14,8 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=1b6cc8a0',
-  './app.min.js?v=4aa9e184',
+  './style.min.css?v=e7a4e845',
+  './app.min.js?v=3771dd71',
   './kurfamuzik_logo_96.webp',
   './kurfamuzik_logo.png',
   './manifest.json',
@@ -64,14 +64,28 @@ function isAppShellPath(pathname) {
 }
 
 async function networkFirst(request, isNavigation) {
+  let controller = null;
+  let timeoutId = null;
   try {
-    const networkRes = await fetch(request);
+    const hasOfflineFallback = Boolean(
+      (await caches.match(request, { ignoreSearch: true })) ||
+      (isNavigation && ((await caches.match('./index.html')) || (await caches.match('./'))))
+    );
+    if (hasOfflineFallback && typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      timeoutId = setTimeout(() => {
+        try { controller.abort(); } catch (_) {}
+      }, 3500);
+    }
+    const networkRes = await fetch(request, controller ? { signal: controller.signal } : undefined);
+    if (timeoutId) clearTimeout(timeoutId);
     if (networkRes && networkRes.ok && networkRes.type === 'basic') {
       const clone = networkRes.clone();
       caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
     }
     return networkRes;
   } catch (_) {
+    if (timeoutId) clearTimeout(timeoutId);
     const exactMatch = await caches.match(request);
     if (exactMatch) return exactMatch;
 

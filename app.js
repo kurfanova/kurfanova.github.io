@@ -4525,6 +4525,35 @@ function saveQueueState(skipNativeSync = false) {
   if (!skipNativeSync && typeof syncNativeAndroidQueue === 'function') syncNativeAndroidQueue(qToStore, idxToStore);
 }
 
+function syncNativeRepeatMode() {
+  try {
+    const bridge = (typeof window !== 'undefined')
+      ? ((window.KurfaAndroid && typeof window.KurfaAndroid.setNativeRepeatMode === 'function')
+        ? window.KurfaAndroid
+        : ((window.KurfaAndroidBridge && typeof window.KurfaAndroidBridge.setNativeRepeatMode === 'function')
+          ? window.KurfaAndroidBridge
+          : null))
+      : null;
+    if (bridge) bridge.setNativeRepeatMode(Number(state.repeatMode) || 0);
+  } catch (_) {}
+}
+window.syncNativeRepeatMode = syncNativeRepeatMode;
+
+function resolveTrackOfflineLocalUri(t) {
+  if (!t || typeof t !== 'object') return '';
+  const fp = typeof t.filePath === 'string' ? t.filePath.trim() : '';
+  if (/^(content|file):\/\//i.test(fp)) return fp;
+  const rawId = String(t.id || '');
+  const isLocal = Boolean(t.isLocal || t.source === 'local' || rawId.startsWith('local_'));
+  if (isLocal) {
+    const m = t.mediaId
+      || ((/^local_(\d+)$/.exec(rawId) || [])[1])
+      || ((/__kurfa_local_audio\/(\d+)/.exec(String(t.streamUrl || '')) || [])[1]);
+    if (m) return `content://media/external/audio/media/${m}`;
+  }
+  return '';
+}
+
 function syncNativeAndroidQueue(preQueue = null, preIdx = null) {
   try {
     const bridge = (typeof window !== 'undefined')
@@ -4535,14 +4564,29 @@ function syncNativeAndroidQueue(preQueue = null, preIdx = null) {
           : null))
       : null;
     if (!bridge) return;
+    syncNativeRepeatMode();
     const rawQ = Array.isArray(preQueue) ? preQueue : (state.queue || []);
     const idx = Math.max(0, Math.min(preIdx !== null ? preIdx : (state.queueIndex || 0), Math.max(0, rawQ.length - 1)));
-    const compact = rawQ.slice(0, 150).map((t) => {
+    const uq = Array.isArray(state.userQueue) ? state.userQueue : [];
+    const mergedQ = uq.length > 0 && rawQ.length > 0
+      ? [...rawQ.slice(0, idx + 1), ...uq, ...rawQ.slice(idx + 1)]
+      : (uq.length > 0 ? [...uq] : rawQ);
+    const offlineNow = typeof kurfaIsOffline === 'function' && kurfaIsOffline();
+    const compact = mergedQ.slice(0, 150).map((t) => {
       if (!t) return null;
       const vid = safeYtId(t.ytId || t.id) || '';
+      const directUri = resolveTrackOfflineLocalUri(t);
+      const useLocalUri = Boolean(
+        directUri && (
+          Boolean(t.isLocal || t.source === 'local' || String(t.id || '').startsWith('local_')) ||
+          offlineNow ||
+          state.playingContextSub === 'OFFLINE'
+        )
+      );
       return {
         id: String(t.id || vid || ''),
         ytId: vid,
+        localUri: useLocalUri ? directUri : '',
         title: String(t.title || 'Kurfamüzik'),
         artist: String(t.artist || ''),
         thumbnail: getTrackThumbnail(t),
@@ -5227,6 +5271,7 @@ function isTrackLocal(track) {
 window.isTrackLocal = isTrackLocal;
 
 function isLocalQueueSession() {
+  if (typeof kurfaIsOffline === 'function' && kurfaIsOffline()) return true;
   if (isTrackLocal(state.currentTrack)) return true;
   const q = Array.isArray(state.queue) ? state.queue : [];
   return q.length > 0 && q.every(t => isTrackLocal(t));
@@ -7126,12 +7171,26 @@ function playTrackById(videoId, arg2, arg3, arg4, arg5, options = {}) {
 
   const isLocalDeviceTrack = isLocalTrack || Boolean(target && target.isLocal);
   const isDownloadedFileTrack = typeof target?.filePath === 'string' && /^(content|file):\/\//.test(target.filePath);
+  const offlineFallbackUri = (!isLocalDeviceTrack && !isDownloadedFileTrack && typeof kurfaIsOffline === 'function' && kurfaIsOffline())
+    ? (() => {
+        const dlMatch = (Array.isArray(state.downloads) ? state.downloads : []).find(d =>
+          d && typeof d.filePath === 'string' && /^(content|file):\/\//.test(d.filePath) &&
+          ((cleanYtId && (d.ytId === cleanYtId || d.id === cleanYtId)) || (target?.id && d.id === target.id))
+        );
+        if (dlMatch) return dlMatch.filePath;
+        const nTitle = String(target?.title || '').trim().toLowerCase();
+        const devMatch = nTitle ? (Array.isArray(state.deviceAudioTracks) ? state.deviceAudioTracks : []).find(d =>
+          d && String(d.title || '').trim().toLowerCase() === nTitle
+        ) : null;
+        return devMatch ? resolveTrackOfflineLocalUri(devMatch) : null;
+      })()
+    : null;
   // Prefer service-side ExoPlayer for on-device files: it survives WebView
   // renderer pressure and app switching that kills/chokes the <audio> path.
   // Capability-gated with the WebView path as fallback (old APKs, failures).
   const __localContentUri = isLocalDeviceTrack
     ? (() => { const m = target?.mediaId || ((/^local_(\d+)$/.exec(String(rawId)) || [])[1]) || ((/__kurfa_local_audio\/(\d+)/.exec(String(target?.streamUrl || '')) || [])[1]); return m ? `content://media/external/audio/media/${m}` : null; })()
-    : (isDownloadedFileTrack ? target.filePath : null);
+    : (isDownloadedFileTrack ? target.filePath : offlineFallbackUri);
   const __exoBridge = (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine()) ? getAndroidExoBridge() : null;
   if (__exoBridge && typeof __exoBridge.playNativeExo === 'function' && __localContentUri && !target.needsIdbBlob && !state._nativeExoFallbackActive && state.deckVisualMode !== 'video') {
     try {
@@ -8211,6 +8270,7 @@ function syncShuffleRepeatUI() {
         if (extRIcon) extRIcon.textContent = state.repeatMode === 2 ? 'repeat_one' : 'repeat';
       }
     } catch (_) {}
+    if (typeof syncNativeRepeatMode === 'function') syncNativeRepeatMode();
   }
 }
 window.syncShuffleRepeatUI = syncShuffleRepeatUI;
@@ -8257,6 +8317,7 @@ function toggleRepeat() {
   state.repeatMode = (state.repeatMode + 1) % 3;
   safeSetStorage('kurfa_repeat', state.repeatMode.toString());
   syncShuffleRepeatUI();
+  if (typeof syncNativeRepeatMode === 'function') syncNativeRepeatMode();
   if (state.repeatMode === 0) {
     showToast(t('toast.repeat_off'));
   } else if (state.repeatMode === 1) {
@@ -22285,6 +22346,13 @@ window.updateMobileMiniArcProgress = updateMobileMiniArcProgress;
         arcSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         arcTrack.setAttribute('d', d);
         fill.setAttribute('d', d);
+        const prevPct = _arcCachedPct;
+        _arcMiniWidth = w;
+        _arcCachedLen = 0;
+        _arcCachedPct = -1;
+        if (prevPct >= 0) {
+          updateMobileMiniArcProgress(prevPct);
+        }
       }
     };
 
@@ -23256,6 +23324,13 @@ function setupEventListeners() {
 
     const handoffAudioErrorOrStall = async (curTimeSec) => {
       if (state._playerInError || state._lastErrorVideoId || state._switchingDeckMode) return;
+      if (DOM.audioEngine && Number.isFinite(DOM.audioEngine.duration) && DOM.audioEngine.duration > 10 &&
+          curTimeSec >= DOM.audioEngine.duration - 4) {
+        if (state.isPlaying && !state.userPaused) {
+          handleTrackEnd();
+        }
+        return;
+      }
       const safeTimeSec = (!state._activeTrackConfirmedPlaying || (Date.now() - (state._trackSwitchStartedAt || 0)) < 4000)
         ? 0
         : Math.max(0, Math.floor(curTimeSec || 0));
@@ -23869,6 +23944,19 @@ function initApp() {
   if (typeof restoreWebLocalAudioFromDB === 'function') {
     restoreWebLocalAudioFromDB();
   }
+  // Hydrate cached device audio metadata on Android so offline startup shows tracks immediately
+  try {
+    if (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine() && (!Array.isArray(state.deviceAudioTracks) || state.deviceAudioTracks.length === 0)) {
+      const cachedDev = safeGetJSON('kurfa_device_audio_cache_v1', null);
+      if (Array.isArray(cachedDev) && cachedDev.length > 0) {
+        state.deviceAudioTracks = cachedDev;
+        state.deviceAudioTotalCount = Number(localStorage.getItem('kurfa_device_audio_total_v1') || cachedDev.length) || cachedDev.length;
+        if (typeof renderDeviceAudioList === 'function') renderDeviceAudioList();
+        if (typeof updateKutuphaneBadges === 'function') updateKutuphaneBadges();
+      }
+    }
+  } catch (_) {}
+
   setTimeout(() => {
     if (typeof isAndroidNativeEngine === 'function' && isAndroidNativeEngine() && typeof scanLocalDeviceAudio === 'function') {
       _lastAndroidAutoScanAt = Date.now();
@@ -23951,30 +24039,86 @@ function initApp() {
 
 // Reconcile Web UI when Android Native Media3 ExoPlayer advances the queue natively (screen off/background)
 function handleNativeExoTrackTransition(evt) {
-  const nextVid = evt && evt.videoId ? safeYtId(evt.videoId) : null;
-  if (!nextVid) return false;
-  const activeVid = safeYtId(state.currentTrack?.ytId || state.currentTrack?.id);
-  if (activeVid === nextVid) return false;
+  const nextRawVid = evt && evt.videoId ? String(evt.videoId).trim() : '';
+  const nextTrackId = evt && evt.trackId ? String(evt.trackId).trim() : '';
+  const nextVid = nextRawVid ? safeYtId(nextRawVid) : null;
+  const isLocalUri = /^(content|file):\/\//i.test(nextRawVid);
+  const lookupKey = nextTrackId || nextVid || (isLocalUri ? nextRawVid : '');
+  if (!lookupKey) return false;
+
+  const curId = state.currentTrack ? String(state.currentTrack.id || '') : '';
+  const activeVid = safeYtId(state.currentTrack?.ytId || curId);
+  if ((nextVid && activeVid && activeVid === nextVid) || (nextTrackId && curId && curId === nextTrackId)) {
+    return false;
+  }
+
+  // If this track was popped from state.userQueue, remove it from userQueue too
+  if (Array.isArray(state.userQueue) && state.userQueue.length > 0) {
+    const uqIdx = state.userQueue.findIndex(t => t && (
+      (nextTrackId && String(t.id || '') === nextTrackId) ||
+      (nextVid && safeYtId(t.ytId || t.id) === nextVid)
+    ));
+    if (uqIdx !== -1) {
+      const nextTrack = { ...state.userQueue.splice(uqIdx, 1)[0] };
+      currentPlaybackToken++;
+      state.currentTrack = nextTrack;
+      state._activeTrackId = nextTrack.id || nextVid || lookupKey;
+      state._activeMediaEngine = 'native-exo';
+      state._activeTrackConfirmedPlaying = true;
+      state._nativeExoPlayRequestedAt = Date.now();
+      state.userPaused = false;
+      state.isPlaying = evt.playing !== undefined ? Boolean(evt.playing) : true;
+      const posSec = Math.max(0, Number(evt.currentTime) || 0);
+      const durSec = Number(evt.duration) > 0 ? Number(evt.duration) : (parseDurationToSec(nextTrack.duration) || 210);
+      state._nativeExoCurrentTime = posSec;
+      state._nativeExoDuration = Number(evt.duration) > 0 ? Number(evt.duration) : 0;
+      state.currentPlayheadTime = posSec;
+      kurfaNoteNativeExoProgress(posSec, evt);
+      kurfaResetNativeExoWatchdog(posSec);
+      saveQueueState(true);
+      updatePlayerTrackUI(nextTrack);
+      updatePlayPauseUI(state.isPlaying);
+      if (typeof updateSeekbarUI === 'function') updateSeekbarUI(posSec, durSec);
+      if (typeof resetLyricsScrollPosition === 'function') resetLyricsScrollPosition();
+      updateLyricsDisplay();
+      renderQueueDrawerList();
+      if (typeof scheduleNextTrackPrefetch === 'function') scheduleNextTrackPrefetch(currentPlaybackToken);
+      return true;
+    }
+  }
 
   const q = Array.isArray(state.queue) ? state.queue : [];
   let matchedIdx = -1;
   const rawIdx = Number(evt.index);
   if (Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < q.length && q[rawIdx]) {
-    const candVid = safeYtId(q[rawIdx].ytId || q[rawIdx].id);
-    if (candVid === nextVid) matchedIdx = rawIdx;
+    const cand = q[rawIdx];
+    const candVid = safeYtId(cand.ytId || cand.id);
+    if ((nextVid && candVid === nextVid) || (nextTrackId && String(cand.id || '') === nextTrackId)) {
+      matchedIdx = rawIdx;
+    }
   }
   if (matchedIdx === -1) {
-    matchedIdx = q.findIndex(t => t && (safeYtId(t.ytId || t.id) === nextVid));
+    matchedIdx = q.findIndex(t => t && (
+      (nextTrackId && String(t.id || '') === nextTrackId) ||
+      (nextVid && safeYtId(t.ytId || t.id) === nextVid) ||
+      (isLocalUri && typeof resolveTrackOfflineLocalUri === 'function' && resolveTrackOfflineLocalUri(t) === nextRawVid)
+    ));
   }
 
   let nextTrack = (matchedIdx !== -1 && q[matchedIdx]) ? { ...q[matchedIdx] } : null;
+  if (!nextTrack && isLocalUri && Array.isArray(state.deviceAudioTracks)) {
+    const devHit = state.deviceAudioTracks.find(t => t && typeof resolveTrackOfflineLocalUri === 'function' && resolveTrackOfflineLocalUri(t) === nextRawVid);
+    if (devHit) nextTrack = { ...devHit };
+  }
   if (!nextTrack) {
     nextTrack = {
-      id: nextVid,
-      ytId: nextVid,
+      id: nextTrackId || nextVid || nextRawVid,
+      ytId: nextVid || null,
+      isLocal: isLocalUri,
+      filePath: isLocalUri ? nextRawVid : null,
       title: String(evt.title || 'Kurfamüzik'),
       artist: String(evt.artist || 'Sanatçı'),
-      thumbnail: evt.cover ? String(evt.cover) : `https://i.ytimg.com/vi/${nextVid}/hqdefault.jpg`,
+      thumbnail: evt.cover ? String(evt.cover) : (nextVid ? `https://i.ytimg.com/vi/${nextVid}/hqdefault.jpg` : './kurfamuzik_logo.png'),
       duration: '3:30'
     };
   } else {
@@ -23986,7 +24130,7 @@ function handleNativeExoTrackTransition(evt) {
   currentPlaybackToken++;
   if (matchedIdx !== -1) state.queueIndex = matchedIdx;
   state.currentTrack = nextTrack;
-  state._activeTrackId = nextTrack.id || nextVid;
+  state._activeTrackId = nextTrack.id || nextVid || nextRawVid;
   state._activeMediaEngine = 'native-exo';
   state._activeTrackConfirmedPlaying = true;
   state._nativeExoPlayRequestedAt = Date.now();
@@ -24002,12 +24146,15 @@ function handleNativeExoTrackTransition(evt) {
 
   safeSetStorage('kurfa_last_track', JSON.stringify({
     id: nextTrack.id,
-    ytId: nextTrack.ytId || nextVid,
+    ytId: nextTrack.ytId || nextVid || null,
     title: nextTrack.title,
     artist: nextTrack.artist,
     thumbnail: getTrackThumbnail(nextTrack),
     duration: nextTrack.duration,
-    source: nextTrack.source || null
+    source: nextTrack.source || null,
+    isLocal: Boolean(nextTrack.isLocal),
+    filePath: nextTrack.filePath || null,
+    mediaId: nextTrack.mediaId || null
   }));
   recordRecentlyPlayed(nextTrack);
   saveQueueState(true);
@@ -24022,6 +24169,8 @@ function handleNativeExoTrackTransition(evt) {
     renderHomeTracklistTable();
   } else if (state.currentTab === 'calma-listeleri') {
     renderPlaylistTracksTable();
+  } else if (state.currentTab === 'kutuphanem' && state.currentKutuphaneSubTab === 'cihaz' && typeof syncActiveTrackRowInDeviceAudio === 'function') {
+    syncActiveTrackRowInDeviceAudio();
   }
   if (typeof scheduleNextTrackPrefetch === 'function') {
     scheduleNextTrackPrefetch(currentPlaybackToken);
@@ -24036,25 +24185,31 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
     if (!evt || typeof evt !== 'object') return;
 
     const evtType = String(evt.type || '').toLowerCase();
-    const evtVid = evt.videoId ? safeYtId(evt.videoId) : null;
+    const evtRawVid = evt.videoId ? String(evt.videoId).trim() : '';
+    const evtVid = evtRawVid ? safeYtId(evtRawVid) : null;
     const isLocalCur = Boolean(state.currentTrack && (state.currentTrack.isLocal || String(state.currentTrack.id || '').startsWith('local_') || state.currentTrack.source === 'local'));
     const localNativeCur = Boolean(isLocalCur && state._activeMediaEngine === 'native-exo');
     const activeVid = isLocalCur ? null : safeYtId(state.currentTrack?.ytId || state.currentTrack?.id);
 
     if (evtType === 'trackchanged') {
-      if (isLocalCur && !evtVid) return;
       handleNativeExoTrackTransition(evt);
       return;
     }
 
     // Never let stale native-exo state/time events overwrite local device track
     // playback on the WebView engine — but DO process them when this local
-    // track is the one playing through native ExoPlayer.
-    if ((isLocalCur && !localNativeCur) || (state._activeMediaEngine !== 'native-exo' && !evt.playing)) {
+    // track is the one playing through native ExoPlayer, or when Exo finished a track.
+    if ((isLocalCur && !localNativeCur) || (state._activeMediaEngine !== 'native-exo' && !evt.playing && evtType !== 'ended')) {
       return;
     }
 
     if (evtVid && activeVid && evtVid !== activeVid) {
+      if (evtType === 'ended') {
+        if (state._lastNativeExoEndedToken === currentPlaybackToken) return;
+        state._lastNativeExoEndedToken = currentPlaybackToken;
+        handleTrackEnd();
+        return;
+      }
       if ((evtType === 'state' || evtType === 'time') && state._activeMediaEngine === 'native-exo' && (Date.now() - (state._trackSwitchStartedAt || 0)) > 1500 && evt.title) {
         handleNativeExoTrackTransition(evt);
       }
@@ -24158,6 +24313,16 @@ window.__kurfaNativeExoEvent = function(rawPayload) {
       if (!activeVid || state.userPaused) {
         state.isPlaying = false;
         updatePlayPauseUI(false);
+        return;
+      }
+      // If offline or screen-off/backgrounded with remaining queue tracks, advance directly in ExoPlayer
+      // instead of stranding playback inside a backgrounded WebView IFrame/<audio>.
+      const offlineErr = typeof kurfaIsOffline === 'function' && kurfaIsOffline();
+      const hiddenBgErr = typeof document !== 'undefined' && Boolean(document.hidden);
+      if ((offlineErr || hiddenBgErr) && Array.isArray(state.queue) && state.queue.length > 1 && (state._consecutiveErrorSkips || 0) < 4) {
+        state._consecutiveErrorSkips = (state._consecutiveErrorSkips || 0) + 1;
+        failedVideoIds.add(activeVid);
+        playNextTrack({ isAutoErrorSkip: true });
         return;
       }
 
@@ -24405,6 +24570,21 @@ async function scanLocalDeviceAudio(userInitiated = false, silent = false) {
       _scanOrder: i
     }));
     state.deviceAudioTotalCount = Number(res?.totalCount) || state.deviceAudioTracks.length;
+    try {
+      const compactDev = state.deviceAudioTracks.slice(0, 400).map((t) => ({
+        id: t.id,
+        mediaId: t.mediaId,
+        isLocal: true,
+        title: t.title,
+        artist: t.artist,
+        duration: t.duration,
+        durationSec: t.durationSec,
+        thumbnail: t.thumbnail,
+        streamUrl: t.streamUrl
+      }));
+      safeSetStorage('kurfa_device_audio_cache_v1', JSON.stringify(compactDev));
+      safeSetStorage('kurfa_device_audio_total_v1', String(state.deviceAudioTotalCount));
+    } catch (_) {}
     renderDeviceAudioList(document.getElementById('device-audio-filter')?.value || '');
     if (typeof updateKutuphaneBadges === 'function') updateKutuphaneBadges();
     return;
