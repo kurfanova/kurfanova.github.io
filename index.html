@@ -125,11 +125,11 @@
       flex-shrink: 0;
     }
     html.icons-ready .material-symbols-outlined {
-      width: auto;
+      width: 1.05em;
       min-width: 1em;
-      height: auto;
+      height: 1.12em;
       min-height: 1em;
-      overflow: visible;
+      overflow: hidden;
     }
     html:not(.icons-ready) .material-symbols-outlined {
       color: transparent !important;
@@ -149,7 +149,7 @@
     }
   </style>
   <link rel="stylesheet" href="./tailwind.min.css?v=20261120_v17">
-  <link rel="stylesheet" href="./style.min.css?v=e7a4e845">
+  <link rel="stylesheet" href="./style.min.css?v=13d1aaff">
   <script>
     (function() {
       var markReady = function() { document.documentElement.classList.add('icons-ready'); };
@@ -1390,7 +1390,7 @@
       <div id="tab-calma-listeleri" data-np-pane="stage" class="view-tab flex flex-col w-full gap-4 sm:gap-6">
 
         <!-- Mobile Segmented View Switcher (< 1280px) -->
-        <div id="nowplaying-mobile-tabs" class="kurfa-np-mobile-tabs xl:hidden" role="tablist" aria-label="Oynatıcı Görünümleri">
+        <div id="nowplaying-mobile-tabs" class="kurfa-np-mobile-tabs" role="tablist" aria-label="Oynatıcı Görünümleri">
           <button type="button" role="tab" aria-selected="true" data-np-tab="stage" onclick="switchNowPlayingMobilePane('stage')" class="kurfa-np-tab-btn active">
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lyrics</span>
             <span class="sm:hidden" data-i18n="player.mob_tab_stage_short">Sözler</span>
@@ -1409,32 +1409,32 @@
         </div>
 
         <!-- 1. FLAGSHIP STUDIO STAGE: Artwork/Video + Live Lyrics Theater -->
-        <div id="deck-main-card" data-np-section="stage" class="kurfa-studio-stage rounded-3xl p-4 sm:p-6 xl:p-7 flex flex-col relative overflow-hidden">
+        <div id="deck-main-card" data-np-section="stage" class="kurfa-studio-stage rounded-3xl p-4 sm:p-6 flex flex-col relative overflow-hidden">
           <div id="player-liquid-bg" class="kurfa-liquid-bg" aria-hidden="true"></div>
 
           <!-- Top Stage Header -->
-          <div class="kurfa-deck-header relative z-10 w-full flex flex-wrap items-center justify-between gap-2 mb-4 xl:mb-6">
-            <div class="flex items-center gap-2 min-w-0">
+          <div class="kurfa-deck-header relative z-10 w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="kurfa-stage-live-pill flex items-center gap-2 min-w-0">
               <span class="kurfa-live-pulse-dot" aria-hidden="true"></span>
               <span class="text-xs font-extrabold tracking-wide text-primary whitespace-nowrap" data-i18n="player.now_playing">Şimdi Çalıyor</span>
             </div>
 
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
-              <button type="button" id="btn-deck-fx-jump" onclick="openAudioFxFromSettings()" class="kurfa-stage-chip h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition-colors" title="Ses Motoru &amp; Ekolayzır" data-i18n-title="fx.title">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
+              <button type="button" id="btn-deck-fx-jump" onclick="openAudioFxFromSettings()" class="kurfa-stage-chip h-8 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all" title="Ses Motoru &amp; Ekolayzır" data-i18n-title="fx.title">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
                 <span class="hidden sm:inline">EQ</span>
               </button>
-              <button type="button" id="btn-deck-sleep-timer" onclick="toggleSleepTimerPopover(this)" class="kurfa-stage-chip h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition-colors" title="Uyku Zamanlayıcı" data-i18n-title="sleep.title">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bedtime</span>
+              <button type="button" id="btn-deck-sleep-timer" onclick="toggleSleepTimerPopover(this)" class="kurfa-stage-chip h-8 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all" title="Uyku Zamanlayıcı" data-i18n-title="sleep.title">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">bedtime</span>
                 <span id="deck-sleep-badge" class="hidden font-mono text-[10px] text-primary"></span>
               </button>
               <!-- Deck Mode Switch: Kapak vs Video -->
               <div class="kurfa-stage-seg inline-flex p-0.5 rounded-full text-[11px] font-bold flex-shrink-0">
-                <button type="button" id="btn-deck-vinyl-mode" class="px-2.5 sm:px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface shadow-xs transition-all flex items-center gap-1 whitespace-nowrap" onclick="setDeckVisualMode('vinyl')">
+                <button type="button" id="btn-deck-vinyl-mode" class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface shadow-xs transition-all flex items-center gap-1.5 whitespace-nowrap" onclick="setDeckVisualMode('vinyl')">
                   <span class="material-symbols-outlined text-[14px]">album</span>
                   <span data-i18n="player.cover_mode">Kapak</span>
                 </button>
-                <button type="button" id="btn-deck-video-mode" class="px-2.5 sm:px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1 whitespace-nowrap" onclick="setDeckVisualMode('video')">
+                <button type="button" id="btn-deck-video-mode" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5 whitespace-nowrap" onclick="setDeckVisualMode('video')">
                   <span class="material-symbols-outlined text-[14px]">smart_display</span>
                   <span data-i18n="player.video_mode">Video</span>
                 </button>
@@ -1443,9 +1443,9 @@
           </div>
 
           <!-- Stage 2-Column Interior -->
-          <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-5 xl:gap-8 items-center">
+          <div class="kurfa-np-stage-grid relative z-10">
             <!-- Left Column: Immersive Artwork / Video + Track Meta -->
-            <div class="xl:col-span-5 flex flex-col items-center text-center min-w-0">
+            <div class="kurfa-np-stage-artcol flex flex-col items-center text-center min-w-0">
               <div id="deck-vinyl-wrapper" class="kurfa-stage-art-wrap relative z-10 my-1 flex items-center justify-center transition-all duration-300">
                 <div class="kurfa-stage-art-halo" aria-hidden="true"></div>
                 <div class="kurfa-stage-vinyl-peek absolute rounded-full bg-inverse-surface/90 shadow-xl flex items-center justify-center animate-spin-slow" id="vinyl-disc">
@@ -1486,8 +1486,8 @@
                 </div>
               </div>
 
-              <div id="deck-track-meta" class="relative z-10 w-full text-center mt-3.5 px-2 min-w-0">
-                <h3 class="text-lg sm:text-xl xl:text-2xl font-black text-on-surface tracking-tight leading-snug line-clamp-2 break-words" id="deck-title">Kurfa Müzik</h3>
+              <div id="deck-track-meta" class="relative z-10 w-full text-center mt-4 px-2 min-w-0">
+                <h3 class="text-lg sm:text-xl font-black text-on-surface tracking-tight leading-snug line-clamp-2 break-words" id="deck-title">Kurfa Müzik</h3>
                 <p class="text-xs sm:text-sm text-on-surface-variant font-semibold mt-1 truncate" id="deck-artist" data-i18n="player.select_song">Bir şarkı seçin</p>
                 <div class="kurfa-stage-quick-actions" aria-label="Hızlı Parça İşlemleri">
                   <button type="button" class="kurfa-stage-qa-btn" onclick="toggleCurrentFavorite()" title="Favorilere Ekle" data-i18n-title="player.fav_add" aria-label="Favorilere Ekle" data-i18n-aria="player.fav_add">
@@ -1507,7 +1507,7 @@
             </div>
 
             <!-- Right Column: Spacious Live Lyrics Theater -->
-            <div class="xl:col-span-7 flex flex-col w-full min-w-0 kurfa-stage-lyrics-col" id="karaoke-lyrics-card">
+            <div class="kurfa-np-stage-lyricscol flex flex-col w-full min-w-0 kurfa-stage-lyrics-col" id="karaoke-lyrics-card">
               <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 kurfa-lyrics-header-bar">
                 <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
                   <span class="material-symbols-outlined text-[17px] text-primary flex-shrink-0" aria-hidden="true">lyrics</span>
@@ -1571,36 +1571,39 @@
           </div>
         </div>
 
-        <!-- 2. LOWER STUDIO GRID: Tracklist Queue (7 cols) + Audio Engine & FX Console (5 cols) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <!-- 2. LOWER STUDIO GRID: Tracklist Queue + Audio Engine & FX Console -->
+        <div class="kurfa-np-lower-grid">
 
-          <!-- Left 7 Cols: Context Banner + Queue Tracklist -->
-          <div data-np-section="queue" class="xl:col-span-7 flex flex-col gap-4 min-w-0">
-            <section class="kurfa-np-context-banner rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 relative overflow-hidden" id="playlist-hero-banner">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shadow-md bg-surface-container-high relative flex-shrink-0">
+          <!-- Left Cols: Context Banner + Queue Tracklist -->
+          <div data-np-section="queue" class="kurfa-np-queue-col flex flex-col gap-4 min-w-0">
+            <section class="kurfa-np-context-banner rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden" id="playlist-hero-banner">
+              <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-md bg-surface-container-high relative flex-shrink-0 ring-1 ring-white/10">
                 <img id="playlist-hero-thumb" src="https://i.ytimg.com/vi/XqZsoesa55w/hqdefault.jpg" alt="Canlı Trend Şarkı" width="128" height="128" loading="lazy" class="w-full h-full object-cover transition-all duration-300" onerror="this.onerror=null; this.src='./kurfamuzik_logo_256.webp';">
               </div>
 
               <div class="flex-1 flex flex-col min-w-0">
-                <div class="flex items-center gap-2 mb-0.5">
-                  <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-[10px] font-bold" id="playlist-hero-badge" data-i18n="player.playlist_badge">Trend Seçkisi</span>
-                  <span class="text-on-surface-variant text-[11px] font-semibold" id="playlist-hero-sub">#1</span>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-extrabold uppercase tracking-wider" id="playlist-hero-badge" data-i18n="player.playlist_badge">Trend Seçkisi</span>
+                  <span class="text-on-surface-variant text-[11px] font-mono font-bold" id="playlist-hero-sub">#1</span>
                 </div>
                 <h1 class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight truncate" id="playlist-hero-title" data-i18n="explore.yt_trends_title">Türkiye Müzik Trendleri</h1>
-                <p class="text-[11px] text-on-surface-variant truncate" id="playlist-hero-desc" data-i18n="player.yt_trends_desc">
+                <p class="text-[11px] text-on-surface-variant truncate mt-0.5" id="playlist-hero-desc" data-i18n="player.yt_trends_desc">
                   Günün en çok dinlenen parçaları.
                 </p>
               </div>
 
-              <button type="button" aria-label="Karışık Oynat" data-i18n-aria="player.play_shuffle" class="px-3.5 sm:px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm hover:bg-primary-container active:scale-95 transition-all flex-shrink-0" onclick="playAllPlaylist()">
+              <button type="button" aria-label="Karışık Oynat" data-i18n-aria="player.play_shuffle" class="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-95 active:scale-95 transition-all flex-shrink-0" onclick="playAllPlaylist()">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shuffle</span>
                 <span class="hidden sm:inline" data-i18n="player.play_shuffle">Tümünü Çal (Karışık)</span>
               </button>
             </section>
 
-            <div class="kurfa-np-queue-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
+            <div class="kurfa-np-queue-card rounded-3xl p-4 flex flex-col gap-3">
               <div class="flex items-center justify-between gap-3 px-1">
-                <span class="font-extrabold text-sm text-on-surface tracking-tight" data-i18n="player.tracklist">Şarkı Listesi</span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">queue_music</span>
+                  <span class="font-extrabold text-sm text-on-surface tracking-tight truncate" data-i18n="player.tracklist">Şarkı Listesi</span>
+                </div>
                 <div class="relative w-44 sm:w-56">
                   <span class="material-symbols-outlined text-[15px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
                   <input type="text" placeholder="Liste içinde filtrele..." data-i18n-placeholder="player.filter_in_list" aria-label="Şarkı listesi içinde filtrele" data-i18n-aria="player.filter_in_list" class="kurfa-queue-filter-input w-full h-8 pl-8 pr-3 text-xs rounded-full focus:outline-none" oninput="filterPlaylistItems(this.value)">
@@ -1612,7 +1615,7 @@
             </div>
 
             <!-- Mobile & Studio Up Next Recommendations (Önerilenler) -->
-            <div id="np-mobile-rec-card" class="kurfa-np-queue-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5 hidden">
+            <div id="np-mobile-rec-card" class="kurfa-np-queue-card rounded-3xl p-4 flex flex-col gap-2.5 hidden">
               <div class="flex items-center justify-between gap-2 px-1">
                 <span class="font-extrabold text-sm text-on-surface tracking-tight" data-i18n="queue.recommended">Önerilenler</span>
                 <span class="text-[11px] font-semibold text-on-surface-variant" data-i18n="queue.auto_next_sub">Sıradaki benzer parçalar</span>
@@ -1623,8 +1626,8 @@
             </div>
           </div>
 
-          <!-- Right 5 Cols: Studio Song-Reactive Audio Engine & FX Console -->
-          <div data-np-section="fx" class="xl:col-span-5 flex flex-col min-w-0">
+          <!-- Right Cols: Studio Song-Reactive Audio Engine & FX Console -->
+          <div data-np-section="fx" class="kurfa-np-fx-col flex flex-col min-w-0">
             <div id="audio-fx-card" class="kurfa-fx-studio-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden" style="--fx-rgb: 99, 102, 241;">
               <div class="kurfa-fx-ambient-wash" aria-hidden="true"></div>
               <div class="relative z-10 flex items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleAudioFxPanel()">
@@ -1753,21 +1756,21 @@
                 </div>
 
                 <!-- Sub-Bass & Clarity Sculpting Sliders -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1.5 border-t border-surface-container/50">
-                  <div class="flex flex-col gap-1.5 p-2.5 rounded-2xl bg-surface-container-low/60 border border-surface-container/50">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1.5 border-t border-surface-container/40">
+                  <div class="kurfa-fx-submod flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold text-on-surface flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px] text-on-surface-variant">speaker</span>
+                      <span class="text-[11px] font-bold text-on-surface flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px] text-sky-400">speaker</span>
                         <span data-i18n="fx.bass_boost">Bas Gücü</span>
                       </span>
                       <span id="fx-bass-val" class="text-[11px] font-mono font-extrabold text-on-surface tabular-nums">0%</span>
                     </div>
                     <input type="range" id="fx-bass-slider" min="0" max="100" step="5" value="0" oninput="setBassBoostLevel(parseInt(this.value, 10))" class="kurfa-studio-range w-full">
                   </div>
-                  <div class="flex flex-col gap-1.5 p-2.5 rounded-2xl bg-surface-container-low/60 border border-surface-container/50">
+                  <div class="kurfa-fx-submod flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold text-on-surface flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px] text-on-surface-variant">high_quality</span>
+                      <span class="text-[11px] font-bold text-on-surface flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px] text-sky-400">high_quality</span>
                         <span data-i18n="fx.clarity">Netlik</span>
                       </span>
                       <span id="fx-clarity-val" class="text-[11px] font-mono font-extrabold text-on-surface tabular-nums">0%</span>
@@ -1777,10 +1780,10 @@
                 </div>
 
                 <!-- Tempo & Crossfade Side-by-Side -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-surface-container/50">
-                  <div class="flex flex-col gap-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="kurfa-fx-submod flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold text-on-surface" data-i18n="fx.tempo">Oynatma Hızı</span>
+                      <span class="text-[11px] font-bold text-on-surface" data-i18n="fx.tempo">Oynatma Hızı</span>
                       <span id="fx-speed-val" class="text-[11px] font-mono font-extrabold text-on-surface">1.0x</span>
                     </div>
                     <input type="range" id="fx-speed-slider" min="0.5" max="2.0" step="0.05" value="1.0" oninput="setPlaybackSpeed(parseFloat(this.value), true)" class="kurfa-studio-range w-full">
@@ -1791,10 +1794,10 @@
                       <button type="button" data-speed="1.5" onclick="setPlaybackSpeed(1.5, false)" class="fx-pill-btn h-7 rounded-xl bg-surface-container-low text-[11px] font-mono font-bold text-on-surface">1.5x</button>
                     </div>
                   </div>
-                  <div class="flex flex-col gap-1.5 justify-between">
+                  <div class="kurfa-fx-submod flex flex-col gap-1.5 justify-between">
                     <div>
                       <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <span class="text-xs font-semibold text-on-surface" data-i18n="fx.crossfade">Geçiş (Crossfade)</span>
+                        <span class="text-[11px] font-bold text-on-surface" data-i18n="fx.crossfade">Geçiş (Crossfade)</span>
                         <span id="fx-crossfade-val" class="text-[11px] font-mono font-extrabold text-on-surface">0s</span>
                       </div>
                       <input type="range" id="fx-crossfade-slider" min="0" max="8" step="1" value="0" oninput="setCrossfadeSeconds(parseInt(this.value, 10))" class="kurfa-studio-range w-full">
@@ -1807,17 +1810,17 @@
                   </div>
                 </div>
 
-                <!-- Audio Processing Switches (Full-Width Labels) -->
-                <div class="flex flex-col gap-1.5 pt-2 border-t border-surface-container/50">
-                  <button type="button" id="btn-fx-normalization" onclick="toggleAudioNormalization()" class="fx-toggle-btn h-9 px-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-1.5 transition-colors">
+                <!-- Audio Processing Switches (Compact 3-Col Strip on >= sm) -->
+                <div class="kurfa-fx-toggle-strip pt-1">
+                  <button type="button" id="btn-fx-normalization" onclick="toggleAudioNormalization()" class="fx-toggle-btn h-9 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-2 transition-colors">
                     <span class="truncate" data-i18n="fx.normalization">Ses Dengeleme</span>
                     <span id="fx-norm-badge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-surface-container text-on-surface-variant flex-shrink-0" data-i18n="settings.off">Kapalı</span>
                   </button>
-                  <button type="button" id="btn-fx-skip-silence" onclick="toggleSkipSilence()" class="fx-toggle-btn h-9 px-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-1.5 transition-colors">
+                  <button type="button" id="btn-fx-skip-silence" onclick="toggleSkipSilence()" class="fx-toggle-btn h-9 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-2 transition-colors">
                     <span class="truncate" data-i18n="fx.skip_silence">Sessizliği Atla</span>
                     <span id="fx-silence-badge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-surface-container text-on-surface-variant flex-shrink-0" data-i18n="settings.off">Kapalı</span>
                   </button>
-                  <button type="button" id="btn-fx-spatial" onclick="toggleSpatialAudio()" class="fx-toggle-btn h-9 px-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-1.5 transition-colors">
+                  <button type="button" id="btn-fx-spatial" onclick="toggleSpatialAudio()" class="fx-toggle-btn h-9 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface flex items-center justify-between gap-2 transition-colors">
                     <span class="truncate" data-i18n="fx.spatial_3d">3D Uzamsal Ses</span>
                     <span id="fx-spatial-badge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-surface-container text-on-surface-variant flex-shrink-0" data-i18n="settings.off">Kapalı</span>
                   </button>
@@ -2746,7 +2749,7 @@
                   <div class="kurfa-settings-row">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="kurfa-set-icon kurfa-set-icon-sky flex-shrink-0">
-                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_to_desktop</span>
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">install_desktop</span>
                       </span>
                       <span class="text-xs font-bold text-on-surface truncate" data-i18n="settings.desktop_shortcut">Masaüstü Kısayolu</span>
                     </div>
@@ -3660,6 +3663,6 @@
   </div>
 
   <!-- Scripts (Deferred & minified; YouTube IFrame API loads lazily on demand) -->
-  <script defer fetchpriority="high" src="./app.min.js?v=3771dd71"></script>
+  <script defer fetchpriority="high" src="./app.min.js?v=0322d233"></script>
 </body>
 </html>

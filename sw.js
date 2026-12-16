@@ -3,7 +3,7 @@
 // CACHE_NAME embeds that semantic version plus content hashes so registration
 // and cache are always aligned after build_perf.mjs runs.
 const SW_VERSION = '4.5.1';
-const CACHE_NAME = 'kurfanova-shell-4.5.1-e7a4e845_3771dd71';
+const CACHE_NAME = 'kurfanova-shell-4.5.1-13d1aaff_0322d233';
 const FONT_CACHE_NAME = 'kurfanova-fonts-v1';
 // Thumbnails get their own long-lived cache (never wiped by shell updates) so
 // downloaded/favorite artwork survives offline. ytimg was previously bypassed
@@ -14,8 +14,8 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './tailwind.min.css?v=20261120_v17',
-  './style.min.css?v=e7a4e845',
-  './app.min.js?v=3771dd71',
+  './style.min.css?v=13d1aaff',
+  './app.min.js?v=0322d233',
   './kurfamuzik_logo_96.webp',
   './kurfamuzik_logo.png',
   './manifest.json',

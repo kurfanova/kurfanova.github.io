@@ -661,6 +661,13 @@ const KURFA_I18N = {
     'about.role_sub': 'Kurfamüzik Geliştiricisi • Tasarım & Yazılım',
     'modal.close': 'Kapat',
     'search.featured_tracks': 'Öne Çıkan Parçalar',
+    'search.from_history': 'Geçmişten',
+    'search.pin_search': 'Sabitle',
+    'search.unpin_search': 'Sabitlemeyi Kaldır',
+    'search.pinned': 'Sabitlendi',
+    'search.just_now': 'Az önce',
+    'search.quick_matches': 'Hızlı Eşleşmeler',
+    'search.suggestions': 'Arama Önerileri',
     'lyrics.full_studio': 'Tam Stüdyo Görünümü',
     'tour.scrub_title': 'Adıma atlamak için tıkla',
 
@@ -1343,6 +1350,13 @@ const KURFA_I18N = {
     'about.role_sub': 'Creator of Kurfamüzik • Design & Engineering',
     'modal.close': 'Close',
     'search.featured_tracks': 'Featured Tracks',
+    'search.from_history': 'From History',
+    'search.pin_search': 'Pin',
+    'search.unpin_search': 'Unpin',
+    'search.pinned': 'Pinned',
+    'search.just_now': 'Just now',
+    'search.quick_matches': 'Quick Matches',
+    'search.suggestions': 'Suggestions',
     'lyrics.full_studio': 'Full Studio View',
     'tour.scrub_title': 'Click to jump to step',
 
@@ -4847,6 +4861,8 @@ if (!Array.isArray(state.spotifyPlaylists)) state.spotifyPlaylists = [];
 if (!Array.isArray(state.queue)) state.queue = [];
 if (!Array.isArray(state.originalQueue)) state.originalQueue = [];
 if (!Array.isArray(state.searchHistory)) state.searchHistory = [];
+state.searchHistory = normalizeSearchHistoryList(state.searchHistory);
+safeSetStorage('kurfa_search_history', JSON.stringify(state.searchHistory));
 if (!Array.isArray(state.recentlyPlayed)) state.recentlyPlayed = [];
 if (!Array.isArray(state.savedAlbums)) state.savedAlbums = [];
 
@@ -4957,7 +4973,7 @@ function scheduleSaveUserDataToDesktop(immediate = false) {
         updatedAt: Date.now(),
         lang: getAppLanguage(),
         tourDone: Boolean(tourDoneFlag),
-        searchHistory: Array.isArray(state.searchHistory) ? state.searchHistory.slice(0, 12) : [],
+        searchHistory: normalizeSearchHistoryList(state.searchHistory).slice(0, 20),
         recentlyPlayed: Array.isArray(state.recentlyPlayed) ? state.recentlyPlayed.slice(0, 30) : [],
         favorites: Array.isArray(state.favorites) ? state.favorites : [],
         customPlaylists: Array.isArray(state.customPlaylists) ? state.customPlaylists : [],
@@ -4989,17 +5005,10 @@ async function loadUserDataFromDesktop() {
     let changed = false;
 
     if (Array.isArray(data.searchHistory) && data.searchHistory.length > 0) {
-      const seenQ = new Set();
-      const mergedQ = [];
-      [...(state.searchHistory || []), ...data.searchHistory].forEach((q) => {
-        const clean = String(q || '').trim();
-        const key = clean.toLowerCase();
-        if (clean && !seenQ.has(key)) {
-          seenQ.add(key);
-          mergedQ.push(clean);
-        }
-      });
-      state.searchHistory = mergedQ.slice(0, 12);
+      state.searchHistory = normalizeSearchHistoryList([
+        ...(state.searchHistory || []),
+        ...data.searchHistory
+      ]);
       safeSetStorage('kurfa_search_history', JSON.stringify(state.searchHistory));
       changed = true;
     }
@@ -10878,16 +10887,120 @@ window.copyOrShareLyricsCard = copyOrShareLyricsCard;
 // =============================================================================
 
 let searchDebounceTimeout = null;
+let searchLiveCommitTimeout = null;
 let searchAbortController = null;
 let searchSeqToken = 0;
 let quickSearchAbortController = null;
 let quickSearchSeqToken = 0;
+let __lastSearchSessionCommit = { folded: '', raw: '', ts: 0 };
+
+function normalizeSearchMatchKey(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function foldSearchKey(text) {
+  return normalizeSearchMatchKey(text).replace(/[^a-z0-9\u0400-\u04ff\u0600-\u06ff]+/g, '');
+}
+
+function isValidSearchHistoryQuery(query) {
+  const clean = String(query || '').replace(/\s+/g, ' ').trim();
+  if (!clean || clean.length > 72) return false;
+  if (/^(https?:\/\/|youtu\.be\/)/i.test(clean)) return false;
+  if (/[<>]/.test(clean)) return false;
+  if (/\b\d+[\d.,]*\s*(mn|bin|m|k|b)\s*(dinlenme|görüntüleme|goruntuleme|views?|plays?|izlenme)\b/i.test(clean)) return false;
+  if (/\bNA\b\s*\.{0,3}\s*$/i.test(clean)) return false;
+  if (/^\d{1,2}:\d{2}(?:\s|$)/.test(clean)) return false;
+  const folded = foldSearchKey(clean);
+  if (folded.length >= 3) return true;
+  if (/[\u0400-\u04FF\u0600-\u06FF\u3000-\u9FFF\uAC00-\uD7AF]/.test(clean) && clean.length >= 2) return true;
+  return false;
+}
+
+function getSearchHistoryEntryQuery(item) {
+  if (!item) return '';
+  if (typeof item === 'string') return item.replace(/\s+/g, ' ').trim();
+  if (typeof item === 'object' && typeof item.q === 'string') return item.q.replace(/\s+/g, ' ').trim();
+  return '';
+}
+
+function normalizeSearchHistoryList(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const byFolded = new Map();
+  rawList.forEach((item, idx) => {
+    const q = getSearchHistoryEntryQuery(item);
+    if (!isValidSearchHistoryQuery(q)) return;
+    const folded = foldSearchKey(q);
+    if (!folded) return;
+    const ts = (item && typeof item === 'object' && Number(item.ts)) ? Number(item.ts) : (Date.now() - idx * 60000);
+    const count = (item && typeof item === 'object' && Number(item.count) > 0) ? Math.min(999, Math.round(Number(item.count))) : 1;
+    const pinned = Boolean(item && typeof item === 'object' && item.pinned);
+    const existing = byFolded.get(folded);
+    if (!existing) {
+      byFolded.set(folded, { q, ts, count, pinned });
+    } else {
+      const curSpaces = (existing.q.match(/\s+/g) || []).length;
+      const newSpaces = (q.match(/\s+/g) || []).length;
+      const pickNewQ = newSpaces > curSpaces || (newSpaces === curSpaces && q.length >= existing.q.length && ts >= existing.ts);
+      if (pickNewQ) existing.q = q;
+      existing.ts = Math.max(existing.ts, ts);
+      existing.count = Math.min(999, existing.count + count);
+      existing.pinned = existing.pinned || pinned;
+    }
+  });
+  const list = Array.from(byFolded.values());
+  list.sort((a, b) => {
+    if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+    return Number(b.ts || 0) - Number(a.ts || 0);
+  });
+  return list.slice(0, 30);
+}
+
+function formatHistoryRelativeTime(ts) {
+  const num = Number(ts || 0);
+  if (!num) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - num) / 1000));
+  const isEn = getAppLanguage() === 'en';
+  if (diffSec < 90) return t('search.just_now');
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return isEn ? `${mins}m` : `${mins} dk`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return isEn ? `${hrs}h` : `${hrs} sa`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return isEn ? `${days}d` : `${days} g`;
+  return isEn ? `${Math.floor(days / 30)}mo` : `${Math.floor(days / 30)} ay`;
+}
 
 function debouncedSearch(query) {
   if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout);
   searchDebounceTimeout = setTimeout(() => {
-    executeSearchImmediate(query, false);
-  }, 400);
+    executeSearchImmediate(query, false, { isLiveTyping: true });
+  }, 420);
+}
+
+function scheduleLiveSearchCommit(query) {
+  if (searchLiveCommitTimeout) clearTimeout(searchLiveCommitTimeout);
+  const clean = String(query || '').replace(/\s+/g, ' ').trim();
+  if (!isValidSearchHistoryQuery(clean)) return;
+  searchLiveCommitTimeout = setTimeout(() => {
+    searchLiveCommitTimeout = null;
+    const topVal = DOM.topSearchInput ? DOM.topSearchInput.value.trim() : '';
+    const aramaVal = document.getElementById('arama-page-search-input')?.value.trim() || '';
+    const activeVal = (topVal || aramaVal || '').replace(/\s+/g, ' ').trim();
+    if (foldSearchKey(activeVal) === foldSearchKey(clean) || (!activeVal && state.baseSearchQuery === clean)) {
+      recordSearchHistory(clean, { coalesceSession: true, fromLiveSettle: true });
+    }
+  }, 2400);
 }
 
 const BROWSE_CATEGORIES = [
@@ -10901,24 +11014,76 @@ const BROWSE_CATEGORIES = [
   { key: 'search.cat_workout', query: 'Workout High Energy Bass Remix 2026', icon: 'fitness_center', rgb: '239, 68, 68' }
 ];
 
-function recordSearchHistory(query) {
-  const clean = String(query || '').trim();
-  if (!clean || clean.length < 2) return;
-  if (/^(https?:\/\/|youtu\.be\/)/i.test(clean)) return;
-  if (!Array.isArray(state.searchHistory)) state.searchHistory = [];
-  const lower = clean.toLowerCase();
-  state.searchHistory = [
-    clean,
-    ...state.searchHistory.filter((q) => String(q || '').trim().toLowerCase() !== lower)
-  ].slice(0, 30);
+function recordSearchHistory(query, options = {}) {
+  const clean = String(query || '').replace(/\s+/g, ' ').trim();
+  if (!isValidSearchHistoryQuery(clean)) return;
+  const folded = foldSearchKey(clean);
+  if (!folded) return;
+
+  if (searchLiveCommitTimeout && !options.fromLiveSettle) {
+    clearTimeout(searchLiveCommitTimeout);
+    searchLiveCommitTimeout = null;
+  }
+
+  let list = normalizeSearchHistoryList(state.searchHistory);
+  const now = Date.now();
+  let carriedPinned = false;
+  let carriedCount = 0;
+
+  if (options.coalesceSession && __lastSearchSessionCommit.folded && (now - __lastSearchSessionCommit.ts) < 18000) {
+    const prevFolded = __lastSearchSessionCommit.folded;
+    if (prevFolded !== folded && (folded.startsWith(prevFolded) || prevFolded.startsWith(folded))) {
+      const prevIdx = list.findIndex((item) => foldSearchKey(item.q) === prevFolded);
+      if (prevIdx !== -1 && !list[prevIdx].pinned) {
+        carriedCount = Math.max(0, (list[prevIdx].count || 1) - 1);
+        list.splice(prevIdx, 1);
+      }
+    }
+  }
+
+  const existingIdx = list.findIndex((item) => foldSearchKey(item.q) === folded);
+  if (existingIdx !== -1) {
+    const existing = list[existingIdx];
+    carriedPinned = Boolean(existing.pinned);
+    const sameRepeatWindow = (now - Number(existing.ts || 0)) < 15000;
+    carriedCount = Math.min(999, (existing.count || 1) + (sameRepeatWindow ? 0 : 1) + carriedCount);
+    const curSpaces = (existing.q.match(/\s+/g) || []).length;
+    const newSpaces = (clean.match(/\s+/g) || []).length;
+    const bestQ = newSpaces >= curSpaces ? clean : existing.q;
+    list.splice(existingIdx, 1);
+    list.unshift({ q: bestQ, ts: now, count: Math.max(1, carriedCount), pinned: carriedPinned });
+  } else {
+    list.unshift({ q: clean, ts: now, count: 1 + carriedCount, pinned: false });
+  }
+
+  __lastSearchSessionCommit = { folded, raw: clean, ts: now };
+  state.searchHistory = normalizeSearchHistoryList(list);
   safeSetStorage('kurfa_search_history', JSON.stringify(state.searchHistory));
   renderSearchDiscoveryHub();
   scheduleSaveUserDataToDesktop();
 }
 
+function toggleSearchHistoryPin(query) {
+  const folded = foldSearchKey(query);
+  if (!folded) return;
+  const list = normalizeSearchHistoryList(state.searchHistory);
+  const target = list.find((item) => foldSearchKey(item.q) === folded);
+  if (!target) return;
+  target.pinned = !target.pinned;
+  state.searchHistory = normalizeSearchHistoryList(list);
+  safeSetStorage('kurfa_search_history', JSON.stringify(state.searchHistory));
+  renderSearchDiscoveryHub();
+  scheduleSaveUserDataToDesktop();
+}
+window.toggleSearchHistoryPin = toggleSearchHistoryPin;
+
 function removeSearchHistoryItem(query) {
+  const folded = foldSearchKey(query);
   const lower = String(query || '').trim().toLowerCase();
-  state.searchHistory = (state.searchHistory || []).filter((q) => String(q || '').trim().toLowerCase() !== lower);
+  state.searchHistory = normalizeSearchHistoryList(state.searchHistory).filter((item) => {
+    const q = getSearchHistoryEntryQuery(item);
+    return foldSearchKey(q) !== folded && q.toLowerCase() !== lower;
+  });
   safeSetStorage('kurfa_search_history', JSON.stringify(state.searchHistory));
   renderSearchDiscoveryHub();
   scheduleSaveUserDataToDesktop();
@@ -10927,6 +11092,10 @@ window.removeSearchHistoryItem = removeSearchHistoryItem;
 
 function clearSearchHistory() {
   state.searchHistory = [];
+  if (searchLiveCommitTimeout) {
+    clearTimeout(searchLiveCommitTimeout);
+    searchLiveCommitTimeout = null;
+  }
   safeSetStorage('kurfa_search_history', '[]');
   renderSearchDiscoveryHub();
   scheduleSaveUserDataToDesktop();
@@ -10995,7 +11164,8 @@ function renderSearchDiscoveryHub() {
   const recSection = document.getElementById('recent-searches-section');
   const recChips = document.getElementById('recent-searches-chips');
   if (recSection && recChips) {
-    const history = Array.isArray(state.searchHistory) ? state.searchHistory.filter(Boolean) : [];
+    const history = normalizeSearchHistoryList(state.searchHistory);
+    state.searchHistory = history;
     recChips.innerHTML = '';
     const existingToggle = document.getElementById('btn-toggle-recent-searches');
     if (existingToggle) existingToggle.remove();
@@ -11010,17 +11180,32 @@ function renderSearchDiscoveryHub() {
       const expanded = Boolean(state._recentSearchesExpanded) && history.length > 10;
       if (history.length <= 10) state._recentSearchesExpanded = false;
       const visibleHistory = expanded ? history : history.slice(0, 10);
-      visibleHistory.forEach((q) => {
+      visibleHistory.forEach((entry) => {
+        const q = entry.q;
+        const rel = formatHistoryRelativeTime(entry.ts);
+        const countBadge = entry.count > 1 ? `<span class="kurfa-history-count">${entry.count}×</span>` : '';
         const chip = document.createElement('div');
-        chip.className = 'kurfa-recent-chip inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full bg-surface-container-lowest border border-surface-container hover:border-primary/40 text-xs font-semibold text-on-surface shadow-xs transition-all cursor-pointer max-w-full';
+        chip.className = `kurfa-recent-chip kurfa-history-chip group inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer max-w-full${entry.pinned ? ' is-pinned' : ''}`;
+        chip.title = rel ? `${q} • ${rel}` : q;
         chip.innerHTML = `
-          <span class="material-symbols-outlined text-[15px] text-primary flex-shrink-0">history</span>
-          <span class="truncate max-w-[160px] sm:max-w-[200px]">${escapeHtml(q)}</span>
+          <span class="material-symbols-outlined text-[15px] ${entry.pinned ? 'filled text-primary' : 'text-primary/85'} flex-shrink-0" aria-hidden="true">${entry.pinned ? 'bookmark' : 'history'}</span>
+          <span class="truncate max-w-[160px] sm:max-w-[210px] text-on-surface">${escapeHtml(q)}</span>
+          ${countBadge}
+          <button type="button" class="btn-pin-chip w-5 h-5 rounded-full flex items-center justify-center transition-colors flex-shrink-0 ${entry.pinned ? 'text-primary opacity-100' : 'text-on-surface-variant opacity-55 hover:opacity-100 hover:text-primary'}" title="${escapeHtml(entry.pinned ? t('search.unpin_search') : t('search.pin_search'))}">
+            <span class="material-symbols-outlined text-[13px] ${entry.pinned ? 'filled' : ''}" aria-hidden="true">${entry.pinned ? 'bookmark' : 'bookmark_border'}</span>
+          </button>
           <button type="button" class="btn-del-chip w-5 h-5 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors flex-shrink-0" title="${escapeHtml(t('topbar.clear'))}">
-            <span class="material-symbols-outlined text-[13px]">close</span>
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
           </button>
         `;
         chip.onclick = () => executeSearchImmediate(q, true);
+        const pinBtn = chip.querySelector('.btn-pin-chip');
+        if (pinBtn) {
+          pinBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleSearchHistoryPin(q);
+          };
+        }
         const delBtn = chip.querySelector('.btn-del-chip');
         if (delBtn) {
           delBtn.onclick = (e) => {
@@ -11125,6 +11310,7 @@ async function executeSearchImmediate(query, autoSwitchTab = true, options = {})
   }
   const cleanQ = query.trim();
   const preserveBaseQuery = Boolean(options && options.preserveBaseQuery);
+  const isLiveTyping = Boolean(options && options.isLiveTyping);
 
   if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout);
   if (searchAbortController) {
@@ -11142,7 +11328,11 @@ async function executeSearchImmediate(query, autoSwitchTab = true, options = {})
     if (aramaInp && aramaInp.value !== cleanQ) {
       aramaInp.value = cleanQ;
     }
-    recordSearchHistory(cleanQ);
+    if (isLiveTyping) {
+      scheduleLiveSearchCommit(cleanQ);
+    } else {
+      recordSearchHistory(cleanQ, { coalesceSession: true });
+    }
   }
 
   hideSearchDiscoveryHub();
@@ -11736,27 +11926,109 @@ function highlightSuggestMatch(text, query) {
   const q = String(query || '').trim();
   if (!q) return escapeHtml(raw);
   const idx = raw.toLowerCase().indexOf(q.toLowerCase());
-  if (idx === -1) return escapeHtml(raw);
-  const before = raw.slice(0, idx);
-  const match = raw.slice(idx, idx + q.length);
-  const after = raw.slice(idx + q.length);
-  return `${escapeHtml(before)}<mark>${escapeHtml(match)}</mark>${escapeHtml(after)}`;
+  if (idx !== -1) {
+    const before = raw.slice(0, idx);
+    const match = raw.slice(idx, idx + q.length);
+    const after = raw.slice(idx + q.length);
+    return `${escapeHtml(before)}<mark>${escapeHtml(match)}</mark>${escapeHtml(after)}`;
+  }
+  const tokens = q.split(/\s+/).filter((w) => w.length >= 2);
+  if (tokens.length > 0) {
+    const escapedWords = tokens.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const re = new RegExp(`(${escapedWords})`, 'gi');
+    return escapeHtml(raw).replace(re, '<mark>$1</mark>');
+  }
+  return escapeHtml(raw);
+}
+
+function getMatchingSearchHistory(cleanQ, limit = 4) {
+  const list = normalizeSearchHistoryList(state.searchHistory);
+  if (!cleanQ) return list.slice(0, limit);
+  const normQ = normalizeSearchMatchKey(cleanQ);
+  const foldQ = foldSearchKey(cleanQ);
+  const scored = [];
+  list.forEach((item) => {
+    const normItem = normalizeSearchMatchKey(item.q);
+    const foldItem = foldSearchKey(item.q);
+    let score = 0;
+    if (foldItem === foldQ || normItem === normQ) score = 120;
+    else if (normItem.startsWith(normQ) || foldItem.startsWith(foldQ)) score = 95;
+    else if (normItem.includes(normQ) || (foldQ.length >= 2 && foldItem.includes(foldQ))) score = 70;
+    if (score > 0) {
+      if (item.pinned) score += 20;
+      score += Math.min(10, (item.count || 1) - 1);
+      scored.push({ ...item, _score: score });
+    }
+  });
+  scored.sort((a, b) => b._score - a._score || b.ts - a.ts);
+  return scored.slice(0, limit);
+}
+
+function getMatchingRecentTracks(cleanQ, limit = 4) {
+  const recent = Array.isArray(state.recentlyPlayed) ? state.recentlyPlayed : [];
+  const dedup = [];
+  const seen = new Set();
+  const foldQ = foldSearchKey(cleanQ);
+  recent.forEach((trk) => {
+    if (!trk || !trk.id || !trk.title) return;
+    const key = String(trk.id).trim().toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const cleanTitle = formatCleanTrackTitle(trk.title) || trk.title;
+    if (foldQ) {
+      const hay = foldSearchKey(`${cleanTitle} ${trk.artist || ''}`);
+      if (!hay.includes(foldQ)) return;
+    }
+    dedup.push({ ...trk, title: cleanTitle });
+  });
+  return dedup.slice(0, limit);
 }
 
 function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
   const dd = document.getElementById('search-suggest-dropdown');
   if (!dd) return;
   const cleanQ = String(query || '').trim();
-  if (!cleanQ) {
-    hideSearchSuggestionsDropdown();
-    return;
-  }
-
   const entries = [];
-  const cleanItems = Array.isArray(items) ? items.slice(0, 3) : [];
-  const cleanSugs = Array.isArray(suggestions) ? suggestions.slice(0, 8) : [];
 
-  cleanItems.forEach((it) => {
+  const historyMatches = getMatchingSearchHistory(cleanQ, cleanQ ? 3 : 6);
+  const historyFoldSet = new Set(historyMatches.map((h) => foldSearchKey(h.q)));
+
+  const apiItems = Array.isArray(items) ? items.slice(0, 3) : [];
+  const localRecentTracks = getMatchingRecentTracks(cleanQ, cleanQ ? (apiItems.length ? 0 : 2) : 4);
+  const combinedItems = [...apiItems];
+  const seenIds = new Set(apiItems.map((it) => it && it.id).filter(Boolean));
+  localRecentTracks.forEach((trk) => {
+    if (combinedItems.length < 4 && !seenIds.has(trk.id)) {
+      seenIds.add(trk.id);
+      combinedItems.push({
+        id: trk.id,
+        title: trk.title,
+        artist: trk.artist || '',
+        thumbnail: trk.thumbnail || getTrackThumbnail(trk),
+        isRecentTrack: true
+      });
+    }
+  });
+
+  const cleanSugs = cleanQ && Array.isArray(suggestions)
+    ? suggestions.filter((s) => {
+        const val = String(s || '').trim();
+        return val && !historyFoldSet.has(foldSearchKey(val));
+      }).slice(0, 7)
+    : [];
+
+  historyMatches.forEach((h) => {
+    entries.push({
+      kind: 'history',
+      query: h.q,
+      title: h.q,
+      ts: h.ts,
+      count: h.count,
+      pinned: Boolean(h.pinned)
+    });
+  });
+
+  combinedItems.forEach((it) => {
     if (!it || !it.title) return;
     entries.push({
       kind: it.id ? 'track' : 'query',
@@ -11764,7 +12036,8 @@ function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
       id: it.id || '',
       title: it.title,
       artist: it.artist || '',
-      thumbnail: it.thumbnail || ''
+      thumbnail: it.thumbnail || '',
+      isRecentTrack: Boolean(it.isRecentTrack)
     });
   });
 
@@ -11789,16 +12062,58 @@ function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
   let html = '';
   let idx = 0;
 
-  if (cleanItems.length > 0) {
-    html += `<div class="kurfa-suggest-section-label">${escapeHtml(getAppLanguage() === 'en' ? 'Quick Matches' : 'Hızlı Eşleşmeler')}</div>`;
-    for (let i = 0; i < cleanItems.length; i++) {
+  if (historyMatches.length > 0) {
+    html += `<div class="kurfa-suggest-section-row">
+      <span class="kurfa-suggest-section-label">${escapeHtml(cleanQ ? t('search.from_history') : t('search.recent_searches'))}</span>
+      ${!cleanQ ? `<button type="button" data-suggest-clear-history="1" class="kurfa-suggest-clear-link">${escapeHtml(t('search.clear'))}</button>` : ''}
+    </div>`;
+    for (let i = 0; i < historyMatches.length; i++) {
+      const e = entries[idx];
+      const rel = formatHistoryRelativeTime(e.ts);
+      const subParts = [];
+      if (e.pinned) subParts.push(t('search.pinned'));
+      else if (rel) subParts.push(rel);
+      if (e.count > 1) subParts.push(`${e.count}×`);
+      const subText = subParts.join(' • ');
+      html += `
+        <div class="kurfa-suggest-item is-history${e.pinned ? ' is-pinned' : ''}" role="option" id="kurfa-suggest-opt-${idx}" data-suggest-idx="${idx}" aria-selected="false" tabindex="-1">
+          <span class="kurfa-suggest-icon" aria-hidden="true">
+            <span class="material-symbols-outlined text-[17px] ${e.pinned ? 'filled text-primary' : ''}">${e.pinned ? 'bookmark' : 'history'}</span>
+          </span>
+          <span class="kurfa-suggest-text-wrap">
+            <span class="kurfa-suggest-title">${cleanQ ? highlightSuggestMatch(e.title, cleanQ) : escapeHtml(e.title)}</span>
+            ${subText ? `<span class="kurfa-suggest-sub">${escapeHtml(subText)}</span>` : ''}
+          </span>
+          <span class="kurfa-suggest-actions">
+            <button type="button" class="kurfa-suggest-fill-btn${e.pinned ? ' is-pinned' : ''}" data-suggest-pin="${idx}" title="${escapeHtml(e.pinned ? t('search.unpin_search') : t('search.pin_search'))}">
+              <span class="material-symbols-outlined text-[15px] ${e.pinned ? 'filled' : ''}" aria-hidden="true">${e.pinned ? 'bookmark' : 'bookmark_border'}</span>
+            </button>
+            <button type="button" class="kurfa-suggest-fill-btn" data-suggest-fill="${idx}" title="${escapeHtml(getAppLanguage() === 'en' ? 'Fill search' : 'Kutuya Yaz')}">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_west</span>
+            </button>
+            <button type="button" class="kurfa-suggest-fill-btn is-del" data-suggest-del="${idx}" title="${escapeHtml(t('topbar.clear'))}">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+        </div>
+      `;
+      idx++;
+    }
+  }
+
+  if (combinedItems.length > 0) {
+    const label = (!cleanQ || combinedItems.every((it) => it.isRecentTrack))
+      ? t('search.recent_played')
+      : t('search.quick_matches');
+    html += `<div class="kurfa-suggest-section-label">${escapeHtml(label)}</div>`;
+    for (let i = 0; i < combinedItems.length; i++) {
       const e = entries[idx];
       const safeThumb = safeUrl(e.thumbnail, './kurfamuzik_logo.png');
       html += `
         <button type="button" role="option" id="kurfa-suggest-opt-${idx}" data-suggest-idx="${idx}" aria-selected="false" class="kurfa-suggest-item">
           <img src="${escapeHtml(safeThumb)}" alt="" class="kurfa-suggest-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./kurfamuzik_logo_96.webp'">
           <span class="kurfa-suggest-text-wrap">
-            <span class="kurfa-suggest-title">${highlightSuggestMatch(e.title, cleanQ)}</span>
+            <span class="kurfa-suggest-title">${cleanQ ? highlightSuggestMatch(e.title, cleanQ) : escapeHtml(e.title)}</span>
             <span class="kurfa-suggest-sub">${escapeHtml(e.artist || 'YouTube Music')}</span>
           </span>
           <span class="material-symbols-outlined text-[18px] opacity-60 flex-shrink-0" aria-hidden="true">${e.id ? 'play_arrow' : 'north_west'}</span>
@@ -11809,8 +12124,8 @@ function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
   }
 
   if (cleanSugs.length > 0) {
-    if (cleanItems.length > 0) {
-      html += `<div class="kurfa-suggest-section-label">${escapeHtml(getAppLanguage() === 'en' ? 'Suggestions' : 'Arama Önerileri')}</div>`;
+    if (historyMatches.length > 0 || combinedItems.length > 0) {
+      html += `<div class="kurfa-suggest-section-label">${escapeHtml(t('search.suggestions'))}</div>`;
     }
     for (let i = 0; i < cleanSugs.length; i++) {
       const e = entries[idx];
@@ -11838,15 +12153,41 @@ function renderSearchSuggestionsDropdown(query, suggestions = [], items = []) {
     DOM.topSearchInput.setAttribute('aria-expanded', 'true');
   }
 
+  const clearHistBtn = dd.querySelector('[data-suggest-clear-history]');
+  if (clearHistBtn) {
+    clearHistBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
+    clearHistBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      clearSearchHistory();
+      renderSearchSuggestionsDropdown(DOM.topSearchInput ? DOM.topSearchInput.value : '');
+    });
+  }
+
   dd.querySelectorAll('[data-suggest-idx]').forEach((el) => {
     el.addEventListener('mousedown', (ev) => {
       ev.preventDefault();
     });
     el.addEventListener('click', (ev) => {
+      const pinBtn = ev.target && ev.target.closest ? ev.target.closest('[data-suggest-pin]') : null;
+      const delBtn = ev.target && ev.target.closest ? ev.target.closest('[data-suggest-del]') : null;
       const fillBtn = ev.target && ev.target.closest ? ev.target.closest('[data-suggest-fill]') : null;
       const itemIdx = parseInt(el.getAttribute('data-suggest-idx') || '-1', 10);
       const entry = __kurfaSuggestEntries[itemIdx];
       if (!entry) return;
+
+      if (pinBtn) {
+        ev.stopPropagation();
+        toggleSearchHistoryPin(entry.query);
+        scheduleSearchSuggestions(DOM.topSearchInput ? DOM.topSearchInput.value : '');
+        return;
+      }
+
+      if (delBtn) {
+        ev.stopPropagation();
+        removeSearchHistoryItem(entry.query);
+        scheduleSearchSuggestions(DOM.topSearchInput ? DOM.topSearchInput.value : '');
+        return;
+      }
 
       if (fillBtn) {
         ev.stopPropagation();
@@ -11913,8 +12254,8 @@ function moveSearchSuggestSelection(delta) {
 
 async function fetchSearchSuggestions(query) {
   const cleanQ = String(query || '').trim();
-  if (!cleanQ || cleanQ.length < 1) {
-    hideSearchSuggestionsDropdown();
+  if (!cleanQ) {
+    renderSearchSuggestionsDropdown('', [], []);
     return;
   }
 
@@ -11925,6 +12266,10 @@ async function fetchSearchSuggestions(query) {
       renderSearchSuggestionsDropdown(cleanQ, cached.suggestions, cached.items);
     }
     return;
+  }
+
+  if (DOM.topSearchInput && DOM.topSearchInput.value.trim().toLowerCase() === cacheKey) {
+    renderSearchSuggestionsDropdown(cleanQ, [], []);
   }
 
   if (__kurfaSuggestAbort) {
@@ -11960,12 +12305,13 @@ function scheduleSearchSuggestions(query) {
   clearTimeout(__kurfaSuggestTimer);
   const cleanQ = String(query || '').trim();
   if (!cleanQ) {
-    hideSearchSuggestionsDropdown();
+    renderSearchSuggestionsDropdown('', [], []);
     return;
   }
+  renderSearchSuggestionsDropdown(cleanQ, [], []);
   __kurfaSuggestTimer = setTimeout(() => {
     fetchSearchSuggestions(cleanQ);
-  }, 180);
+  }, 160);
 }
 
 function executeSearchFromInput() {
@@ -23090,11 +23436,13 @@ function setupEventListeners() {
       if (typeof syncTopSearchClearBtn === 'function') syncTopSearchClearBtn();
       const val = rawVal.trim();
       if (!val) {
-        hideSearchSuggestionsDropdown();
         if (!rawVal) {
           clearSearchInput();
         } else if (typeof showSearchDiscoveryHub === 'function') {
           showSearchDiscoveryHub();
+        }
+        if (document.activeElement === DOM.topSearchInput) {
+          renderSearchSuggestionsDropdown('', [], []);
         }
         return;
       }
@@ -23103,9 +23451,7 @@ function setupEventListeners() {
     });
     DOM.topSearchInput.addEventListener('focus', () => {
       const val = DOM.topSearchInput.value.trim();
-      if (val.length >= 1) {
-        scheduleSearchSuggestions(val);
-      }
+      scheduleSearchSuggestions(val);
     });
   }
   const aramaPageInput = document.getElementById('arama-page-search-input');
